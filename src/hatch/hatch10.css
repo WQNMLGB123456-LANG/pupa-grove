@@ -1,0 +1,57 @@
+/* Keep the weather, individual odds and collection legible in narrow dialogs. */
+.htBlock,.htBook,.htBook *{min-width:0}
+.htBlock,.htTile{display:grid;gap:4px;border:1px solid #c6cab0;background:linear-gradient(125deg,#f1f1dc,#ebeed8);border-radius:10px;color:#45573d;padding:9px 13px;font-size:13px;line-height:1.48;font-variant-numeric:tabular-nums}
+.htHead,.htHead>b,.htTable span,.htRates{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.htHead{justify-content:space-between}
+.htHead>b{color:#295640;font-size:14px}
+.htBlock small,.htTile small{font-size:12px;display:block;color:#606649;line-height:1.45}
+.htBlock strong,.htOffer{color:#905620;font-weight:650}
+.htHead>b svg{width:18px;height:18px;flex:none}
+.htBlock button.htLink,.htTile button.htLink{padding:3px 0;color:#7b5123;font-size:12px;text-align:left;justify-content:flex-start;font-weight:600}
+.htBlock button.htLink:hover,.htTile button.htLink:hover{text-decoration:underline}
+.htBlock details{padding:0;background:none;border:0;margin:0}
+.htBlock details summary{cursor:pointer;padding:1px 0;color:#755221;font-weight:600;font-size:13px}
+.htRates{gap:4px 15px;margin:6px 0}
+.htRates b{color:#925826}
+.htWeather{background:linear-gradient(115deg,#dcead4,#f7efcd);padding:8px 12px}
+.htWeather .htHead{justify-content:flex-start;gap:3px 16px}
+.htTable{display:grid;grid-template-columns:1.25fr repeat(3,1fr);align-items:center;text-align:center;background:#fffceda8;padding:5px 6px;font-size:12px;margin:6px 0;gap:2px;border-radius:6px}
+.htTable>*{padding:2px 0}
+.htTable .htMatch{background:#c9e1bd;border-radius:4px;color:#225438}
+.htTable span{justify-content:center}
+.htEgg{display:inline-block;vertical-align:middle;margin:0 3px;width:15px;height:19px;flex:none;border:1px solid #8d754f99;border-radius:52% 48% 50% 50% / 60% 58% 42% 40%;transform:rotate(22deg);box-shadow:inset -2px -2px 3px #90603455,0 1px 2px #73542233;background-color:#fff7dc}
+.htEgg0{background-image:radial-gradient(circle at 35% 34%,#5b9a9c 13%,transparent 16%),radial-gradient(circle at 58% 60%,#83b9bb 11%,transparent 14%)}
+.htEgg1{background-image:repeating-linear-gradient(-40deg,#fcffda 0 4px,#93ae5b 5px 6px)}
+.htEgg2{background-image:radial-gradient(ellipse at 34% 40%,#cc8445 14%,transparent 19%),radial-gradient(ellipse at 74% 68%,#e8b950 18%,transparent 23%)}
+.htBook{display:grid;gap:12px}
+.htTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.htTile{background:#e9e6d5;border-color:#d6cfb7;color:#67654f;align-content:start}
+.htTile.htSeen{background:linear-gradient(110deg,#f8f0d3,#fffdf0);border-color:#c6a961;color:#374e39}
+.htTile.htSeen .htHead>span{color:#985719;font-weight:600}
+.htTile:not(.htSeen) .htHead{filter:grayscale(1)}
+.nNest:has(.htWeather){gap:9px}
+.nNest:has(.htWeather) .nMaterials button{padding:8px 10px}
+.nNest:has(.htWeather) .nMaterials small{line-height:1.4}
+.htOffer{font-size:13px;line-height:1.4}
+@media(min-width:761px){
+ .nNest:has(.htWeather) .nStage{width:min(100%,83vh);margin:auto;background:#453623}
+}
+@media(max-width:760px){
+ .htTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .htHead{gap:4px 8px}
+ .htBlock{padding:8px 10px}
+}
+@media(max-width:520px){
+ .htTiles{grid-template-columns:minmax(0,1fr)}
+ .htWeather,.htBlock details summary,.htOffer,.htHead>b{font-size:12px}
+ .htTable{font-size:11px;gap:1px;padding:4px 0}
+ .htTable .htEgg{display:none}
+ .htEgg{margin:0 1px;width:12px;height:16px}
+ .nNest:has(.htWeather) .nMaterials button{padding:6px}
+ .nNest .nMaterials b{font-size:12px}
+ .nNest .nMaterials b svg{display:none}
+ .htBlock small{font-size:11px}
+}
+.sdInfo .htTrace{border-color:#8ac89a44;background:linear-gradient(110deg,#265040,#17392e);color:#d3e8cd;margin:7px 0}
+.sdInfo .htHead>b,.sdInfo .htTrace small{color:#c6e1c7}
+.sdInfo .htTrace strong,.sdInfo .htTrace summary,.sdInfo .htTrace .htLink{color:#f5cf86}

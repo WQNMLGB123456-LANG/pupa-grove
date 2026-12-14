@@ -1,0 +1,118 @@
+dialog.wide:has(#rackNine){width:min(1010px,95vw);max-height:94dvh}
+#modalbody:has(#rackNine){max-height:94dvh}
+#modalbody:has(#rackNine) .dbody{padding:14px 21px 18px;display:block}
+#rackNine{--jade:#265b48;--cream:#faf5e5;--green:#193e32;color:#254437;font-size:14px;min-width:0;font-variant-numeric:tabular-nums}
+#rackNine button,#rackNine select{font:inherit;color:inherit;background:#fffcf066;border:1px solid #adad92;padding:8px 12px;border-radius:8px;line-height:1.4;box-shadow:none;white-space:nowrap;cursor:pointer;transition:background .14s,border-color .14s}
+#rackNine button:not(:disabled):hover{background:#e8e5c7;border-color:#879675}
+#rackNine button:disabled{cursor:default;opacity:.48}
+#rackNine svg{height:1.15em;width:1.15em;vertical-align:-.21em;flex-shrink:0}
+.roTop,.roTabs,.roAside,.roLine,.roTools,.roButtons,.roTally,.roConfirm,#roBill{display:flex;align-items:center;gap:9px}
+.roTop,.roLine,#roBill{justify-content:space-between}
+.roTabs{flex:1}
+#rackNine .roTab{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px;row-gap:9px;min-width:140px;flex:0 1 223px;padding:12px 16px;border:1px solid #cec5a3;background:#eae4cb;border-radius:10px}
+#rackNine .roTab span{font-weight:700;display:flex;gap:7px;align-items:center}
+#rackNine .roTab b{font:17px Georgia,serif;text-align:right}
+#rackNine .roTab>i{display:block;grid-column:1/-1;height:4px;background:#8ea07b55;border-radius:4px;overflow:hidden}
+#rackNine .roTab i i{display:block;background:#5f8062;height:100%;border-radius:4px}
+#rackNine .roTab[aria-pressed=true]{background:linear-gradient(127deg,#1b4939,#286350);color:#fff6dd;border-color:#295644;box-shadow:inset 0 0 0 3px #1f342211}
+#rackNine .roTab[aria-pressed=true] i i{background:#f5d289}
+.roAside{gap:17px;font-size:13px;font-weight:bold}
+#rackNine .roBack{background:#ffffff82;display:flex;align-items:center;gap:4px}
+#rackNine .roGo,#rackNine .roMain{background:var(--jade);border-color:#1c4c39;color:#fff8e4}
+#rackNine .roGo:hover,#rackNine .roMain:not(:disabled):hover{background:#347256}
+.roLine{font-size:13px;line-height:1.5;color:#59664e;padding:9px 1px;min-height:48px}
+.roLine.roDone{color:#245b3e;font-weight:bold}
+#rackNine .roLine button,#rackNine #clearNine{padding:4px 8px;color:#685220;font-size:12px;border-color:#b9ab7b;background:#f4e9c8}
+.roTools{padding-bottom:10px}
+#rackNine .roTools>*{font-size:13px;background:#fffdf1;color:#35492e;min-width:0}
+#rackNine #markNine{margin-left:auto;background:#edf0d8;border-color:#aebe99;font-weight:600}
+#rackNine #markNine:hover{background:#dce6c1}
+.roGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;max-height:clamp(156px,calc(94dvh - 333px),454px);padding:1px 4px 3px 1px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aeb798 transparent}
+.roRow{position:relative;min-width:0}
+#rackNine .roPick{display:flex;align-items:center;gap:9px;width:100%;height:100%;min-height:93px;border:1px solid #d2c8a6;background:#fffbec;text-align:left;padding:9px 11px;white-space:normal;border-radius:11px;position:relative}
+#rackNine .roPick:hover{background:#f6f3df;border-color:#7fa27a}
+#rackNine .roPick[aria-pressed=true]{background:#e5efdc;border-color:#407a52;box-shadow:inset 0 0 0 1px #407a52}
+.roCheck{box-sizing:border-box;display:grid;place-items:center;width:17px;height:17px;flex:0 0 17px;border:1px solid #b7b89f;border-radius:5px;background:#fffdf5;color:transparent}
+.roPick[aria-pressed=true] .roCheck{color:#fff9da;background:var(--jade);border-color:var(--jade)}
+.roPic{display:grid;place-items:center;flex:0 0 auto;background:radial-gradient(ellipse at 42% 30%,#f7f3dd,#e3d8b9);border-radius:9px;padding:1px;box-shadow:inset 0 0 0 1px #85703622}
+.roPic canvas{filter:drop-shadow(1px 2px 2px #38200843)}
+.roText{display:flex;align-self:stretch;justify-content:center;flex-direction:column;line-height:1.53;gap:2px;min-width:0;flex:1;font-size:13px;color:#3b533e}
+.roText>span,.roText>small{overflow-wrap:anywhere}
+#rackNine .roName{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#163b2c}
+#rackNine .roName b{font-size:15px;overflow-wrap:anywhere;max-width:100%}
+#rackNine small{color:#676b55;font-size:12px}
+.roName em{font-size:11px;font-weight:bold;color:#825816;background:#eee1ba;padding:0 5px;border-radius:4px;font-style:normal}
+.roQuote{font-size:13px;font-weight:bold;color:#83541d;align-self:flex-end;display:flex;align-items:center;gap:4px}
+#rackNine .roStar{position:absolute;top:3px;right:5px;color:#827960;padding:2px 7px;font-size:22px;border:0;background:none}
+#rackNine .roStar[aria-pressed=true]{color:#b77805}
+.roEmpty{grid-column:1/-1;padding:40px 10px;line-height:1.7;text-align:center;color:#627453;background:#efe8cd;border-radius:12px}
+#roBill,.roConfirm{margin-top:12px;padding-top:12px;border-top:1px solid #c9c39d;gap:12px}
+.roTally{flex-wrap:wrap;gap:4px 10px;min-width:0}
+.roTally small{width:100%;order:3}
+#rackNine .roButtons button,#rackNine .roConfirm button{padding:10px 15px;font-weight:650}
+#rackNine .roGold{background:#edca7c;color:#54360d;border-color:#d8ad58}
+#rackNine .roGold:not(:disabled):hover{background:#f4d998}
+#rackNine .roLoss{border-color:#cb9a7c;color:#893c23;background:#fff4e4}
+#rackNine .roDestroy{border-color:#833815;color:#fff6da;background:#9e4528}
+#rackNine .roDestroy:not(:disabled):hover{background:#b94e28}
+.roConfirm{justify-content:flex-end}
+.roReview .roList{max-height:clamp(151px,calc(91dvh - 320px),444px);overflow:auto;overscroll-behavior:contain}
+.roList>div{display:flex;align-items:center;gap:15px;padding:9px 14px;border-top:1px solid #d5ceb3;background:#fffbebbb}
+.roList small{display:block;margin-top:5px}
+.roList>div>span:last-child{margin-left:auto;text-align:right;color:#87561b;font-weight:bold}
+#rackNine .roRisk{display:flex;gap:8px;align-items:center;background:#f0d9b9;color:#853515;padding:12px 14px;border-radius:9px;font-size:13px;cursor:pointer}
+#rackNine .roRisk input{width:18px;height:18px;accent-color:#994327;flex-shrink:0}
+#rackNine .roBad{color:#a0401b}
+.roReview h3{font-size:19px;margin:7px 0}
+.roReview p{margin:10px 0}
+@media(max-width:870px){
+ .roGrid{grid-template-columns:1fr;max-height:clamp(140px,calc(94dvh - 370px),510px)}
+ .roAside{gap:6px}.roTabs{gap:6px}
+ #rackNine .roTab{padding:10px;flex:0 1 182px;column-gap:8px}
+ #roBill{flex-wrap:wrap;gap:7px}
+ .roButtons{width:100%}.roButtons button{flex:1}.roTally small{width:auto;order:0}
+}
+@media(max-width:625px){
+ #modalbody:has(#rackNine) .dbody{padding:9px 10px 12px}
+ #rackNine{font-size:13px}
+ .roTop{display:grid;grid-template-columns:1fr;gap:6px}.roAside{justify-content:space-between;min-height:26px}
+ #rackNine .roBack{padding:3px 8px;font-size:12px}
+ #rackNine .roTab{flex:1 1 0;font-size:13px;min-width:0;padding:9px 10px;row-gap:6px}
+ #rackNine .roTab b{font-size:15px}
+ #rackNine .roTab span{gap:5px}
+ .roLine{font-size:12px;min-height:34px;padding:4px 0 7px}
+ #rackNine .roLine button{padding:4px}
+ .roTools{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding-bottom:6px}
+ #rackNine .roTools>*{padding:6px 7px;font-size:12px}
+ #rackNine #markNine{margin:0}
+ #rackNine .roGrid{max-height:clamp(122px,calc(94dvh - 410px),460px);gap:6px}
+ #rackNine .roPick{padding:7px;gap:6px;min-height:82px}
+ #rackNine .roText{font-size:12px;gap:0}
+ #rackNine .roName b{font-size:14px}
+ #rackNine small,.roQuote{font-size:11px}
+ #rackNine .roStar{font-size:19px;padding:0 6px;top:4px}
+ #rackNine .roPic canvas{width:49px!important;height:49px!important}
+ .roCheck{width:16px;height:16px;flex-basis:16px}
+ .roTally{font-size:12px;gap:2px 5px}
+ .roTally small{order:3;width:100%;line-height:1.5}
+ #roBill{margin-top:6px;padding-top:6px}
+ .roButtons{gap:5px}
+ #rackNine .roButtons button,#rackNine .roConfirm button{font-size:12px;padding:9px 3px;flex-grow:1}
+ #rackNine .roList>div{padding:8px 5px;gap:6px}
+ #rackNine .roList>div>span:last-child{white-space:nowrap;font-size:12px}
+ #rackNine .roReview p{line-height:1.6;font-size:12px}
+ #rackNine .roRisk{font-size:12px;padding:8px}
+}
+@media(max-width:362px){#rackNine .roTab svg{display:none}#rackNine .roPic canvas{width:39px!important;height:39px!important}#rackNine .roButtons button{font-size:11px}.roQuote svg{display:none}.roName em{font-size:10px}}
+@media(min-width:626px){.roTools{display:grid;grid-template-columns:1.2fr 1fr 1fr auto}#rackNine #markNine{min-width:max-content}#rackNine .roTools select{width:100%}}
+#rackNine button:focus-visible{outline:2px solid #977239;outline-offset:-3px}
+#rackNine .roStar:hover{color:#aa641f;background:#f0dfaf66}
+#rackNine .roTally #clearNine{margin:0}
+
+#rail7 #manage9{color:#ffdf9e;background:#3d3d23;border:1px solid #b9924c;font-weight:bold;display:flex;align-items:center;gap:6px;justify-content:center}
+#rail7 #manage9 b{font-size:.9em;font-weight:500}
+#rail7 #manage9.full9{background:#783d22;color:#ffecd2}
+#rail7 #manage9:hover{background:#715124}
+@media(max-width:1090px){#rail7:has(#manage9){flex-wrap:wrap}#rail7:has(#manage9) button{padding-inline:6px}}
+@media(max-width:565px){#rail7:has(#manage9)>button svg{display:none}#rail7:has(#manage9){display:grid;grid-template-columns:repeat(4,1fr)}#rail7:has(#manage9) .speed7{grid-column:2/-1}#rail7:has(#manage9)>button{padding:7px 2px;width:100%}#rail7:has(#manage9) .viewset7 button{padding-inline:4px}#rail7:has(#manage9) .speed7>button{padding-inline:4px}}
+@media(max-width:365px){#rail7:has(#manage9) .speed7>button.active>span{display:none}#rail7:has(#manage9)>button{font-size:10px}}

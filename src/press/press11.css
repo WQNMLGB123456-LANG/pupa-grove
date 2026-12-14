@@ -1,0 +1,29 @@
+.quick.q4{display:grid;grid-template-columns:190px minmax(0,1fr) 207px;gap:14px;padding:11px 14px;align-items:center;background:linear-gradient(115deg,#3d3320,#122b23 44%,#273f2a)}
+.q4 .qIntro i{background:#9b4828}
+.q4 .qIntro small,.pushPad11 small{color:#dad7b7;font-size:12px;line-height:1.5}
+.q4 .qScreen{min-width:0;display:grid;gap:7px}
+.q4 .pushRead{display:flex;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums;gap:6px;color:#e6dcb7}
+.q4 #pushCount11{font:700 27px/1 Georgia,serif;color:#ffdc90;white-space:nowrap}
+.dbody .q4 #pushCount11 small{font:600 12px/1 'Microsoft YaHei',sans-serif;color:#ecd8a2}
+.q4 #qPrompt,.q4 #qScore{font-size:13px}
+.q4 #qScore{white-space:nowrap;color:#ffe097;font-weight:bold}
+.pushScale11{display:flex;gap:4px;height:19px;transform:skew(-12deg);margin:0 4px}
+.pushScale11 i{border-radius:2px;background:#a8c4a61d;border:1px solid #c3d4ab47;flex:1}
+.pushScale11 i.lit{background:linear-gradient(#ffe59d,#db8c33);border-color:#ffd780;box-shadow:0 0 10px #ffc06175}
+.q4.full11{border-color:#a5eda3}.q4.full11 .lit{background:linear-gradient(#f1ffd0,#73e5b0);border-color:#b0ffcf;box-shadow:0 0 10px #74df889c}
+.q4.rush11 #qPrompt{color:#ff9761}.q4.rush11 #qTime{background:#fb7141}
+.q4 .pushPad11{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;text-align:center}
+.q4 .pushPad11 small{grid-column:1/-1}
+.q4 .palm11{min-height:46px;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(#fff0b4,#edaf55);border:1px solid #fed585;color:#372410;font-size:16px;border-radius:9px;box-shadow:inset 0 -4px #b37939;font-weight:700}
+.q4 kbd{padding:2px 5px;border-radius:4px;border:1px solid #996b34;line-height:1.1}
+.q4 .palm11:active{filter:brightness(1.25)}
+@media(max-width:835px){.quick.q4{grid-template-columns:146px minmax(0,1fr) 165px;gap:9px}.q4 .palm11{gap:4px}.q4 #qPrompt,.q4 #qScore{font-size:11px}}
+@media(max-width:675px){
+ .duelDrill .practiceGames{display:flex;flex-wrap:wrap}.duelDrill .practiceGames .btn{flex:1 1 28%}
+ .quick.q4{grid-template-columns:minmax(0,1fr);gap:9px;padding:10px}
+ .quick.q4 .qIntro{grid-column:auto;display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .quick.q4 .qIntro strong{font-size:13px;white-space:nowrap;letter-spacing:0}.q4 .qIntro small{font-size:11px;text-align:right}
+ .quick.q4 .qScreen{grid-column:1;grid-row:auto;gap:6px}
+ .q4 #pushCount11{font-size:22px}.q4 .pushPad11 small,.q4 kbd{display:none}
+ .q4 .pushPad11 .palm11{height:53px;width:100%;font-size:17px}.pushScale11{height:14px}.q4 .qExpiry{margin-top:0}
+}

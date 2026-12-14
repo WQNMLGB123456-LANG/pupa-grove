@@ -1,0 +1,10 @@
+  if(button!==3&&!miss||now<t.start)return false;
+  const q=t.shownAt>=t.start&&now-t.shownAt<80?t.shown:gauge(t,now);
+  const offset=(q.x-t.goal)*q.sign;
+  const p=miss?0:Math.abs(offset)<=t.gold?9:Math.abs(offset)<=t.safe?4:0;
+  t.grades.push(miss?'超时':p===9?'正中':(offset<0?'偏早':'偏晚')+(p===4?'擦边':''));
+  t.last=now;t.points+=p;t.marks.push(p);t.step++;
+  if(t.step===2)return true;
+  t.reverseFromRight=q.sign>0;
+  t.goal=t.goal>.50?.375+Math.random()*.08:.545+Math.random()*.08;
+  t.start=now+145;t.until=t.start+t.period;t.shownAt=-Infinity;

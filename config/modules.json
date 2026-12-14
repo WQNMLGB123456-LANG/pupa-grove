@@ -1,0 +1,780 @@
+[
+  {
+    "id": "shell",
+    "title": "页面骨架与全局主题",
+    "group": "基础与存档",
+    "folder": "src/shell",
+    "description": "导航栏、弹窗容器、基础配色与响应式布局。修改时保留样式和脚本注入点。",
+    "related": [
+      "ui"
+    ]
+  },
+  {
+    "id": "engine",
+    "title": "个体与世界状态",
+    "group": "基础与存档",
+    "folder": "src/engine",
+    "description": "管理个体编号、属性、开局阵容、体形、价格和基础状态。改变字段时一起处理旧档默认值。",
+    "related": [
+      "species",
+      "saves"
+    ]
+  },
+  {
+    "id": "saves",
+    "title": "存档与设置",
+    "group": "基础与存档",
+    "folder": "src/saves",
+    "description": "处理新局、旧档迁移、导入导出和大存档回退。保持 KEY 稳定，并同步检查手机端设置入口。",
+    "related": [
+      "engine",
+      "clock",
+      "mobile"
+    ]
+  },
+  {
+    "id": "ui",
+    "title": "导航与交互控件",
+    "group": "基础与存档",
+    "folder": "src/ui",
+    "description": "维护面板、按钮、通知、全局刷新和饲育架入口。修改按钮后检查触屏及键盘操作。",
+    "related": [
+      "shell",
+      "room"
+    ]
+  },
+  {
+    "id": "journal",
+    "title": "手记与发现记录",
+    "group": "基础与存档",
+    "folder": "src/journal",
+    "description": "维护手记、物种发现与奖励。测试首次发现和再次查看。",
+    "related": [
+      "guide",
+      "profile"
+    ]
+  },
+  {
+    "id": "clock",
+    "title": "时间流逝与自动巡箱",
+    "group": "基础与存档",
+    "folder": "src/clock",
+    "description": "管理自动推进、每日生长、暂停、离线恢复。测试离线重载和弹窗停时。",
+    "related": [
+      "saves",
+      "care",
+      "life"
+    ]
+  },
+  {
+    "id": "species",
+    "title": "物种名录与基础数值",
+    "group": "物种与繁育",
+    "folder": "src/species",
+    "description": "依次定义初始种与扩展种。新增物种需补齐形态、专属技、可遇见区域和寿命。",
+    "related": [
+      "palette",
+      "life",
+      "field",
+      "attack"
+    ]
+  },
+  {
+    "id": "palette",
+    "title": "血统、斑纹与特别色",
+    "group": "物种与繁育",
+    "folder": "src/palette",
+    "description": "提供家纹、特别色、品种外形映射与野生个体的体形范围。",
+    "related": [
+      "species",
+      "adult"
+    ]
+  },
+  {
+    "id": "traits",
+    "title": "特性与融合",
+    "group": "物种与繁育",
+    "folder": "src/traits",
+    "description": "维护特性、融合配方、培育及经营相关效果。战斗触发和图鉴分别见相关模块。",
+    "related": [
+      "abilities",
+      "guide",
+      "genetics"
+    ]
+  },
+  {
+    "id": "genetics",
+    "title": "遗传与子代抽取",
+    "group": "物种与繁育",
+    "folder": "src/genetics",
+    "description": "计算配对条件、亲本性状、基因概率和特性遗传。核对同窝差异及旧档读取。",
+    "related": [
+      "traits",
+      "breeding"
+    ]
+  },
+  {
+    "id": "breeding",
+    "title": "配对与繁育方案",
+    "group": "物种与繁育",
+    "folder": "src/breeding",
+    "description": "负责亲本选择、遗传预测、配对消耗和繁育入口。",
+    "related": [
+      "genetics",
+      "hatch",
+      "life"
+    ]
+  },
+  {
+    "id": "hatch",
+    "title": "产房与孵化事件",
+    "group": "物种与繁育",
+    "folder": "src/hatch",
+    "description": "提供照卵、窝内差异和孵化揭晓。核对保存后事件结果不重抽。",
+    "related": [
+      "genetics",
+      "nursery"
+    ]
+  },
+  {
+    "id": "nursery",
+    "title": "同窝培育与成长曲线",
+    "group": "物种与繁育",
+    "folder": "src/nursery",
+    "description": "维护同窝个体、成长记录、分组和养育策略。",
+    "related": [
+      "hatch",
+      "clock"
+    ]
+  },
+  {
+    "id": "life",
+    "title": "寿命与暮年繁育",
+    "group": "物种与繁育",
+    "folder": "src/life",
+    "description": "负责寿命取值、老化、暮年配对和纪念记录。参数是游戏设定。",
+    "related": [
+      "clock",
+      "breeding",
+      "deck"
+    ]
+  },
+  {
+    "id": "care",
+    "title": "日常照料与环境",
+    "group": "物种与繁育",
+    "folder": "src/care",
+    "description": "负责喂食、湿度、温度、称重和羽化入口。检查照料消耗和幼虫阶段。",
+    "related": [
+      "clock",
+      "emergence"
+    ]
+  },
+  {
+    "id": "room",
+    "title": "首页饲育室",
+    "group": "饲育室与观察",
+    "folder": "src/room",
+    "description": "绘制全景、箱位、摆放和纯观赏模式。主景取自晨光饲育室图。",
+    "related": [
+      "rooms",
+      "room-art",
+      "scene"
+    ]
+  },
+  {
+    "id": "rooms",
+    "title": "饲育房扩建与分页",
+    "group": "饲育室与观察",
+    "folder": "src/rooms",
+    "description": "管理购买、房号、容量和分页。修改价格时同步检查商店与野采满架入口。",
+    "related": [
+      "rack",
+      "shop",
+      "capture",
+      "saves"
+    ]
+  },
+  {
+    "id": "rack",
+    "title": "饲育架整理",
+    "group": "饲育室与观察",
+    "folder": "src/rack",
+    "description": "处理多选、备用架收放、换位和批量处置。测试受保护个体及取消确认。",
+    "related": [
+      "rooms",
+      "selling",
+      "auction"
+    ]
+  },
+  {
+    "id": "wings",
+    "title": "饲育分室与摄影棚",
+    "group": "饲育室与观察",
+    "folder": "src/wings",
+    "description": "维护分室筛选、摄影棚、陈列室与羽化对比入口。",
+    "related": [
+      "room",
+      "wing-art",
+      "pair"
+    ]
+  },
+  {
+    "id": "habitat",
+    "title": "箱内栖息地与食物",
+    "group": "饲育室与观察",
+    "folder": "src/habitat",
+    "description": "绘制生态箱、林下环境与食物图层。调整图集时核对裁切区域。",
+    "related": [
+      "forest-art",
+      "scene"
+    ]
+  },
+  {
+    "id": "scene",
+    "title": "近看与活动姿态",
+    "group": "饲育室与观察",
+    "folder": "src/scene",
+    "description": "负责近看动画、进食姿态、时间及画面特效。",
+    "related": [
+      "habitat",
+      "adult",
+      "young"
+    ]
+  },
+  {
+    "id": "macro",
+    "title": "微距观察与镜头",
+    "group": "饲育室与观察",
+    "folder": "src/macro",
+    "description": "处理面部、前足、拖动、复位和同尺观察。",
+    "related": [
+      "adult",
+      "case-art"
+    ]
+  },
+  {
+    "id": "adult",
+    "title": "成虫结构与关节",
+    "group": "饲育室与观察",
+    "folder": "src/adult",
+    "description": "绘制鞘翅、复眼、角、颚、绒毛和六足。分层名称也由战斗和羽化使用。",
+    "related": [
+      "cuticle",
+      "species",
+      "attack",
+      "emergence"
+    ]
+  },
+  {
+    "id": "cuticle",
+    "title": "甲壳与附肢材质",
+    "group": "饲育室与观察",
+    "folder": "src/cuticle",
+    "description": "计算甲壳光泽、微小表面纹理和附肢质感。检查不同倍率的表现。",
+    "related": [
+      "adult"
+    ]
+  },
+  {
+    "id": "young",
+    "title": "卵、幼虫与蛹",
+    "group": "饲育室与观察",
+    "folder": "src/young",
+    "description": "负责未成熟期的缩略绘制。成长大画面另由羽化模块绘制。",
+    "related": [
+      "emergence"
+    ]
+  },
+  {
+    "id": "emergence",
+    "title": "成长影像与羽化",
+    "group": "饲育室与观察",
+    "folder": "src/emergence",
+    "description": "管理七个羽化时刻、分物种动作、膜翅折叠、单帧及视频导出。",
+    "related": [
+      "adult",
+      "cuticle",
+      "pair"
+    ]
+  },
+  {
+    "id": "pair",
+    "title": "羽化对比",
+    "group": "饲育室与观察",
+    "folder": "src/pair",
+    "description": "两侧同步回放、切换物种及雌雄、逐段定格。测试自有个体和示例个体。",
+    "related": [
+      "emergence",
+      "wings"
+    ]
+  },
+  {
+    "id": "profile",
+    "title": "个体详情与血统",
+    "group": "饲育室与观察",
+    "folder": "src/profile",
+    "description": "展示个体属性、基因与谱系入口。",
+    "related": [
+      "guide",
+      "deck"
+    ]
+  },
+  {
+    "id": "deck",
+    "title": "个体卡片与卡册",
+    "group": "饲育室与观察",
+    "folder": "src/deck",
+    "description": "负责个体卡正反面、战力显示、收藏排序和导出。",
+    "related": [
+      "rating",
+      "profile"
+    ]
+  },
+  {
+    "id": "guide",
+    "title": "图鉴与特性检索",
+    "group": "饲育室与观察",
+    "folder": "src/guide",
+    "description": "管理物种图鉴、特性筛选、融合配方、族谱和色板。",
+    "related": [
+      "species",
+      "traits",
+      "palette"
+    ]
+  },
+  {
+    "id": "field",
+    "title": "野采地图与天气",
+    "group": "野外采集",
+    "folder": "src/field",
+    "description": "负责六大场景调度、天气、稀有出现、选择个体及交互。场景脚本在同一野采作用域内运行。",
+    "related": [
+      "scenery",
+      "capture",
+      "observe"
+    ]
+  },
+  {
+    "id": "scenery",
+    "title": "野采环境绘制",
+    "group": "野外采集",
+    "folder": "src/scenery",
+    "description": "绘制寻虫阶段的场景背景与细节。",
+    "related": [
+      "field",
+      "observe"
+    ]
+  },
+  {
+    "id": "observe",
+    "title": "找虫与放大观察",
+    "group": "野外采集",
+    "folder": "src/observe",
+    "description": "场景内寻找目标、观察花色与体形。核对缩放和触屏坐标。",
+    "related": [
+      "field",
+      "adult"
+    ]
+  },
+  {
+    "id": "capture",
+    "title": "稀有挑战与收服",
+    "group": "野外采集",
+    "folder": "src/capture",
+    "description": "负责稀有甲虫出战、获胜后的保留和带回饲育室。此文件注入野采的局部作用域。",
+    "related": [
+      "field",
+      "arena",
+      "rooms"
+    ]
+  },
+  {
+    "id": "oak",
+    "title": "橡树坡 · 潜行兜捕",
+    "group": "野外采集",
+    "folder": "src/oak",
+    "description": "调整潜行、接近和兜网判定。",
+    "related": [
+      "field"
+    ]
+  },
+  {
+    "id": "stream",
+    "title": "石涧 · 围堵",
+    "group": "野外采集",
+    "folder": "src/stream",
+    "description": "调整石块、寻路、出口和围堵规则。",
+    "related": [
+      "field"
+    ]
+  },
+  {
+    "id": "moon",
+    "title": "月湾 · 提灯引路",
+    "group": "野外采集",
+    "folder": "src/moon",
+    "description": "调整灯笼引导、风向、障碍与目标区域。",
+    "related": [
+      "field"
+    ]
+  },
+  {
+    "id": "log",
+    "title": "菌光朽木 · 刷开蛀道",
+    "group": "野外采集",
+    "folder": "src/log",
+    "description": "调整路径揭示、刷力和甲虫逃逸。",
+    "related": [
+      "field"
+    ]
+  },
+  {
+    "id": "meadow",
+    "title": "山野花甸 · 辨虫跟拍",
+    "group": "野外采集",
+    "folder": "src/meadow",
+    "description": "调整追踪目标、对焦与拍摄判定。",
+    "related": [
+      "field"
+    ]
+  },
+  {
+    "id": "bamboo",
+    "title": "雾竹谷 · 搭桥引虫",
+    "group": "野外采集",
+    "folder": "src/bamboo",
+    "description": "调整竹节旋转、路径与通关条件。",
+    "related": [
+      "field"
+    ]
+  },
+  {
+    "id": "arena",
+    "title": "相扑对局与结算",
+    "group": "战斗与赛事",
+    "folder": "src/arena",
+    "description": "维护出招、意图、攻防、位移、训练场及战斗回合记录。",
+    "related": [
+      "trials",
+      "attack",
+      "abilities",
+      "rating"
+    ]
+  },
+  {
+    "id": "attack",
+    "title": "物种动作与招式观摩",
+    "group": "战斗与赛事",
+    "folder": "src/attack",
+    "description": "维护各物种动作、关节变换、慢放和演示。",
+    "related": [
+      "motion",
+      "adult",
+      "cuticle",
+      "venues"
+    ]
+  },
+  {
+    "id": "motion",
+    "title": "战斗特效与音效",
+    "group": "战斗与赛事",
+    "folder": "src/motion",
+    "description": "包含特性符号、粒子绘制、战斗绘制入口与音效。",
+    "related": [
+      "attack",
+      "arena"
+    ]
+  },
+  {
+    "id": "venues",
+    "title": "骰子与六个赛场",
+    "group": "战斗与赛事",
+    "folder": "src/venues",
+    "description": "负责掷骰动画、场地画面、加成及减益。",
+    "related": [
+      "arena"
+    ]
+  },
+  {
+    "id": "rating",
+    "title": "卡面战力评估",
+    "group": "战斗与赛事",
+    "folder": "src/rating",
+    "description": "评估基础战力、训练和状态。比赛结果还会受到选招、场地和操作影响。",
+    "related": [
+      "deck",
+      "arena"
+    ]
+  },
+  {
+    "id": "abilities",
+    "title": "战斗特性触发",
+    "group": "战斗与赛事",
+    "folder": "src/abilities",
+    "description": "维护额外战斗加成、触发条件和位移效果。基础判定在对局模块中。",
+    "related": [
+      "traits",
+      "arena"
+    ]
+  },
+  {
+    "id": "trials",
+    "title": "小游戏调度与训练",
+    "group": "战斗与赛事",
+    "folder": "src/trials",
+    "description": "维护触发条件、训练难度、计时、输入和共用视图。双重交锋与闪身反制的局部判定在对应模块。",
+    "related": [
+      "arena",
+      "timing",
+      "block",
+      "evade",
+      "flick",
+      "press"
+    ]
+  },
+  {
+    "id": "timing",
+    "title": "均势 · 双重交锋",
+    "group": "战斗与赛事",
+    "folder": "src/timing",
+    "description": "管理往返白针、速度曲线、金区与绿区得分。",
+    "related": [
+      "trials"
+    ]
+  },
+  {
+    "id": "block",
+    "title": "优势 · 封堵退路",
+    "group": "战斗与赛事",
+    "folder": "src/block",
+    "description": "管理金钳位置、目标变向和封堵时长。",
+    "related": [
+      "trials"
+    ]
+  },
+  {
+    "id": "evade",
+    "title": "劣势 · 闪身反制",
+    "group": "战斗与赛事",
+    "folder": "src/evade",
+    "description": "管理来招方向、闪避映射和三次判定。",
+    "related": [
+      "trials"
+    ]
+  },
+  {
+    "id": "flick",
+    "title": "场边 · 挑角翻身",
+    "group": "战斗与赛事",
+    "folder": "src/flick",
+    "description": "管理预判位置、反向拖动、方向和力度评分。",
+    "related": [
+      "trials",
+      "arena"
+    ]
+  },
+  {
+    "id": "press",
+    "title": "角力 · 爆发连打",
+    "group": "战斗与赛事",
+    "folder": "src/press",
+    "description": "管理首击计时、多指输入、连打蓄力和额外推进。",
+    "related": [
+      "trials",
+      "arena"
+    ]
+  },
+  {
+    "id": "league",
+    "title": "赛季与赛事事件",
+    "group": "战斗与赛事",
+    "folder": "src/league",
+    "description": "负责赛季进度、赛后奖励、日程及赛季事件。",
+    "related": [
+      "cup",
+      "arena"
+    ]
+  },
+  {
+    "id": "cup",
+    "title": "林间杯九站巡回赛",
+    "group": "战斗与赛事",
+    "folder": "src/cup",
+    "description": "负责关卡、对手路线、场次长度和比赛条件。",
+    "related": [
+      "league",
+      "arena"
+    ]
+  },
+  {
+    "id": "shop",
+    "title": "虫铺与购买",
+    "group": "交易与经营",
+    "folder": "src/shop",
+    "description": "维护购买个体、费用及扩建跳转。",
+    "related": [
+      "rooms",
+      "workshop"
+    ]
+  },
+  {
+    "id": "selling",
+    "title": "个体出售",
+    "group": "交易与经营",
+    "folder": "src/selling",
+    "description": "管理报价、出售和回收。批量操作在饲育架模块。",
+    "related": [
+      "rack",
+      "engine"
+    ]
+  },
+  {
+    "id": "auction",
+    "title": "拍卖行",
+    "group": "交易与经营",
+    "folder": "src/auction",
+    "description": "维护竞买人、挂牌、竞价、每周特邀个体和结算。",
+    "related": [
+      "selling",
+      "rack"
+    ]
+  },
+  {
+    "id": "exchange",
+    "title": "股价与交易计算",
+    "group": "交易与经营",
+    "folder": "src/exchange",
+    "description": "管理品种行情、周期、交易量和持仓变化。",
+    "related": [
+      "stocks"
+    ]
+  },
+  {
+    "id": "stocks",
+    "title": "股票界面与交易",
+    "group": "交易与经营",
+    "folder": "src/stocks",
+    "description": "负责行情图、交易面板、买卖与持仓展示。",
+    "related": [
+      "exchange"
+    ]
+  },
+  {
+    "id": "workshop",
+    "title": "设备与工坊",
+    "group": "交易与经营",
+    "folder": "src/workshop",
+    "description": "维护设备购买、升级与管理入口。",
+    "related": [
+      "contracts",
+      "rooms"
+    ]
+  },
+  {
+    "id": "contracts",
+    "title": "幼虫市集与收藏委托",
+    "group": "交易与经营",
+    "folder": "src/contracts",
+    "description": "维护幼体买卖、委托匹配、交付条件和回报。",
+    "related": [
+      "workshop",
+      "league"
+    ]
+  },
+  {
+    "id": "forest-art",
+    "title": "两组栖息地背景",
+    "group": "美术素材",
+    "folder": "assets/forest-art",
+    "description": "两个四格背景图集，编号 0 和 1。",
+    "related": [
+      "habitat"
+    ]
+  },
+  {
+    "id": "room-art",
+    "title": "晨光饲育室背景",
+    "group": "美术素材",
+    "folder": "assets/room-art",
+    "description": "全景背景，编号 2。",
+    "related": [
+      "room"
+    ]
+  },
+  {
+    "id": "wing-art",
+    "title": "分室背景",
+    "group": "美术素材",
+    "folder": "assets/wing-art",
+    "description": "分室场景图集，编号 3。",
+    "related": [
+      "wings"
+    ]
+  },
+  {
+    "id": "case-art",
+    "title": "生态箱背景",
+    "group": "美术素材",
+    "folder": "assets/case-art",
+    "description": "微距生态箱图集，编号 4。",
+    "related": [
+      "macro"
+    ]
+  },
+  {
+    "id": "windows",
+    "title": "Windows 安装与启动",
+    "folder": "platforms/windows",
+    "description": "在 Windows 上构建桌面安装包。需要桌面网页和试玩说明。",
+    "related": [
+      "shell"
+    ],
+    "group": "平台与维护"
+  },
+  {
+    "id": "mobile",
+    "title": "手机网页与局域网扫码",
+    "folder": "platforms/mobile",
+    "description": "构建手机网页和电脑端扫码工具。设置及加载代码依赖桌面网页的注入点。",
+    "related": [
+      "shell",
+      "saves"
+    ],
+    "group": "平台与维护"
+  },
+  {
+    "id": "harmony",
+    "title": "鸿蒙 NEXT 工程",
+    "folder": "platforms/harmony",
+    "description": "以当前手机网页生成 ArkWeb 工程。签名配置留在各自开发环境中。",
+    "related": [
+      "mobile"
+    ],
+    "group": "平台与维护"
+  },
+  {
+    "id": "tests",
+    "title": "浏览器回归测试",
+    "folder": "tests",
+    "description": "使用隔离的 Chromium 测试存档、扩建、羽化和五种相扑玩法。",
+    "related": [
+      "rooms",
+      "saves",
+      "pair",
+      "trials"
+    ],
+    "group": "平台与维护"
+  },
+  {
+    "id": "tooling",
+    "title": "构建、说明与模块索引",
+    "folder": ".",
+    "description": "仓库根文件、构建顺序、开发脚本、试玩指南和展示媒体。",
+    "related": [
+      "shell",
+      "tests"
+    ],
+    "group": "平台与维护"
+  }
+]

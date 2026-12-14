@@ -1,0 +1,29 @@
+#modalbody:has(.showMoves11){background:linear-gradient(130deg,#224838,#102f26);border:1px solid #b4985b9a;color:#f7edd1;scrollbar-color:#8e8663 #152c24}
+#modalbody:has(.showMoves11) .dhead{background:#132c26;color:#f2ce92;border-bottom:1px solid #ae9b5e77}
+#modalbody:has(.showMoves11) .dhead button{color:#bfd7c4}
+#modalbody:has(.showMoves11) .dbody{padding:14px}
+.showMoves11{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.see11,.seeTime11,.seeBack11{display:flex;align-items:center;gap:9px;justify-content:center}
+.showMoves11 button,.dbody .showMoves11 select{display:flex;justify-content:center;align-items:center;gap:5px;padding:8px 14px;min-height:39px;border-radius:7px;border:1px solid #7a9d795c;background:#234937;font-size:14px;color:#f6edce;line-height:1.45;white-space:nowrap;min-width:0}
+.showMoves11 button svg{width:17px;height:17px}
+.showMoves11 button:hover{background:#33664c}
+.showMoves11 #seePlay11,.showMoves11 .main{background:#f2c77a;color:#322510}
+.showMoves11 #seeSp11{max-width:355px;display:block}
+.showMoves11 #seeSlow11{min-width:107px}
+.showMoves11 input[type=range]{accent-color:#eebc67;padding:0;border:0;cursor:pointer}
+.seeStage11{position:relative;border-radius:10px;overflow:hidden;border:1px solid #d8b66980}
+.seeStage11 canvas{display:block;width:100%;height:auto}
+.seeStage11 span{position:absolute;top:9px;left:50%;transform:translateX(-50%);padding:4px 12px;font-size:13px;color:#ffe6a7;background:#112921d9;border-radius:6px}
+.seeInfo11{text-align:center;line-height:1.8;font-size:14px}.seeInfo11 b{font-size:18px;margin-right:12px;color:#ffdc8d}
+.dbody .showMoves11 small{text-align:center;color:#b6cdb7;font-size:12px}
+.duelList .moveIntro11{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.duelList .moveIntro11 .btn{white-space:nowrap;font-size:13px;color:#ffda85;padding:7px 10px}
+.duelList .moveIntro11 p{margin:0}
+@media(max-width:675px){
+ #modalbody:has(.showMoves11) .dbody{padding:10px}.showMoves11{gap:10px}
+ .showMoves11 button,.dbody .showMoves11 select{font-size:12px;padding:5px 7px;min-height:35px}
+ .see11,.seeTime11{gap:5px}.showMoves11 #seeSlow11{min-width:76px}.showMoves11 #seePlay11{min-width:46px}
+ .seeStage11 span{top:3px;font-size:10px;padding:2px 6px}
+ .seeInfo11{font-size:12px}.seeInfo11 b{display:block;font-size:16px;margin-right:0}
+ .duelList .moveIntro11 .btn{padding:6px 7px;font-size:12px}
+}

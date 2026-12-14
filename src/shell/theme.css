@@ -1,0 +1,49 @@
+/* 金线与林地 · 饲育室 */
+.scene,.thumb canvas,#sampleArt,canvas[data-snap],.bigscene,#compare{image-rendering:auto}
+:root{--gold:#f4c87c;--paper:#f6f1df;--ink:#193b33;--line:#41625175}
+body{background-color:#0b211d;background-image:radial-gradient(ellipse at 24% 46%,#1e483a 0,transparent 73%),radial-gradient(ellipse at 93% 26%,#25433280,transparent 62%);background-attachment:fixed}
+body:before,body:after{position:fixed;pointer-events:none;content:'';width:42vw;aspect-ratio:1;bottom:-17vw;z-index:-1;opacity:.55;background:var(--fern) center/contain no-repeat}
+body:before{left:-15vw;transform:scaleX(-1) rotate(-21deg)}body:after{right:-13vw;transform:rotate(-31deg)}
+header{background:linear-gradient(90deg,#102d25,#0d251f 50%,#122f27);border-bottom:1px solid #88774770;box-shadow:0 5px 38px #05151038}
+.brand svg{width:42px;height:42px;filter:drop-shadow(0 2px 5px #030e09b5)}.brand b{font-size:32px;color:#ffe8b3}.brand small{font:600 15px 'KaiTi','Microsoft YaHei';letter-spacing:3px;padding:3px 0 3px 12px;border-left:1px solid #ae98578a}
+.nav button{font-weight:600;letter-spacing:.05em}.nav .on{background:linear-gradient(transparent 8%,#f5c96a11)}.nav .on:after{height:2px;box-shadow:0 -3px 12px #f5cb6760}.nav button:hover{color:#ffe3a4}.nav #nav-trophy{color:#ffda91}.nav #nav-stocks{color:#bdd9bf}
+.next{background:linear-gradient(#ffdc92,#eabe71);box-shadow:0 2px 4px #07131266,inset 0 -3px #ad8041;border-radius:8px}.next button:last-child{border-left:1px solid #583a2a40}
+#seasonStrip{border:1px solid #a9935a50;border-radius:8px;padding:8px 15px;background:linear-gradient(102deg,#b9b75c0f,transparent 50%,#779c7810),#10241f8c;box-shadow:inset 0 0 14px #092e2338}
+.seasonButton b{font:700 17px 'KaiTi','SimSun',serif}.steps i{height:7px;border:1px solid #71827560}.seasonLinks button:hover{color:#ffda81}.seasonButton{gap:12px}
+.stockTicker .stMini{width:59px;height:18px}.stockTicker svg.stMini.inc{color:#f79976}.stockTicker svg.stMini.dec{color:#85dcb1}.stockTicker svg.stMini.neutral{color:#f8d39a}
+.viewer,.viewer:after{border-radius:14px}.viewer:after{border:1px solid #a68d57bb;box-shadow:inset 0 0 0 4px #07191756,inset 0 -114px 85px -48px #02170fe6,inset 0 92px 90px -55px #06160fce}
+.viewer{box-shadow:0 6px 22px #06130f70}.pill,.glass{background:#0b241ecc;border-color:#d6bd8259;box-shadow:0 2px 5px #04131053;backdrop-filter:blur(12px);border-radius:8px}.viewbottom .status{color:#fbf3dc;letter-spacing:1px;font-weight:600}.viewbottom .glass svg,.viewtop .glass svg{color:#fdde9f}
+#info{position:relative;overflow:hidden;isolation:isolate;border-radius:14px;color:#19382e;background-color:#f5efd9;background-image:radial-gradient(ellipse 75% 65% at 83% 20%,#e7d8ac75,transparent),linear-gradient(105deg,#fffef339,transparent 65%,#e2d2a933);background-size:cover;border:1px solid #d2ba83;box-shadow:0 8px 20px #05191161,inset 0 0 0 4px #f8f5e4,inset 0 0 0 5px #b49e6644}
+#info:after{content:'';position:absolute;width:190px;aspect-ratio:1;top:-37px;right:-29px;transform:scaleY(-1) rotate(-28deg);pointer-events:none;z-index:-1;background:var(--fern) center/contain no-repeat;filter:brightness(.48);opacity:.75}
+#info .tagline{font-size:11px;color:#877044;letter-spacing:1.6px;font-weight:bold}.name h1{font:900 clamp(25px,2vw,33px)/1.18 'STZhongsong','SimSun',serif;letter-spacing:2px}.latin{color:#716340;letter-spacing:.35px;font-size:15px}.name .edit{color:#494129;max-width:35%;background:#fffcf153;border:1px solid #c6b99a70;padding:4px 8px;border-radius:5px}
+#info .smallbtn{color:#315c42;font-weight:600}.traitBand{background:linear-gradient(109deg,#c6dabc,#e4e7c9);border:1px solid #b7c6a1;box-shadow:inset 0 1px #fff8;border-radius:6px}.traitBand b svg{width:22px;height:22px}.traitBand.talentGold{background:linear-gradient(109deg,#f6d079,#f2e0ae);border-color:#c09a4a}.traitBand b{font-size:14px}.traitBand small{color:#3c5b47}.facts{border-color:#caba96a6}.facts b{letter-spacing:.3px}.facts small,.reading label{color:#596044}.reading label{font-weight:600}.reading .rail{height:8px;background:#dbd6bc;box-shadow:inset 0 1px 3px #6556231e;border-radius:3px}.rail div{background-image:linear-gradient(transparent,#2a270d22)!important;border-radius:3px}.rail i{border-color:#36513d95}
+#info .observe{background:linear-gradient(90deg,#e2e4c9,#eee9d3);border-color:#829460}.actions .btn{border-radius:7px}.btn.main{background:linear-gradient(#347157,#285845);box-shadow:inset 0 -2px #123c2caa,0 2px 4px #2c30151b}
+.racktop .count{font-size:13px;background:#071f1aa8;border:1px solid #9ab79644;padding:1px 8px;border-radius:6px}.racktop h2{font:700 19px 'SimSun',serif;letter-spacing:3px}.racktop button.chosen{background:#ffe59613;border-radius:6px;padding:4px 12px;box-shadow:inset 0 0 0 1px #c9b77755}
+.slot{background:linear-gradient(160deg,#214638,#172f29);border:1px solid #416650;box-shadow:0 5px 10px #040c092e}.slot.chosen{border:2px solid #f5c375;background:linear-gradient(135deg,#4a5436,#283929);box-shadow:0 0 0 2px #d0b87425,0 6px 14px #04100971}.slot.chosen b{color:#ffdf9c}.slotbar code{background:#061e19a1;color:#ffdda0;border:1px solid #e6d6983d;padding:1px 4px;border-radius:4px}.slot .thumb:after{position:absolute;inset:0;content:'';box-shadow:inset 0 -25px 16px -16px #0e1e1599;pointer-events:none}.slotbar{z-index:1}.badge.urgent{color:#fff5dd;background:#924722e6;border:1px solid #f3b7788f}.slot .thumb{border-bottom:1px solid #bcbe7b3a}.slottxt{gap:5px}.slottxt b{font-weight:600}.foot .end{color:#b1cfb6}
+.duelDrill .duelTabs .btn.main:hover:not(:disabled){background:#ffd683;color:#372511}
+.dialog:has(.duelWrap) .duelName span svg,.duelChoice .ringRune{width:20px;height:20px}
+@media(min-width:1071px) and (max-width:1160px){.nav button{letter-spacing:0;gap:3px}.brand svg{width:32px}.brand b{font-size:27px}}
+@media(min-width:851px) and (max-height:840px){main.wrap{padding-top:10px}#seasonStrip{margin-bottom:10px;padding:6px 14px}.viewer{min-height:399px}#info{padding:16px 20px}.racktop{margin:12px 0 10px}.foot{margin-top:12px}.slottxt{gap:3px}}
+@media(max-width:1050px){.stockTicker .stMini{display:none}}
+@media(max-width:960px){.stockTicker{display:none}}
+@media(max-width:850px){#seasonStrip{padding:6px 10px}#info:after{display:none}#info .name h1{font-size:24px}.brand svg{width:32px;height:32px}.brand b{font-size:25px}.brand small{display:none}.seasonButton b{font-size:15px}.seasonButton{gap:7px}.name .edit{max-width:34%}}
+@media(max-width:675px){.q2{grid-template-columns:minmax(0,1fr) 48%}.qArrows button{font-size:21px}.qCaption>span{display:block}.qCaption>span>span{display:none}.q2 .qCaption>span{display:none}.dialog:has(.duelWrap) .duelName span svg{width:14px;height:14px}.duelMove small{font-size:11px}.quick{gap:7px}.q2 .qIntro i{font-size:10px}#seasonStrip{padding:6px 8px;gap:3px}.seasonButton b{font-size:14px;letter-spacing:0}.seasonButton em{font-size:10px}.seasonLinks button{font-size:11px}.seasonLinks button+button{padding-left:6px}.seasonLinks{gap:5px}.seasonButton{gap:5px}.racktop button.chosen{padding:3px 6px}.racktop h2{font-size:16px;letter-spacing:1px}.racktop .count{font-size:11px;padding:0 4px}.racktop .row{gap:6px}.racktop{margin-top:13px}#info .traitBand{min-height:36px}#info .traitBand b svg{width:19px;height:19px}#info .name h1{font-size:23px}.name .edit{padding:2px 6px}.thumb .slotbar{left:4px;right:4px;top:4px}.slotbar code{font-size:10px}.badge{padding:1px 4px}.badge.urgent{font-size:10px}.brand svg{width:27px;height:27px}.nav button{letter-spacing:0}.viewtop,.viewbottom{left:10px;right:10px}}
+@media(max-width:380px){.seasonButton em{display:none}.nav{gap:5px}#info .name h1{font-size:21px}.racktop button{font-size:11px}.time b{display:none}.slottxt b{font-size:12px}.tools{gap:7px}.brand b{font-size:22px}.quick{padding:7px}.q2 .qIntro small{font-size:9px}.duelDrill .q2 .qIntro strong{font-size:12px}}
+
+.seasonLinks #restartGame,.ringTools #restartDuel{color:#ffda97;font-weight:600;font-size:12px;white-space:nowrap;gap:5px;border:1px solid #bd985568;background:#d5aa5012;padding:4px 10px;border-radius:6px;line-height:1.45}
+.seasonLinks #restartGame:hover,.ringTools #restartDuel:hover{background:#dfb0632b;border-color:#e4b76e}
+#restartGame svg,#restartDuel svg{width:15px;height:15px}
+.ringTools{display:flex;margin-left:auto;align-items:center;gap:8px;white-space:nowrap}
+.ringTools #restartDuel[hidden]{display:none}
+@media(max-width:1100px){.stockTicker{display:none}}
+@media(max-width:790px){.seasonButton strong{display:none}}
+@media(max-width:675px){
+ .seasonLinks #restartGame,.ringTools #restartDuel{font-size:11px;padding:5px 7px}
+ .ringTools{gap:4px}.ringTools #ringMute{padding:4px 6px;font-size:11px}
+ #restartDuel svg{display:none}
+ .dialog:has(.duelWrap) .dhead h2{min-width:0}
+ .dhTitle{font-size:12px;letter-spacing:0;white-space:nowrap}
+}
+@media(max-width:470px){.seasonButton em{display:none}.dhTitle svg{display:none}.dhTitle span{margin-inline:0}}
+@media(max-width:375px){.dhTitle{font-size:11px}.ringTools #restartDuel,.ringTools #ringMute{padding:4px;font-size:10px}.seasonLinks #restartGame{padding:5px}.seasonButton svg:last-child{display:none}}
+@media(max-width:340px){.seasonLinks button b{display:none}.dialog:has(.duelWrap) .dhead{flex-wrap:wrap}.dialog:has(.duelWrap) .dhead h2{flex-basis:100%}}

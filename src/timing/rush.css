@@ -1,0 +1,30 @@
+.q0 .qScreen{min-width:0;--highlight:#a0ffed;--haze:#52dfcc9b}
+.q0.rushing .qScreen{--highlight:#ffd8ad;--haze:#ff864bc5}
+.q0.rushing{border-color:#d38f5f;background:linear-gradient(110deg,#253932,#202e22,#442c1c)}
+.q0.rushing .qIntro i{background:#ad4a27}
+.q0 .qIntro{min-width:136px}
+.q0 .qCaption{font-variant-numeric:tabular-nums;margin:0 0 8px}
+.q0 #qScore{font-family:Consolas,"Microsoft YaHei";font-size:14px;font-weight:bold;color:var(--highlight);white-space:nowrap}
+.q0 #qScore>span{font:400 11px "Microsoft YaHei";color:#acc7b9}
+.q0 .qRail{height:23px;isolation:isolate;background:repeating-linear-gradient(115deg,#35594b 0 2px,#234338 2px 14px);border:1px solid #9bbb9736;clip-path:inset(-10px -4px -10px -4px)}
+.q0 #qBand{background:linear-gradient(90deg,#507961,#7fbf81,#507961);border:0;box-shadow:inset 0 0 0 1px #91ca94}
+.q0 #qBand span{background:linear-gradient(#ffe9a9,#f5ad3e 70%,#f2ab46);box-shadow:0 0 12px #fbc778ab;display:flex;justify-content:center;align-items:center}
+.q0 #qBand span:before{content:"";width:7px;height:7px;transform:rotate(45deg);border:1px solid #784415;background:#89501188;box-shadow:0 0 0 2px #fff7c56b}
+#duelPin{background-color:#fff;box-shadow:0 0 0 1px #ffffff8c,0 0 9px 1px var(--highlight);border-color:#0b342b9c;z-index:2;transform:translateX(-50%) scaleX(var(--sweep,1))}
+#duelPin:before{content:'';position:absolute;right:0;top:2px;bottom:2px;width:var(--tail,20px);background:linear-gradient(90deg,transparent,var(--haze));clip-path:polygon(0 23%,45% 28%,20% 5%,100% 12%,100% 93%,8% 94%,44% 77%,0 75%,21% 54%)}
+#duelPin u{position:absolute;inset:0;background:white}
+#duelPin.inGold{box-shadow:0 0 0 2px #47220fbd,0 0 12px 5px #fffbcd98}
+.q0 .qExpiry{margin-top:9px}
+.q0:not(.rushing) .qExpiry{opacity:.24}
+.rushing #duelHit{background:linear-gradient(#ffdea2,#f99555);box-shadow:inset 0 -3px #be713e}
+.practiceGames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.duelDrill .trainingRead{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trainingRead p{padding:10px 14px 12px;border-radius:8px;background:#08251e8c;border:1px solid #b7c78d30}
+.trainingRead b{display:block;color:#f8d896;letter-spacing:.04em}
+.duelDrill .trainingRead p{line-height:1.62}
+.duelDrill .trainingRead p b:first-child{margin-bottom:3px}
+.duelDrill #practiceResult{font-size:13px;line-height:1.55;letter-spacing:.2px}
+@media(max-width:760px){.practiceGames{grid-template-columns:1fr 1fr}.duelDrill .trainingRead{grid-template-columns:1fr}.trainingRead p{padding:7px 10px}.q0 .qCaption b{font-size:11px}.q0 #qScore{font-size:12px}.q0 #qScore>span{display:none}}
+@media(max-width:500px){.duelDrill{padding:1px 0}.q0 #qScore{font-size:11px}.q0 .qCaption b{font-size:10px}.q0 .qCaption{margin-bottom:7px}.q0 #duelPin{width:4px}.q0 .qRail{height:20px}.q0 .qIntro small{font-size:10px}.q0.rushing .qIntro small{color:#ffce97}.q0 .qScreen{min-height:49px}}
+@media(max-width:370px){.q0 .qCaption b{letter-spacing:-.3px}.q0 #qScore{font-size:10px}.q0 .qIntro strong{font-size:12px}.q0 .qCaption{gap:2px}}
+@media(prefers-reduced-motion:reduce){#duelPin:before{display:none}}

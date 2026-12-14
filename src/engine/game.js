@@ -1,0 +1,1 @@
+const $=id=>document.getElementById(id), pick=a=>a[Math.floor(Math.random()*a.length)],rand=n=>Math.floor(Math.random()*n), clamp=(x,a=0,b=100)=>Math.min(b,Math.max(x,a)), round=x=>Math.round(x*10)/10, pad=n=>String(n).padStart(2,'0');

@@ -1,0 +1,65 @@
+#roomNav11{display:flex;align-items:center;gap:14px;background:linear-gradient(106deg,#1e4033,#122e26);border:1px solid #63836566;padding:4px 7px 4px 10px;margin:0 0 11px;border-radius:9px;font-size:13px;color:#d2e0cd;font-variant-numeric:tabular-nums}
+.exhibit7 #roomNav11{display:none}
+#roomNav11 .rmLeft,#roomNav11 button,.rmFill,.rmHero,.rmHero span,.rmPay,.rmJump,#pages11{display:flex;align-items:center;gap:7px}
+#roomNav11 button{justify-content:center;min-height:30px;padding:2px 7px;border-radius:6px;color:#e3e4c9;white-space:nowrap}
+#roomNav11 .rmLeft{gap:2px}
+#roomNav11 button:hover{background:#c2da9823}
+#roomNav11 button:disabled{opacity:.35}
+#roomNav11 #findRoom11{color:#ffd895}
+#roomNav11 #expand11{gap:0;background:#ffd38420;color:#ffe09a;border:1px solid #c599557a;padding:4px 14px;font-weight:bold}
+#roomNav11 #expand11:hover{background:#ffd38438}
+#expand11 svg{margin-right:5px}#roomNav11 svg,.rmPreview svg{width:16px;height:16px}
+.rmFill i,.rmCards i{display:grid;gap:3px;grid-template-columns:repeat(16,minmax(0,1fr));width:178px}
+.rmFill u,.rmCards u{display:block;background:transparent;border:1px dashed #91ad8266;height:10px;border-radius:2px}
+.rmFill u.built,.rmCards u.built{background:#4a6859;border:0}.rmFill u.taken,.rmCards u.taken{background:#f2c779;border:0}
+.rmVacancy{margin-left:auto;font-weight:600}.rmVacancy.rmFull{color:#ffbc8d}
+#pages11 button{color:#ffda95}
+.rmHero{background:linear-gradient(110deg,#154634,#31654b);color:#ffdb95;border-radius:9px;padding:14px 16px;font-size:15px;justify-content:space-between;flex-wrap:wrap}
+.rmHero span{font-weight:bold}.rmHero b{color:#ecf4d7;font-size:13px}
+#spaceBuy11 p,#roomList11 p{font-size:13px;line-height:1.65;margin:14px 0}
+.rmBuyChoices,.rmCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rmBuyChoices button,.rmCards button{display:grid;gap:5px;background:#fffbea;color:#254537;padding:14px 5px;border-radius:9px;border:1px solid #bfcaaa;line-height:1.5}
+.rmBuyChoices b{font-size:18px}.rmBuyChoices button:hover,.rmCards button:hover{border-color:#4a8064}
+.rmBuyChoices button[aria-pressed=true],.rmCards button.here{background:#245b47;color:white;border-color:#1f513d}
+.rmBuyChoices button[aria-pressed=true] small{color:#ffe09c}
+.rmPreview{margin:16px 0;background:#687f4810;border-radius:9px;padding:8px 12px}
+.rmPreview>div{display:grid;grid-template-columns:1fr minmax(0,1fr) 18px minmax(0,1fr);gap:8px;align-items:center;text-align:right;padding:7px 0;color:#5c6d54;font-size:14px}
+.rmPreview>div span:first-child{text-align:left}.rmPreview b{color:#184e35}.rmPreview svg{color:#899676}
+.rmPay{justify-content:flex-end}.rmPay .btn{padding:10px 18px}
+.rmCards{grid-template-columns:1fr 1fr;margin:0 0 14px}
+.rmCards button{padding:12px;text-align:left;font-size:13px}
+.rmCards b{display:flex;justify-content:space-between;gap:7px;font-size:15px}
+.rmCards em{font-weight:500;font-style:normal}.rmCards span{font-size:12px}
+.rmCards i{width:100%;margin:3px 0}.rmCards u.built{background:#c5d1ba}.rmCards u.taken{background:#397956}.rmCards button.here u.built{background:#789b83}.rmCards button.here u.taken{background:#ffce78}
+.rmJump{gap:4px;justify-content:center;margin:14px 0}
+.rmJump label{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px}
+.rmJump input#jump11{width:68px}
+#rackNine .office11{display:flex;justify-content:center;gap:10px;align-items:center;font-size:12px;padding:0 0 7px}
+#rackNine .office11 button{padding:3px 9px;background:#eff1d9}
+#rackNine:has(.office11) .roGrid{max-height:clamp(142px,calc(94dvh - 375px),436px)}
+@media(max-width:750px){
+ .rmFill i{display:none}
+ #roomNav11{gap:6px;font-size:12px;padding:3px 5px}
+ #roomNav11 button,#roomNav11 #expand11{padding:2px 6px}
+ #roomNav11 .rmLeft button{gap:3px;padding:2px 4px}
+ #roomNav11 #expand11 span{display:none}
+}
+@media(max-width:480px){
+ #roomNav11{margin-bottom:7px}
+ #roomNav11 #findRoom11 svg:first-child{display:none}
+ .rmFill{display:none}
+ .rmHero{font-size:13px;padding:12px 10px}.rmHero b{font-size:12px}
+ .rmBuyChoices{grid-template-columns:1fr 1fr}
+ .rmBuyChoices button{padding:9px 3px;gap:1px}
+ .rmBuyChoices b{font-size:15px}
+ .rmPreview{margin:12px 0;padding:6px 9px}
+ .rmPreview>div{font-size:12px;gap:4px}
+ .rmPay .btn{padding:9px 12px}
+ .rmCards{gap:6px}.rmCards button{padding:8px}.rmCards b{font-size:13px}.rmCards span{font-size:11px}
+ .rmCards i{gap:3px;grid-template-columns:repeat(8,1fr)}
+ .rmJump{flex-wrap:wrap}.rmJump .btn{padding:7px 5px;font-size:12px}
+ .rmJump input#jump11{width:55px;padding:5px}
+ #rackNine:has(.office11) .roGrid{max-height:clamp(122px,calc(94dvh - 444px),440px)}
+}
+@media(max-width:370px){#roomNav11{font-size:11px;flex-wrap:wrap;gap:3px}#roomNav11 #expand11 svg{display:none}}
+#loading11{position:fixed;inset:0;z-index:9999;padding:1rem;display:flex;gap:12px;align-items:center;justify-content:center;flex-direction:column;background:#10291f;color:#fff1c9}#loading11 p{max-width:32em;line-height:1.6}

@@ -1,0 +1,65 @@
+#seasonStrip .steps{gap:3px}
+#seasonStrip .steps i{width:9px;height:8px}
+#seasonStrip .steps i:nth-child(3n){margin-right:4px;outline:1px solid #cfad626b}
+#seasonStrip #auctionHall{color:#f1cf8a;font-weight:700;white-space:nowrap}
+#seasonStrip #auctionHall b{color:#ecc886}
+#modal:has(.cupTen){width:min(96vw,928px);max-height:96dvh;outline:none}
+#modalbody:has(.cupTen){max-height:96dvh;background:radial-gradient(ellipse at 75% 0,#355043,#102c24 70%);border:1px solid #bb995d88;color:#f0eed6;scrollbar-color:#8f9972 #162e24}
+#modalbody:has(.cupTen) .dhead{color:#f4cf8c;padding:9px 18px;border-bottom:1px solid #ddb97d38;background:#132f27}
+#modalbody:has(.cupTen) .dhead .icon{color:#b4cbb6}
+#modalbody:has(.cupTen) .dbody{padding:14px 19px 16px;gap:10px}
+#modalbody:has(.cupTen) .dbody>small{color:#acbfab;font-size:12px}
+#modalbody:has(.cupTen) .bar button:not(.main){color:#c4d6c0;background:#ffffff08;border-color:#9dbdaa40}
+#modalbody:has(.cupTen) .bar button.main,.foeTen button.main{background:linear-gradient(100deg,#468460,#346953);color:#f1fadc;border:1px solid #91b78478}
+#modalbody:has(.cupTen) .cupHero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 40% 135%,#6c814949,transparent 65%),linear-gradient(117deg,#2e5942,#234b3d 53%,#456953);border:1px solid #bfc99136;padding:14px 20px}
+.cupHero .bigCup{flex-shrink:0}
+.cupTen ol{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:0;list-style:none;margin:2px 0 14px;position:relative}
+.cupTen ol:before{content:'';position:absolute;top:16px;height:1px;left:5.5%;right:5.5%;background:#a6c09961}
+.cupTen li{display:grid;justify-items:center;gap:4px;position:relative;font-size:12px;color:#b5c3b4}
+.cupTen li b{display:grid;place-items:center;background:#1e3d33;border:1px solid #60796b;border-radius:50%;width:33px;height:33px;font:600 14px Georgia,serif}
+.cupTen li.boss{color:#f9cf8c}
+.cupTen li.boss b{border-radius:9px;background:#3d4431;border-color:#c49d5d}
+.cupTen li.past b{background:#487956;color:white}
+.cupTen li.now b{background:#ffd47a;color:#41351c;box-shadow:0 0 0 4px #f2d08125,0 0 22px #e7c47147}
+.cupTen li.now span{color:#ffde90;font-weight:700}
+.foeStack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}
+.foeTen{--accent:#a2deb0;--shade:#356548;display:flex;flex-direction:column;background:radial-gradient(ellipse at 0 40%,var(--shade),transparent 55%),#193b32;border:1px solid #86af7c68;border-radius:12px;padding:14px 18px;min-width:0;box-shadow:0 5px 10px #0e1a1521}
+.hardTen,.bossTen{--accent:#ffce88;--shade:#77542c;background-color:#373d30;border-color:#deb97175}
+.foeTen .foeCap{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--accent);letter-spacing:1px}
+.foeTen .foeCap strong{color:#ffda8f}
+.foeTenMain{display:grid;grid-template-columns:43% 1fr;align-items:center;gap:12px;padding:6px 0;line-height:1.6;font-size:13px}
+.foeTenMain .foeArt{aspect-ratio:1;position:relative;display:grid;place-items:center;width:100%;max-width:148px;border-radius:50%;border:1px solid #ffe1a231;background:radial-gradient(circle,#e7d28c4f 0,#b7d18d15 58%,#23352712 59%,transparent 69%);justify-self:center}
+.foeArt:before{position:absolute;inset:5px;border:1px dashed #f8e1aa42;content:'';border-radius:50%}
+.foeArt canvas{position:relative;width:100%!important;height:auto!important;filter:drop-shadow(3px 7px 3px #0f180d81)}
+.dbody .foeTenMain h3{font:700 25px/1.25 KaiTi,SimSun,serif;letter-spacing:1px;margin:2px 0;color:#fff4cf}
+.dbody .foeTenMain small,.foeTenSkill span{font-size:12px;color:#d2d9bf}
+.cpRowTen{margin-top:6px;display:flex;gap:7px;align-items:center;font-size:12px;color:var(--accent)}
+.foeTenSkill,.foeTenSkill b{display:flex;align-items:center;gap:6px}
+.foeTenSkill{border-top:1px solid #e4dbad33;padding-top:9px;justify-content:space-between;color:var(--accent)}
+.foeTenSkill svg{width:22px;height:22px}
+.foeTenText,.foeHintTen,.tenFine{font-size:13px;line-height:1.6}
+.foeTenText{margin:5px 0 9px;flex:1}
+.foeHintTen{color:#d4e1cd;margin-bottom:10px;padding:6px 8px;background:#03170e42;border-radius:6px}
+.foeTen button{width:100%;padding:10px 6px;font-size:14px}
+.foeTen button.au,.tenChampion button{background:linear-gradient(110deg,#f6d292,#e8b96b);color:#3b311e;border-color:#ffda8c}
+.foeTen button:hover{filter:brightness(1.12)}
+.tenFine{margin-top:12px;color:#b8cbb7}
+.tenFine b{color:#ebce92}
+.tenRecord{margin-top:10px;color:#daead4;font-size:13px;border-top:1px solid #aeb89540;line-height:1.8}
+.tenRecord summary{cursor:pointer;padding-top:7px;color:#ffda96}
+.tenChampion{display:grid;justify-items:center;padding:30px 12px;background:#d9b9650b;border-radius:10px}
+.tenChampion svg{width:64px;height:64px;color:#ffdc8a}
+.dbody .tenChampion small{margin-top:12px;color:#e9dbac}
+.skyTen{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:4px 12px;border-radius:5px;font-size:12px;color:#b2cab8;line-height:1.35;background:#18352d}
+.skyTen.lit{background:linear-gradient(90deg,#63462299,#90744730);color:#ffdc8c;box-shadow:inset 3px 0 #eabd65}
+.duelRival button{padding:3px 9px;font-size:12px}
+@media(min-width:681px){.foeTen.bossTen{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}.bossTen .foeCap{grid-column:1/-1}.bossTen .foeTenMain{grid-row:2/6}.bossTen .foeTenSkill{margin-top:8px}}
+@media(max-width:1100px){#seasonStrip .seasonButton .steps{display:none}}
+@media(max-width:900px){#seasonStrip .seasonLinks b{display:none}#seasonStrip .seasonButton strong{display:none}}
+@media(max-width:680px){#seasonStrip .seasonButton em{display:none}#seasonStrip .seasonLinks button svg{display:none}.foeStack{grid-template-columns:1fr}.cupTen li{font-size:10px}.cupTen li b{width:24px;height:24px;font-size:12px}.cupTen ol:before{top:12px}.cupTen li.now b{box-shadow:0 0 0 2px #ffd36f3b}.cupTen li.now span{font-size:11px}
+#modalbody:has(.cupTen) .dhead{padding:7px 10px}#modalbody:has(.cupTen) .dbody{padding:10px;gap:8px}#modalbody:has(.cupTen) .cupHero{padding:11px}.foeTen{padding:11px}.foeTenMain{grid-template-columns:38% 1fr;gap:8px}.skyTen{font-size:11px;padding:5px 7px}.foeTenMain{font-size:12px}.cpRowTen{gap:5px}}
+@media(max-width:400px){#seasonStrip .seasonLinks{gap:4px}#seasonStrip .seasonLinks button+button{padding-left:4px}#seasonStrip .seasonButton svg{display:none}#seasonStrip .seasonLinks button{font-size:11px}.skyTen span{font-size:10px}}
+@media(max-width:354px){#seasonStrip{flex-wrap:wrap;justify-content:center}#seasonStrip .seasonButton em{display:inline}#seasonStrip .seasonButton strong{display:none}#seasonStrip .seasonLinks{gap:10px}}.cupTen li[role=button]{cursor:pointer}.cupTen li[role=button]:is(:hover,:focus-visible) b{color:#ffdd98;border-color:#e3be77;transform:translateY(-2px)}
+.duelMove.weatherMove{position:relative;background-image:linear-gradient(100deg,#c599342e,#bc8e2512)}
+.duelMove.weatherMove:after{content:"✦";position:absolute;color:#ffe497;top:0;right:4px;font-size:13px;line-height:1.2;text-shadow:0 0 7px #f2c465}
+@media(max-width:620px){.duelMove.weatherMove:after{font-size:10px;top:0;right:1px}}

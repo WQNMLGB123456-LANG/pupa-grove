@@ -1,0 +1,28 @@
+.moults11{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.molter11{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:7px}
+.molter11>div,.pairStage11{display:flex;align-items:center;gap:6px}
+.dbody .molter11 select{display:block;flex:1;width:0}
+.molter11 canvas{width:100%;height:auto;border-radius:8px;border:1px solid #b894545c}
+.molter11 b{color:#ffda93;font-size:15px}
+.molter11 span{font-size:13px;line-height:1.55;color:#d0dbc9;min-height:3.1em}
+.pair11 .pairStage11 button{flex:1;padding-inline:1px}
+.pair11 button[aria-pressed=true],.pair11 #pairPlay11{background:#f8cf85;color:#302617}
+.pair11 input{width:0;flex:1}.pair11 .seeBack11{justify-content:space-between}.pair11 #pairRate11{min-width:100px}
+@media(max-width:675px){
+ .moults11{gap:7px}.molter11>div,.pairStage11{gap:3px}
+ .dbody .molter11 select{padding-inline:1px;font-size:11px}.molter11 button{font-size:17px;min-width:30px}
+ .molter11 b{font-size:13px}.molter11 span,.dbody .pair11 small{font-size:11px}
+ .pair11 #pairRate11{min-width:75px}.pair11 .seeBack11 small{text-align:left}
+}
+@media(min-width:676px){.duelDrill .duelTabs.practiceGames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.duelDrill .practiceGames .btn{padding-inline:3px}}
+@media(min-width:676px) and (max-width:790px){.duelDrill .practiceGames .btn{font-size:12px}}
+#modalbody:has(.pair11){max-height:96dvh}
+#modal:has(.pair11){max-height:98dvh}
+@media(min-width:676px){
+ .showMoves11.pair11{gap:10px}
+ .molter11 canvas{max-height:max(210px,calc(96dvh - 346px));object-fit:contain;background:#14291e;border-color:#acc4a122;max-width:max(239px,calc((96dvh - 346px)*1.1383));justify-self:center}
+ .molter11{gap:5px}.pair11 .seeBack11 button{min-height:31px;padding:5px 10px}
+ .pair11 .seeBack11{align-items:center}
+}
+
+@media(min-width:800px){.zoneList7:has(#showPair11){grid-template-columns:repeat(4,minmax(0,1fr))}}

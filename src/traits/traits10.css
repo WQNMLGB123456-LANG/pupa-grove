@@ -1,0 +1,29 @@
+.tg10{min-width:0;display:grid;gap:12px;font-size:14px}
+.tg10Top,.tg10Top>div,.tg10Nav,.tg10Card>div,.tg10Card>div>b,.tg10Pair,.tg10Info,.tg10Nav button{display:flex;align-items:center;gap:7px}
+.tg10Top{justify-content:space-between;flex-wrap:wrap;gap:12px}
+.tg10Top b{font-size:17px}.tg10Top span,.tg10Info{font-size:13px;color:#526747}
+.tg10Top>div{flex-wrap:wrap}.tg10Top .tg10Search{display:grid;grid-template-columns:minmax(0,1fr) 114px;flex:1 1 290px;max-width:408px}
+.tg10Search input,.tg10Search select{font-size:13px;height:38px;min-width:0}
+.tg10Nav{flex-wrap:wrap;gap:6px}
+.tg10Nav button{background:#e1e6d2;border:1px solid #c6cbb4;border-radius:7px;justify-content:center;padding:7px 9px;gap:4px;font-size:13px;min-height:36px}
+.tg10Nav button:hover{border-color:#65896f}.tg10Nav [aria-pressed=true]{background:#285241;color:#fff1c8;border-color:#285241}
+.tg10Nav .ringRune,.tg10Card .ringRune{width:20px;height:20px;flex-shrink:0;margin:0}
+.tg10Info{align-items:baseline;gap:18px;justify-content:space-between}.tg10Info>span{white-space:nowrap;font-weight:600}.tg10Info summary{text-align:right}
+.tg10Grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.tg10Card{display:grid;gap:8px;padding:13px;background:linear-gradient(150deg,#fffdf1,#f2efdc);border:1px solid #c9caae;border-radius:9px;min-width:0}
+.tg10Card.tg10Rare{background:linear-gradient(150deg,#fff6d6,#f6e8bb);border-color:#d7be7c}
+.tg10Card>div{justify-content:space-between;flex-wrap:wrap;gap:3px}
+.tg10Card>div>b{font-size:16px;gap:5px}.tg10Card>div small{font-size:12px;color:#586746}.tg10Rare>div small{color:#87521c}
+.dbody .tg10Card p{font-size:13px;margin:0;line-height:1.65}.tg10Card>p{min-height:3.3em}
+.tg10Card details{border-top:1px dashed #b9b793;padding-top:8px;display:block}
+.tg10Card summary{font-size:12px;color:#476d55}.tg10Card details[open] summary{margin-bottom:7px}
+.tg10Pair{font-size:13px;flex-wrap:wrap;gap:4px;padding-top:8px;color:#755227}
+.tg10Pair button,.tg10Owner{padding:3px;color:#286047;text-decoration:underline;text-underline-offset:3px}
+.tg10Owner{font-size:12px;margin:5px 6px 0 0;overflow-wrap:anywhere}
+.tg10Empty{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:18px;gap:10px}
+@media(max-width:850px){.tg10Grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ .tg10Grid{grid-template-columns:1fr}.tg10Card>p{min-height:0}.tg10 .tg10Top .tg10Search{max-width:none;grid-template-columns:minmax(0,1fr) 104px}
+ .tg10Nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tg10Top span{font-size:12px}
+ .tg10Nav button{padding:5px 3px}.tg10Card{gap:6px}
+}

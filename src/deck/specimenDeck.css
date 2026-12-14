@@ -1,0 +1,113 @@
+/* Velvet collector's album, with the metal and lettering baked into the PNG itself. */
+#modal:has(.sdUI){width:min(97vw,clamp(809px,calc(134dvh - 160px),1070px));max-height:96dvh;outline:0}
+#modal:has(.sdInspect){width:min(97vw,895px)}
+#modalbody:has(.sdUI){--sd-edge:#b09a674d;--sd-gold:#f8d497;--sd-sub:#b4c5b5;max-height:96dvh;color:#fcf3dc;background:linear-gradient(105deg,#ffffff04,#ffffff00 12%,#ffffff05 52%,#ffffff00 80%),radial-gradient(ellipse at 40% 5%,#244638,#102a24 69%,#0b221e);border:1px solid #e0bf7766;box-shadow:0 16px 70px #02070399;scrollbar-color:#8a9679 #0f2822}
+#modalbody:has(.sdUI) .dhead{padding:10px 20px;color:var(--sd-gold);background:#102923f7;border-bottom:1px solid var(--sd-edge);z-index:8}
+#modalbody:has(.sdUI) .dhead h2,.sdReturn{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600}
+#modalbody:has(.sdUI) .dhead svg{height:22px;width:22px}
+#modalbody:has(.sdUI) .dhead .icon{color:var(--sd-sub)}
+#modalbody:has(.sdUI) .dbody{padding:14px 21px;grid-template-columns:minmax(0,1fr)}
+.sdUI{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.sdBar,#sdTabs,.sdSearch,.sdSearch label,.sdFoot,#sdPages,.sdRow,.sdSerial,.sdControls,.sdAge{display:flex;align-items:center;gap:8px}
+.sdBar,.sdFoot,.sdRow,.sdSerial{justify-content:space-between}
+.sdBar{flex-wrap:wrap}
+#sdTabs{gap:2px;flex-wrap:wrap}
+#sdTabs button,#sdPages button,.sdStar,.sdControls button{padding:7px 11px;border:1px solid transparent;color:var(--sd-sub);font-size:13px;border-radius:7px;gap:6px}
+#sdTabs button{padding:6px 9px}
+#sdTabs svg{width:15px;height:15px}
+#sdTabs button:hover,#sdPages button:hover,.sdStar:hover,.sdControls button:hover,.sdArrow:hover,.sdAge button:hover{background:#d3f5bc15;color:#fff1d3}
+#sdTabs button[aria-pressed=true]{background:#ebd29c;color:#1c372c;font-weight:700}
+#sdTabs button span{font:13px Consolas,monospace;opacity:.8}
+.sdSearch label,.sdUI .sdSearch select{background:#0a1c18b5;color:var(--sd-sub);border:1px solid #a5b69640;border-radius:8px;padding:6px 9px;height:34px;gap:6px}
+.sdUI .sdSearch input{background:transparent;border:none;color:inherit;width:136px;font-size:13px;outline:none;padding:0}
+.sdUI .sdSearch input::placeholder{color:#9cae9d}
+.sdUI .sdSearch label:focus-within{border-color:#efd084}
+.sdUI .sdSearch select{width:auto;font-size:13px;background-color:#112b25}
+#sdAlbum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:16px;padding:2px}
+.sdTile{position:relative;min-width:0}
+.sdTile:hover{z-index:2}
+.sdFlag{position:absolute;top:15.8%;right:7%;width:31px;height:31px;border-radius:50%;border:1px solid #ffffcf52;color:#fff6d8;background:#12291feb;box-shadow:0 2px 6px #0005}
+.sdFlag svg{width:17px;height:17px}
+.sdFlag[aria-pressed=true],.sdStar[aria-pressed=true]{color:#ffe393;background:#5d4329;border-color:#efbe70}
+.sdSurface{display:block;position:relative;width:100%;aspect-ratio:7/10;perspective:980px;touch-action:pan-y;border-radius:5.3% / 3.7%}
+.sdPlate,.sdFlip,.sdFoil,.sdSurface canvas{display:block;inset:0;position:absolute;width:100%;height:100%;border-radius:5.3% / 3.7%}
+.sdPlate{transition:transform .17s ease,box-shadow .25s;transform:rotateX(var(--sd-rotX,0deg)) rotateY(var(--sd-rotY,0deg));box-shadow:0 7px 14px #01080a75,0 1px 1px #0008}
+.sdSurface.sdShine .sdPlate{box-shadow:0 12px 22px #0008,0 0 17px #ffdf8617}
+.sdRare .sdPlate{box-shadow:0 7px 14px #01080a9e,0 0 14px #ffd9fc29}
+.sdSurface canvas{image-rendering:auto;backface-visibility:hidden}
+.sdFlip{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.22,1)}
+#sdBack,.sdTurned .sdFlip{transform:rotateY(180deg)}
+.sdFoil{pointer-events:none;opacity:0;transition:opacity .28s;mix-blend-mode:screen;background:radial-gradient(circle at var(--sd-focus,50% 50%),#ffe6ab38,transparent 40%),linear-gradient(117deg,#05141100 30%,#fee5ac60 46%,#fffbdf2e 49%,#fffdea00 57%);background-size:100%,315% 102%;background-position:0%,var(--sd-sweep,50%) 50%}
+.sdRare .sdFoil{background-image:radial-gradient(circle at var(--sd-focus,50% 50%),#fffddd53,transparent 39%),linear-gradient(118deg,transparent 27%,#b257fe47 33%,#73f7ff51 39%,#00fb9f1a 42%,#ffeb817b 45%,#ff88b943 48%,#819bff49 53%,#b0ffba22 60%,transparent 69%);background-size:100%,330% 107%}
+.sdShine .sdFoil{opacity:.75}
+.sdEmpty{grid-column:1/-1;display:grid;justify-items:center;text-align:center;align-content:center;gap:13px;min-height:300px;color:var(--sd-sub)}
+.sdEmpty svg{height:62px;width:62px;color:var(--sd-gold)}
+.sdEmpty button{color:var(--sd-gold);font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.sdFoot{font-size:12px;color:var(--sd-sub)}
+#sdPages{flex-shrink:0}
+#sdPages span,.sdSerial{font-family:Consolas,"Microsoft YaHei UI",monospace}
+#sdPages button{border-color:#bfceaa4d;padding:5px 8px}
+.sdInspect{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:21px;padding:9px 0 10px}
+.sdViewer{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;justify-items:center;align-items:center;gap:10px}
+.sdArrow{width:34px;height:42px;color:var(--sd-gold);border:1px solid var(--sd-edge);border-radius:8px}
+#sdCard{width:min(100%,max(277px,55dvh));margin:auto}
+#sdCard .sdPlate{box-shadow:0 15px 26px #0206019e,0 0 25px #fff9c414}
+.sdInfo{min-width:0}
+.sdSerial{font-size:13px;color:var(--sd-gold);line-height:1.8;border-bottom:1px solid var(--sd-edge);padding-bottom:8px;letter-spacing:.5px}
+.sdRow{margin-top:13px}
+.sdRow h2{font:bold 27px/1.3 STZhongsong,SimSun,serif;color:#fff3cd;overflow-wrap:anywhere}
+.sdStar{flex-shrink:0;padding:5px 9px;border-color:#a0b6a551}
+.sdSpecies,.sdNotes,#sdFeedback{color:var(--sd-sub);font-size:13px}
+.sdSpecies{font-size:14px;margin-top:4px}
+.sdControls{margin-top:14px}
+.sdControls button{flex:1;white-space:nowrap;padding:8px 7px;border-color:#efd2957a;color:#ffebb4;font-size:14px}
+.sdControls #sdSave{background:linear-gradient(105deg,#f6da9c,#e8ba72);color:#16332a;border-color:#ffedbc;font-weight:650}
+#sdFeedback{margin-top:7px;font-size:12px}
+.sdNotes{display:grid;gap:10px;margin-top:13px;border-top:1px solid var(--sd-edge);padding-top:14px;overflow-wrap:anywhere}
+.sdNotes>div{display:grid;gap:4px}
+.sdNotes b{color:#f3e6bd;font-size:14px}
+.sdJump button{border-color:#a1bc9d66;color:#d4e7ce;background:#173c31b3}
+.sdAge{justify-content:space-between;gap:3px;margin-top:10px}
+.sdAge button{padding:6px 1px;flex:1;font-size:12px;color:#ccdbc7;border-radius:5px;background:#acc5b111}
+.sdAge button[aria-pressed=true]{background:#edd194;color:#112a22}
+@media(max-width:975px){
+ #sdAlbum{gap:11px}
+ #modalbody:has(.sdUI) .dbody{padding:11px 14px}
+ #sdTabs button{padding:6px 7px}
+ .sdBar{gap:8px}
+ .sdSearch{margin-left:auto}
+ .sdInspect{grid-template-columns:minmax(0,1.38fr) minmax(277px,1fr);gap:12px}
+ .sdViewer{gap:4px}
+}
+@media(max-width:800px){
+ #sdAlbum{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sdSearch{margin-left:0;width:100%;justify-content:space-between}
+ .sdSearch label,.sdSearch input{flex:1}
+ .sdFlag{width:28px;height:28px}
+ .sdNotes{font-size:12px}
+ .sdRow h2{font-size:22px}
+}
+@media(max-width:675px){
+ #modalbody:has(.sdUI) .dbody{padding:10px}
+ #modalbody:has(.sdUI) .dhead{padding:7px 10px}
+ #modalbody:has(.sdUI) .dhead h2,.sdReturn{font-size:16px}
+ .sdInspect{grid-template-columns:minmax(0,1fr);gap:15px;padding:2px 0}
+ #modal:has(.sdInspect){width:min(445px,97vw)}
+ #sdCard{width:min(100%,max(232px,43dvh))}
+ .sdViewer{grid-template-columns:27px minmax(0,1fr) 27px;gap:6px}
+ .sdArrow{width:27px}
+ .sdInfo{padding:0 6px 8px}
+ .sdInfo .sdSerial{font-size:12px;padding-bottom:5px}
+ .sdRow{margin-top:7px}
+ .sdSpecies{margin-top:2px;font-size:13px}
+ .sdControls{margin-top:9px}
+ #sdAlbum{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .sdFlag{width:25px;height:25px}
+ .sdFlag svg{width:15px;height:15px}
+ #sdTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .sdUI{gap:10px}
+ .sdSearch label,.sdSearch input{min-width:0}
+ #sdTabs button{padding:5px 3px;font-size:12px;gap:3px}
+ .sdFoot{align-items:center}
+}
+@media(prefers-reduced-motion:reduce){.sdFoil{display:none}}

@@ -1,0 +1,7 @@
+# Retain the exact v11 source bytes on all platforms.
+* -text
+*.md text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.png binary
+*.ico binary
