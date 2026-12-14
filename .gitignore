@@ -16,3 +16,4 @@ Thumbs.db
 .vscode/
 .idea/
 **/rawfile/index.html
+.module-info/

@@ -1,0 +1,393 @@
+{
+  "shell": [
+    "src/shell/README.md",
+    "src/shell/base.html",
+    "src/shell/theme.css",
+    "src/shell/upgrade.css"
+  ],
+  "engine": [
+    "src/engine/README.md",
+    "src/engine/game.js",
+    "src/engine/rating.js",
+    "src/engine/state.js"
+  ],
+  "saves": [
+    "src/saves/README.md",
+    "src/saves/migrate.js",
+    "src/saves/reservoir.js",
+    "src/saves/saves.js"
+  ],
+  "ui": [
+    "src/ui/README.md",
+    "src/ui/ui.js"
+  ],
+  "journal": [
+    "src/journal/README.md",
+    "src/journal/discovery.js",
+    "src/journal/journal.js"
+  ],
+  "clock": [
+    "src/clock/README.md",
+    "src/clock/chronos.css",
+    "src/clock/chronos.js",
+    "src/clock/step.js"
+  ],
+  "species": [
+    "src/species/README.md",
+    "src/species/extra.js",
+    "src/species/species.js",
+    "src/species/starter.js"
+  ],
+  "palette": [
+    "src/palette/README.md",
+    "src/palette/nature.js",
+    "src/palette/palette.js"
+  ],
+  "traits": [
+    "src/traits/README.md",
+    "src/traits/traits.js",
+    "src/traits/traits10.css",
+    "src/traits/traits10.js"
+  ],
+  "genetics": [
+    "src/genetics/README.md",
+    "src/genetics/genes.js",
+    "src/genetics/inherit.js"
+  ],
+  "breeding": [
+    "src/breeding/README.md",
+    "src/breeding/breeding.js"
+  ],
+  "hatch": [
+    "src/hatch/README.md",
+    "src/hatch/hatch10.css",
+    "src/hatch/hatch10.js"
+  ],
+  "nursery": [
+    "src/nursery/README.md",
+    "src/nursery/nursery.css",
+    "src/nursery/nursery.js"
+  ],
+  "life": [
+    "src/life/README.md",
+    "src/life/heritage.css",
+    "src/life/heritage.js",
+    "src/life/lifetimes.css",
+    "src/life/lifetimes.js"
+  ],
+  "care": [
+    "src/care/README.md",
+    "src/care/care.js",
+    "src/care/climate.js",
+    "src/care/growth.js",
+    "src/care/husbandry.js"
+  ],
+  "room": [
+    "src/room/README.md",
+    "src/room/studio.css",
+    "src/room/studio.js"
+  ],
+  "rooms": [
+    "src/rooms/README.md",
+    "src/rooms/space11.css",
+    "src/rooms/space11.js"
+  ],
+  "rack": [
+    "src/rack/README.md",
+    "src/rack/rackOffice.css",
+    "src/rack/rackOffice.js"
+  ],
+  "wings": [
+    "src/wings/README.md",
+    "src/wings/wing.css",
+    "src/wings/wing.js"
+  ],
+  "habitat": [
+    "src/habitat/README.md",
+    "src/habitat/habitat.js",
+    "src/habitat/terrarium.js"
+  ],
+  "scene": [
+    "src/scene/README.md",
+    "src/scene/scene.js"
+  ],
+  "macro": [
+    "src/macro/README.md",
+    "src/macro/cabinet.css",
+    "src/macro/cabinet.js"
+  ],
+  "adult": [
+    "src/adult/README.md",
+    "src/adult/adult.js"
+  ],
+  "cuticle": [
+    "src/cuticle/README.md",
+    "src/cuticle/cuticle.js"
+  ],
+  "young": [
+    "src/young/README.md",
+    "src/young/young.js"
+  ],
+  "emergence": [
+    "src/emergence/README.md",
+    "src/emergence/metamorph.css",
+    "src/emergence/metamorph.js"
+  ],
+  "pair": [
+    "src/pair/README.md",
+    "src/pair/pair11.css",
+    "src/pair/pair11.js"
+  ],
+  "profile": [
+    "src/profile/README.md",
+    "src/profile/profile.js"
+  ],
+  "deck": [
+    "src/deck/README.md",
+    "src/deck/specimenDeck.css",
+    "src/deck/specimenDeck.js"
+  ],
+  "guide": [
+    "src/guide/README.md",
+    "src/guide/guide.js"
+  ],
+  "field": [
+    "src/field/README.md",
+    "src/field/catch.js",
+    "src/field/field.css",
+    "src/field/field.js",
+    "src/field/weather.js"
+  ],
+  "scenery": [
+    "src/scenery/README.md",
+    "src/scenery/seekArt.js"
+  ],
+  "observe": [
+    "src/observe/README.md",
+    "src/observe/observe.css",
+    "src/observe/observe.js"
+  ],
+  "capture": [
+    "src/capture/README.md",
+    "src/capture/capture.js"
+  ],
+  "oak": [
+    "src/oak/README.md",
+    "src/oak/oak.js"
+  ],
+  "stream": [
+    "src/stream/README.md",
+    "src/stream/stream.js"
+  ],
+  "moon": [
+    "src/moon/README.md",
+    "src/moon/moon.js"
+  ],
+  "log": [
+    "src/log/README.md",
+    "src/log/wildLog.js"
+  ],
+  "meadow": [
+    "src/meadow/README.md",
+    "src/meadow/wildMeadow.js"
+  ],
+  "bamboo": [
+    "src/bamboo/README.md",
+    "src/bamboo/wildBamboo.js"
+  ],
+  "arena": [
+    "src/arena/README.md",
+    "src/arena/arena.css",
+    "src/arena/arena.js"
+  ],
+  "attack": [
+    "src/attack/README.md",
+    "src/attack/attack11.css",
+    "src/attack/attack11.js"
+  ],
+  "motion": [
+    "src/motion/README.md",
+    "src/motion/motion.js",
+    "src/motion/sound.js"
+  ],
+  "venues": [
+    "src/venues/README.md",
+    "src/venues/venues.css",
+    "src/venues/venues.js"
+  ],
+  "rating": [
+    "src/rating/README.md",
+    "src/rating/combat10.css",
+    "src/rating/combat10.js"
+  ],
+  "abilities": [
+    "src/abilities/README.md",
+    "src/abilities/abilities.js"
+  ],
+  "trials": [
+    "src/trials/README.md",
+    "src/trials/trials.js"
+  ],
+  "timing": [
+    "src/timing/README.md",
+    "src/timing/gauge.js",
+    "src/timing/rush.css",
+    "src/timing/timing.inc"
+  ],
+  "block": [
+    "src/block/README.md",
+    "src/block/block.css",
+    "src/block/block.js"
+  ],
+  "evade": [
+    "src/evade/README.md",
+    "src/evade/arrows.js",
+    "src/evade/evade.inc"
+  ],
+  "flick": [
+    "src/flick/README.md",
+    "src/flick/flick.css",
+    "src/flick/flick.js"
+  ],
+  "press": [
+    "src/press/README.md",
+    "src/press/press11.css",
+    "src/press/press11.js"
+  ],
+  "league": [
+    "src/league/README.md",
+    "src/league/league.js",
+    "src/league/season.js"
+  ],
+  "cup": [
+    "src/cup/README.md",
+    "src/cup/cup10.css",
+    "src/cup/cup10.js"
+  ],
+  "shop": [
+    "src/shop/README.md",
+    "src/shop/shop.js"
+  ],
+  "selling": [
+    "src/selling/README.md",
+    "src/selling/selling.js"
+  ],
+  "auction": [
+    "src/auction/README.md",
+    "src/auction/auction10.css",
+    "src/auction/auction10.js"
+  ],
+  "exchange": [
+    "src/exchange/README.md",
+    "src/exchange/exchange.js"
+  ],
+  "stocks": [
+    "src/stocks/README.md",
+    "src/stocks/stocks.css",
+    "src/stocks/stocks.js"
+  ],
+  "workshop": [
+    "src/workshop/README.md",
+    "src/workshop/workshop.css",
+    "src/workshop/workshop.js"
+  ],
+  "contracts": [
+    "src/contracts/README.md",
+    "src/contracts/contracts.css",
+    "src/contracts/contracts.js",
+    "src/contracts/orders.js"
+  ],
+  "forest-art": [
+    "assets/forest-art/README.md",
+    "assets/forest-art/栖息地一.png",
+    "assets/forest-art/栖息地二.png"
+  ],
+  "room-art": [
+    "assets/room-art/README.md",
+    "assets/room-art/晨光饲育室.png"
+  ],
+  "wing-art": [
+    "assets/wing-art/README.md",
+    "assets/wing-art/饲育分室.png"
+  ],
+  "case-art": [
+    "assets/case-art/README.md",
+    "assets/case-art/林木生态箱.png"
+  ],
+  "windows": [
+    "platforms/windows/Beetle.cs",
+    "platforms/windows/Launcher.cs",
+    "platforms/windows/Pupa.ico",
+    "platforms/windows/README.md",
+    "platforms/windows/Setup.cs",
+    "platforms/windows/Shared.cs",
+    "platforms/windows/app.manifest",
+    "platforms/windows/build.ps1"
+  ],
+  "mobile": [
+    "platforms/mobile/LocalQr.cs",
+    "platforms/mobile/Pupa.ico",
+    "platforms/mobile/README.md",
+    "platforms/mobile/Share.cs",
+    "platforms/mobile/Version.cs",
+    "platforms/mobile/Window.cs",
+    "platforms/mobile/app.manifest",
+    "platforms/mobile/build.cjs",
+    "platforms/mobile/compile.ps1",
+    "platforms/mobile/icon.png",
+    "platforms/mobile/mobile.css",
+    "platforms/mobile/mobile.js"
+  ],
+  "harmony": [
+    "platforms/harmony/.gitignore",
+    "platforms/harmony/AppScope/app.json5",
+    "platforms/harmony/AppScope/resources/base/element/string.json",
+    "platforms/harmony/AppScope/resources/base/media/app_icon.png",
+    "platforms/harmony/README.md",
+    "platforms/harmony/build-profile.json5",
+    "platforms/harmony/entry/build-profile.json5",
+    "platforms/harmony/entry/hvigorfile.ts",
+    "platforms/harmony/entry/oh-package.json5",
+    "platforms/harmony/entry/src/main/ets/entryability/EntryAbility.ets",
+    "platforms/harmony/entry/src/main/ets/pages/Index.ets",
+    "platforms/harmony/entry/src/main/module.json5",
+    "platforms/harmony/entry/src/main/resources/base/element/color.json",
+    "platforms/harmony/entry/src/main/resources/base/profile/main_pages.json",
+    "platforms/harmony/hvigor/hvigor-config.json5",
+    "platforms/harmony/hvigorfile.ts",
+    "platforms/harmony/oh-package.json5"
+  ],
+  "tests": [
+    "tests/README.md",
+    "tests/smoke.cjs"
+  ],
+  "tooling": [
+    ".gitattributes",
+    ".gitignore",
+    "README.md",
+    "config/build.json",
+    "config/files.json",
+    "config/harmony.json",
+    "config/modules.json",
+    "config/start.js",
+    "docs/images/atlas.png",
+    "docs/images/detail.png",
+    "docs/images/duel.png",
+    "docs/images/early.png",
+    "docs/images/moves.png",
+    "docs/images/room.png",
+    "docs/images/wings.png",
+    "docs/开发指南.md",
+    "docs/成虫寿命参考.md",
+    "docs/手机扫码指南.txt",
+    "docs/模块索引.md",
+    "docs/试玩说明.txt",
+    "package.json",
+    "tools/build.cjs",
+    "tools/catalog.cjs",
+    "tools/check.cjs",
+    "tools/harmony.cjs",
+    "tools/pack.cjs",
+    "tools/zip.cjs"
+  ]
+}
