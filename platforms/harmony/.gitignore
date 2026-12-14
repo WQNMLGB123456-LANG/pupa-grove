@@ -1,0 +1,16 @@
+/.idea/
+.hvigor/
+.ohpm/
+oh_modules/
+node_modules/
+build/
+local.properties
+*.p12
+*.csr
+*.p7b
+*.cer
+*.jks
+*.keystore
+*.hsp
+*.hap
+*.app
