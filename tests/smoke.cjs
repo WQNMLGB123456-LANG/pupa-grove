@@ -38,7 +38,7 @@ async function roomAndSave(page) {
   await page.click(settings);
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: '导出存档', exact: true }).click(),
+    (await page.locator('#phoneSave').count() ? page.locator('#phoneSave') : page.getByRole('button', { name: '导出存档', exact: true })).click(),
   ]);
   const data = fs.readFileSync(await download.path());
   await download.delete();
