@@ -23,6 +23,8 @@ node tests/terrain3d.cjs
 node tests/viewer3d.cjs
 node tests/morph15.cjs
 node tests/sumo3d.cjs
+node tests/contact16.cjs
+node tests/home16.cjs
 ```
 
 每组检查成功会输出 `PASS`。失败时脚本打印出错位置并以非零状态退出。测试不写入仓库文件。
@@ -31,6 +33,7 @@ node tests/sumo3d.cjs
 
 | 可选环境变量 | 用途 |
 | --- | --- |
+| `V15_GAME` | 让 `life.cjs` 从 v15 网页导出含观察和子代的进度，检查导入和重载。 |
 | `V14_GAME` | 给 `life.cjs` 提供 v14 网页，验证同一套旧档数据导出、导入及重载。 |
 | `V13_GAME` | 给 `life.cjs` 提供 v13 网页，检查观察、相伴日、培育目标与真实子代的导出、导入和重载。 |
 | `V12_GAME` | 给 `life.cjs` 提供 v12 网页，以实际导出、导入和重载检查行为日期和手记。 |
@@ -51,9 +54,14 @@ node tests/terrain3d.cjs
 node tests/viewer3d.cjs
 node tests/morph15.cjs
 node tests/sumo3d.cjs
+node tests/contact16.cjs
+node tests/home16.cjs
 ```
 
 ## 检查内容
+
+- `contact16.cjs` 覆盖 26 种雌雄、六块场地共 312 组轨迹，检查落足、碰撞、夹持、挣脱、发力改变胜负和出界回看。另用临界分数触发一次正式结算，核对活力与胜场。
+- `home16.cjs` 检查首页摄像机、切换、触屏拿起、资源释放、照料对象隔离和无 WebGL 回退。
 
 - `morph15.cjs` 量取独角仙前胸、鞘翅和腹板的高度，检查九档角长的闭合性、末端分叉与头胸父节点，采样两侧获胜的战斗姿态。
 - `sumo3d.cjs` 观察双方实际 WebGL 绘制矩阵，检查拖动、切镜、六种场地选项、触控、回合推进、慢放、重开、资源释放和无 WebGL 的兼容显示。

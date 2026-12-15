@@ -46,3 +46,7 @@
  .duelArt.dimensional15 #duelStage{max-height:46dvh}
  .seeStage11.dimensional15 canvas{aspect-ratio:2.9}
 }
+#playback16:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:5px 8px;background:#10251d;border:1px solid #baab783b;border-radius:10px}
+#playback16[hidden]{display:none}
+#playback16 #seek16{width:100%;min-width:50px;accent-color:#edc982;touch-action:pan-y}
+#modalbody #playback16 button{color:#f6dfac;background:#244033;border:1px solid #baab7866;font-size:12px;padding:4px 8px;min-height:30px}

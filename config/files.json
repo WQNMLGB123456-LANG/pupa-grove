@@ -283,6 +283,10 @@
     "src/ringart/README.md",
     "src/ringart/ringart.js"
   ],
+  "contact": [
+    "src/contact/README.md",
+    "src/contact/contact.js"
+  ],
   "wrestle": [
     "src/wrestle/README.md",
     "src/wrestle/wrestle.js"
@@ -457,7 +461,9 @@
   "tests": [
     "tests/README.md",
     "tests/bond.cjs",
+    "tests/contact16.cjs",
     "tests/ecology.cjs",
+    "tests/home16.cjs",
     "tests/life.cjs",
     "tests/morph15.cjs",
     "tests/pedigree.cjs",
@@ -491,6 +497,8 @@
     "docs/images/v14-hand.png",
     "docs/images/v15-profile.png",
     "docs/images/v15-sumo.png",
+    "docs/images/v16-profile.png",
+    "docs/images/v16-sumo.png",
     "docs/images/wings.png",
     "docs/三维饲育箱.md",
     "docs/开发指南.md",
@@ -499,6 +507,7 @@
     "docs/模块索引.md",
     "docs/独角仙与三维相扑.md",
     "docs/生态箱美术与习性.md",
+    "docs/角力本能.md",
     "docs/试玩说明.txt",
     "package.json",
     "tools/build.cjs",

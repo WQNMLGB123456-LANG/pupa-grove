@@ -88,7 +88,9 @@ const url=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/蛹·林间杯.
     });
     const [a,b]=pair.map(x=>({b:x.b}));
     for(const win of [true,false]){
-     const g={a,b,history:[{win,i:5,j:5,amount:13}],prev:0,pos:win?13:-13,launch:100,lock:true,demo:true};
+     const physics=contact16.solve({a:a.b,b:b.b,i:5,j:5,left:win?95:48,right:win?48:95,k:kind(a,5),l:kind(b,5)});
+     check((physics.margin>0)===win,'scored wrong winner');
+     const g={a,b,history:[{physics,win,i:5,j:5,amount:13}],prev:0,pos:win?13:-13,launch:100,lock:true,demo:true};
      for(const t of [0,.14,.22,.33,.41,.54,.74,.83,1]){
       at=sp+' '+(win?'left':'right')+' @ '+t;
       const frame=wrestle15.sample(pair,g,g.launch+t*1280,kind);
@@ -101,7 +103,13 @@ const url=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/蛹·林间杯.
        })
       }
       check(pair[0].node.position.x<pair[1].node.position.x,'reversed contenders');
-      if(sp==='rhino'&&win&&t===.54)check(frame.flight>.6&&pair[1].node.position.y>pair[0].node.position.y+.3,'failed lift');
+      if(t<.73){
+       const pose=contact16.read(physics,t);
+       for(const [i,bug] of pair.entries()){
+        check(Math.abs(bug.node.position.y-pose[i][1])<1e-6,'pose not taken from simulation');
+        check(Math.abs(bug.body.head.rotation.x-pose[i][6])<1e-6,'head joint');
+       }
+      }
       stats.frames++
      }
     }

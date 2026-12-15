@@ -199,10 +199,14 @@
     "title": "首页饲育室",
     "group": "饲育室与观察",
     "folder": "src/room",
-    "description": "绘制全景、箱位、摆放和纯观赏模式。主景取自晨光饲育室图。",
+    "description": "绘制全景、箱位、实时成虫特写、摆放和纯观赏模式。主景取自晨光饲育室图。",
     "related": [
       "rooms",
       "room-art",
+      "chitin",
+      "limbs",
+      "optics",
+      "vivarium",
       "scene"
     ]
   },
@@ -329,7 +333,7 @@
     "title": "三维鞘翅与头胸",
     "group": "饲育室与观察",
     "folder": "src/chitin",
-    "description": "按性别、物种与基因构造体节、眼、角、颚和鞘翅。",
+    "description": "按性别、物种与基因生成体节、角颚和鞘翅，用日龄与场次呈现硬化和磨损。",
     "related": [
       "species",
       "pedigree",
@@ -353,9 +357,10 @@
     "title": "六足与触角骨架",
     "group": "饲育室与观察",
     "folder": "src/limbs",
-    "description": "交替支撑、节间运动、跗爪与触角。",
+    "description": "交替支撑、节间运动、跗爪、触角和战斗足端定位。",
     "related": [
       "chitin",
+      "contact",
       "track",
       "wrestle"
     ]
@@ -657,8 +662,9 @@
     "title": "相扑对局与结算",
     "group": "战斗与赛事",
     "folder": "src/arena",
-    "description": "维护出招、意图、攻防、位移、训练场及战斗回合记录。",
+    "description": "维护出招、发力姿势、接触修正、推进、训练场及回合记录。",
     "related": [
+      "contact",
       "trials",
       "attack",
       "abilities",
@@ -693,12 +699,26 @@
     ]
   },
   {
+    "id": "contact",
+    "title": "接触与抓地物理",
+    "group": "战斗与赛事",
+    "folder": "src/contact",
+    "description": "固定步长模拟角颚、六足摩擦、夹持与重心，供回合判定和慢放共用。",
+    "related": [
+      "arena",
+      "wrestle",
+      "chitin",
+      "limbs"
+    ]
+  },
+  {
     "id": "wrestle",
     "title": "三维角力动作",
     "group": "战斗与赛事",
     "folder": "src/wrestle",
-    "description": "读取实际回合结果，驱动六足、角、颚与起落。",
+    "description": "按接触轨迹驱动六足、角、颚、起落与出界动作。",
     "related": [
+      "contact",
       "attack",
       "limbs",
       "chitin",
@@ -712,6 +732,7 @@
     "folder": "src/sumo",
     "description": "实战和观摩的光线、机位、特效、回看与兼容显示。",
     "related": [
+      "contact",
       "arena",
       "ringart",
       "wrestle",

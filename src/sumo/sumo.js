@@ -2,11 +2,11 @@
 // available when a device has no WebGL or the player selects 2D.
 const sumo15=(()=>{
  const {sin,cos,min,max,PI}=Math;
- const angles=['追拍','侧面','俯视'];
+ const angles=['追拍','侧面','俯视','触点'];
  let last=null,flat=false;
  function controls(demo=false){
   return `<div class="lensControls15">
-   <button type="button" id="angle15" title="切换追拍、侧面和俯视">追拍</button>
+   <button type="button" id="angle15" title="切换追拍、侧面、俯视和触点特写">追拍</button>
    ${demo?'<select id="seeVenue15" aria-label="观摩场地">'+venues.map((v,j)=>'<option value="'+j+'">'+v.name+'</option>').join('')+'</select>':'<button type="button" id="review15" hidden>慢放回看</button>'}
    <button type="button" id="switch15" title="在三维和平面画面间切换">切至 2D</button></div>`
  }
@@ -35,18 +35,18 @@ const sumo15=(()=>{
    const {mid,flash,t,dir,held,proc,active,special}=p;
    const v=g.venue,ice=v===1||v===3;
    const tint=proc?runeTone(pair[p.win].b.talent)[0]:p.color;
-   const x0=g.prev*.0145;
+   const x0=p.site?.x??g.prev*.0145;
    light.position.set(held?pair[0].node.position.x:x0,1.23,.41);
    light.color.set(held?'#ffc163':proc?tint:'#ffd897');
    light.intensity=held*.88+flash*(proc?1.44:.83);
-   const hit=(t-.298)/.19;
+   const hit=(t-(p.hit??.298))/.164;
    sparks.visible=active&&hit>0&&hit<1;
    if(sparks.visible){
     const life=(1-hit)**2,reach=1-life;
     for(let j=0;j<sparks.count;j++){
      const a=j*2.39996,dx=cos(a),dy=sin(a),r=(.3+.14*(j%6))*reach;
-     const x=x0+dx*r,y=.504+dy*r*.73+.15*reach;
-     place(sparks,j,x,max(.025,y),.13+.29*cos(3*a)*reach,(.07+.076*(j%3))*life,.012*life,.009*life,0,.38*sin(a),a);
+     const x=x0+dx*r,y=(p.site?.y??.504)+dy*r*.73+.15*reach;
+     place(sparks,j,x,max(.025,y),(p.site?.z??.13)+.29*cos(3*a)*reach,(.07+.076*(j%3))*life,.012*life,.009*life,0,.38*sin(a),a);
      sparks.setColorAt(j,col.set(j%3===2?tint:j%3===1?'#fff8d5':'#ffc076'))
     }
     sparks.instanceMatrix.needsUpdate=sparks.instanceColor.needsUpdate=true
@@ -55,7 +55,7 @@ const sumo15=(()=>{
    if(dust.visible){
     for(let j=0;j<52;j++){
      const contact=j<17,landing=j>=35;
-     const u=min(1,max(0,(t-(contact?.284:landing?.75:.19)-.011*(j%6))/(landing?.181:.38)));
+     const u=min(1,max(0,(t-(contact?(p.hit??.284):landing?.75:.19)-.011*(j%6))/(landing?.181:.38)));
      const side=j%2===0?-1:1,A=sin(PI*u),m=(.019+.011*(j%5))*A;
      const start=(landing?mid+dir*1.58:contact?x0:mid+side*2.13);
      const x=start+u*(landing?dir:side)*(.53+.08*(j%7)),z=(contact?.07:.391)*cos(j*2.1)+u*.8*sin(j*1.22);
@@ -117,20 +117,23 @@ const sumo15=(()=>{
     const {engage,jolt,z,t,mid,flight}=p;
     for(const a of pair){
      const s=a.shadow,r=a.scale,lift=max(0,a.node.position.y-.386*r);
-     s.position.set(a.node.position.x,.009,a.node.position.z);s.material.opacity=.79/(1+2.7*lift);
+     s.position.set(a.node.position.x,.009,a.node.position.z);s.material.opacity=.79*min(1,max(0,(4.85-Math.abs(a.node.position.x))*1.76))/(1+2.7*lift);
      s.scale.set(r*(2.76+lift),r*(1.51+lift),1);s.rotation.z=a.node.rotation.y+a.side*PI/2
     }
     land.update(z);fx(p,pair,d);
-    const chase=angle===0,high=angle===2;
+    const macro=angle===3,chase=angle===0,high=angle===2,focus=macro&&p.site?engage:0,finish=p.finish||0;
     const yaw=high?.04:chase?.146+.122*engage*p.dir+.043*sin(z*.46):.013;
-    const pitch=high?1.104:chase?.273-.099*engage:.112;
+    const pitch=high?1.104:macro?.183:chase?.273-.099*engage:.112;
     const shake=chase?jolt*.043:0;
     const tall=pair[1-p.win].type==='scoop';
-    const targetX=mid*(.746+.121*engage)+shake*sin(183*t),targetY=(high?.29:.57)+flight*(high?.161:tall?.906:.621)+shake*cos(t*171);
-    const width=max(7.91,2*(max(...pair.map(a=>a.scale*(a.front+1.34)))+.58))-(chase?1.17*engage:0);
+    const base=mid*(.746+.121*engage)+shake*sin(183*t);
+    const targetX=base+focus*((p.site?.x??base)-base)+finish*1.81*p.dir;
+    const raised=focus*min(1,max(...pair.map(a=>a.node.rotation.x),0));
+    const targetY=.615*raised+(high?.29:.57)+flight*(high?.161:tall?.71:.49)+shake*cos(t*171)+focus*((p.site?.y??.57)-.57)*.72;
+    const width=max(7.91,2*(max(...pair.map(a=>a.scale*(a.front+1.34)))+.58))-(chase?1.41*engage:0)-4.54*focus;
     const dist=10;
     cam.position.set(targetX+dist*sin(yaw)*cos(pitch),targetY+dist*sin(pitch),dist*cos(pitch)*cos(yaw));
-    cam.aspect=ratio;cam.fov=2*Math.atan(max(high?4.55:2.85+flight*(tall?1.32:.435),width/ratio)/(2*dist))*180/PI;cam.updateProjectionMatrix();
+    cam.aspect=ratio;cam.fov=2*Math.atan(max(high?4.55:2.85-1.37*focus+.52*raised+flight*(tall?1.32:.435),width/ratio)/(2*dist))*180/PI;cam.updateProjectionMatrix();
     cam.lookAt(targetX,targetY,0);gl.render(scene,cam);
     const current=performance.now();
     // Lower the cost if consecutive live animation frames miss their budget.
@@ -146,6 +149,7 @@ const sumo15=(()=>{
   last?.stop();
   const id=board.id,box=board.parentElement,modal=$('modal');
   const change=$('switch15'),angle=$('angle15'),venue=$('seeVenue15'),review=$('review15');
+  const playback=$('playback16'),seek=$('seek16'),pause=$('pause16'),touch=$('touch16');
   let view=null,ctx=null,cam=0,dead=false,stamp=0,shown=-1,again=null,raf=0;
   function discard(){
    board.removeEventListener('webglcontextlost',lost);
@@ -187,13 +191,23 @@ const sumo15=(()=>{
     if(again){
      // A slow GPU should still show the catch and release. Never drive the
      // replay from the live match clock or let a background tab skip it.
-     if(!document.hidden)again.cursor+=min(112,max(0,now-again.seen)*.5);
+     if(!document.hidden&&!again.paused)again.cursor+=min(112,max(0,now-again.seen)*.5);
      again.seen=max(again.seen,now);
      if(again.cursor>1280)again=null
+    }
+    playback.hidden=!again;
+    if(again){
+     seek.value=Math.round(again.cursor);
+     const p=g.history[0].physics;
+     if(again.paused!==again.wasPaused){
+      pause.textContent=again.paused?'继续':'暂停';again.wasPaused=again.paused
+     }
+     touch.disabled=p.hit===null
     }
     review.textContent=again?'退出回看':'慢放回看'
    }
    const d=again||g,time=again?again.launch+again.cursor:now;
+   if(!force&&again?.paused)return;
    if(!force&&view&&!d.lock&&shown>=0&&now-shown<(d.trial?.step?44:63))return;
    shown=now;
    if(view){
@@ -211,7 +225,27 @@ const sumo15=(()=>{
   resize.observe(box);modal.addEventListener('close',closed);
   change.onclick=()=>{flat=!!view;setup(flat);paint(stamp,true)};
   angle.onclick=()=>{cam=(cam+1)%angles.length;angle.textContent=angles[cam];paint(stamp,true)};
-  if(venue){venue.value=String(g.venue);venue.onchange=()=>{g.venue=Number(venue.value);paint(stamp,true)}}
+  if(venue){
+   const preview=()=>{
+    const h=g.history[0];
+    h.physics=contact16.solve({a:g.a.b,b:g.b.b,i:h.i,j:h.j,k:kind(g.a,h.i),l:kind(g.b,h.j),left:95,right:48,venue:g.venue});
+    h.win=h.physics.margin>0
+   };
+   venue.value=String(g.venue);preview();
+   venue.onchange=()=>{g.venue=Number(venue.value);preview();paint(stamp,true);g.tag(stamp)}
+  }
+  if(review){
+   const freeze=ms=>{
+    if(!again)return;
+    again.paused=true;again.cursor=ms;paint(performance.now(),true)
+   };
+   seek.oninput=()=>freeze(+seek.value);
+   pause.onclick=()=>{
+    if(!again)return;
+    again.paused=!again.paused;again.seen=performance.now();paint(again.seen,true)
+   };
+   touch.onclick=()=>freeze(g.history[0].physics.hit*1280)
+  }
   if(review)review.onclick=()=>{
    if(again){again=null;paint(stamp,true);return}
    if(!g.history.length||g.lock||!g.over&&g.trial.step)return;

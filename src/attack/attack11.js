@@ -179,6 +179,14 @@ const attack11=(()=>{
      }
    }
    if(!anim&&g.over&&abs(g.pos)===100&&!win){off+=62;yaw+=.7*s*((b.id||1)%2?1:-1)}
+    if(anim&&world.solved){
+     const row=world.solved[s===1?0:1],r=contact16.scale(b),follow=1-ramp(t,.715,.97);
+     y+=follow*(row[2]*125-y);
+     yaw+=follow*(-row[4]*s-yaw);
+     lift+=follow*(min(102,max(0,row[1]-.386*r)*127)-lift);
+     const delta=row[0]-world.solved[s===1?1:0][0];
+     off+=follow*(min(361,max(size*.255,abs(delta)*64))-off)*.59
+    }
    const x=mid-s*off;
    return {f,s,i,k,col,style,x,y:252+y,z,size,yaw,lift,brace:tau(brace),snap:tau(snap),shut:tau(shut),thrust:tau(thrust),rear:min(2,rear),tilt,spread:tau(spread),neck,step:anim?min(.84,t):chasing?1:0,fold,lash,win,cast}
  }
@@ -243,6 +251,11 @@ const attack11=(()=>{
   const high=special&&!short(winner.b)&&['scoop','pincer','silver','trio','plow','cage','sweep','kick'].includes(adv);
   const flight=h?.win&&g.trial.mode===3&&h.bonus===18;
   const w={now,t,wind:pulse(t,0,.137,.28),meet:ramp(t,.13,.315)*(1-ramp(t,.535,.958)),impact:pulse(t,.262,.346,.50),slip:pulse(t,.07,.258,.608),push:pulse(t,.258,.39,.793),bend:pulse(t,.026,.185,.337)-.8*pulse(t,.32,.49,.74),hurl:sin(ramp(t,.334,.876)*PI),tauFire:ramp(t,.284,.69),launch:flight?94:high?adv==='pincer'?88:73:special?35:18,angle:clamp((g.trial?.flick?.report?.yaw||0)*PI/180,-.68,.68)};
+  if(anim&&h.physics){
+   w.solved=contact16.read(h.physics,t);
+   const start=h.physics.hit??2;
+   w.impact=pulse(t,start-.012,start+.027,start+.152)
+  }
   if(!anim)w.meet=w.wind=w.hurl=w.impact=w.push=w.slip=0;
   const pos=anim?g.prev+(g.pos-g.prev)*ramp(t,.36,.82):g.pos;
   const mid=720+pos*3.23,energy=h?.bonus===18?1.2:1;
@@ -252,7 +265,7 @@ const attack11=(()=>{
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   if(anim){
    const zoom=1+(special?.071:.033)*w.meet+.019*w.impact;
-   const tremor=pulse(t,.318,.35,.456)*(special?6:3)*energy;
+   const tremor=w.impact*(special?6:3)*energy;
    c.translate(mid+tremor*sin(t*188),245+tremor*cos(t*212)*.66);c.scale(zoom,zoom);c.translate(-mid,-245)
   }
   c.drawImage(venueArt(g.venue),0,0,1440,480);
@@ -301,7 +314,7 @@ const attack11=(()=>{
  function demo(sp='rhino',sex='M',venue=0){
   const pool=Object.keys(SP),index=pool.indexOf(sp);if(index<0)return;
   const beast=(key,gender,id)=>({...example(key,gender),id,mm:SP[key].base[Number(gender==='F')],energy:100,talent:'',jaw:7});
-  const a=beast(sp,sex,1042),b=beast(sp==='rhino'?'flat':'rhino','M',1043);
+  const a=beast(sp,sex,1042),b=beast(({rhino:'rain',herc:'bomb',rain:'flat',flat:'rain'})[sp]||'rhino','M',1043);
   const g={a:{b:a},b:{b},trial:{mode:0},demo:true,venue,pos:37,prev:0,history:[{i:5,j:0,win:true,bonus:14,notes:[[],[]]}],launch:0,lock:true};
 
   modal('相扑 · 招式观摩',`<section class="showMoves11">
@@ -313,7 +326,7 @@ const attack11=(()=>{
     <div class="seeInfo11"><b>${SP[sp].skill}</b><span>${desc(a)}</span></div>
     <div class="seeTime11"><button id="seePlay11"></button><input id="seeScrub11" type="range" min="0" max="1000" aria-label="拖动播放进度"><button id="seeSlow11" aria-pressed="true">慢放 ×0.5</button></div>
     <div class="seeBack11">${button('返回选手席','arena()')}${button('练习操作','duelRing.drill(0)','main')}</div>
-    <small>左侧为示范个体。可拖动进度条逐帧查看，切换品种或雌雄。演示不消耗活力。</small>
+    <small>拖动进度条慢看，点「追拍」可切换到触点特写。左侧为示范个体，观摩不消耗活力。</small>
    </section>`,'wide');
   const camera=sumo15.mount($('seeCanvas11'),g,(f,i)=>i===5?({rain:2,flat:3,saw:3,bomb:2,herc:3,jewel:1}[shapeOf(f.b)]??0):i),bar=$('seeScrub11'),toggle=$('seePlay11'),rate=$('seeSlow11');
   const swap=dir=>demo(pool[(index+dir+pool.length)%pool.length],sex,g.venue);
@@ -322,10 +335,11 @@ const attack11=(()=>{
   $('seeSp11').onchange=e=>demo(e.target.value,sex,g.venue);
   let playing=!reduceMotion,ms=reduceMotion?422:0,slow=true,stamp=0;
   function play(v){playing=v;stamp=performance.now();toggle.textContent=v?'暂停':'播放'}
+  g.tag=time=>{$('stageTag11').textContent=time<200?'蓄势':time<(g.history[0].physics.hit??1)*1280?'切入':time<988?contact16.label(g.history[0].physics):'回稳'};
   function paint(){
    const time=clamp(ms,0,1280);g.pos=37*(1-ramp(ms,1280,1580));
    camera.paint(time,true);
-   bar.value=Math.round(time/1.28);$('stageTag11').textContent=time<200?'蓄势':time<389?'切入':time<560?'接触':time<966?'发力':'回稳'
+   bar.value=Math.round(time/1.28);g.tag(time)
   }
   function pump(now){
    if(!camera.connected||!$('modal').open){camera.stop();return}

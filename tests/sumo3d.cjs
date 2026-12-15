@@ -132,11 +132,14 @@ async function duel(p){
  const initial=await pairing();
  await p.tap('#duelChoices .duelSpec');
  assert.equal(await p.getAttribute('#duelChoices .duelSpec','aria-pressed'),'true');
+ await p.tap('#stance16 button:nth-child(3)');
+ assert.equal(await p.getAttribute('#stance16 button:nth-child(3)','aria-pressed'),'true');
  await p.keyboard.press('Space',{delay:220});
  await p.keyboard.press('Space');
  await p.waitForSelector('#duelLog > div',{state:'attached'});
  const log=await p.textContent('#duelLog');
  assert.match(log,/第 1 回合.*\d+ 比 \d+.*双重交锋/s);
+ assert.match(log,/发力　侧拧 对 .*接触修正 .*最终分差/);
  const recap=log.match(/(我方|对手)(?:推进 (\d+) 格|被挡住了)/);
  assert.ok(recap,'Missing result for first exchange');
  const pos=(recap[1]==='我方'?1:-1)*Number(recap[2]||0);
@@ -155,6 +158,19 @@ async function duel(p){
  assert.equal(await p.textContent('#duelLog'),log,'Replay changed round history');
  assert.equal(await p.textContent('#duelScore > span:first-child'),'我方余 '+(100+pos));
  assert.ok(await snapshot(p)===before,'Replay changed player data');
+ await p.evaluate(()=>{
+  $('review15').click();$('pause16').click();
+  if(!$('touch16').disabled)$('touch16').click()
+ });
+ await p.waitForSelector('#playback16:not([hidden])');
+ assert.equal(await p.textContent('#pause16'),'继续');
+ await p.locator('#seek16').evaluate(el=>{el.value=740;el.dispatchEvent(new Event('input'))});
+ await p.waitForTimeout(240);
+ assert.equal(await p.inputValue('#seek16'),'740');
+ assert.equal(await p.textContent('#duelLog'),log);
+ await p.tap('#review15');
+ await p.waitForSelector('#playback16',{state:'hidden'});
+ assert.ok(await snapshot(p)===before,'Seeking changed save');
  const seq=(await frame(p)).seq;
  await p.tap('#restartDuel');
  await mode(p,'duelStage','3d');await next(p,seq);

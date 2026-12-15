@@ -114,6 +114,7 @@
     "src/optics/optics.js",
     "src/vivarium/vivarium.js",
     "src/ringart/ringart.js",
+    "src/contact/contact.js",
     "src/wrestle/wrestle.js",
     "src/sumo/sumo.js"
   ],

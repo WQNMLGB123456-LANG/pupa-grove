@@ -2,7 +2,7 @@
 // blend the roots and extract a single indexed surface with surface nets.
 const horn15=(()=>{
  const {max,min,sqrt,ceil,floor}=Math;
- function solid(T,lines,root,name,step){
+ function solid(T,lines,root,name,step,{wear=0,fresh=0}={}){
   const pad=.059;
   const lo=[Infinity,Infinity,Infinity],hi=lo.map(q=>-q);
   for(const line of lines)for(const a of line)for(let i=0;i<3;i++){
@@ -67,10 +67,61 @@ const horn15=(()=>{
    }
    for(let i=0;i<p.length;i++)if(weights[i/3|0])p[i]+=.57*(sum[i]/weights[i/3|0]-p[i])
   }
+  // Trypoxylus has a rounded triangular shaft. Calculate the section in a
+  // plane normal to its centreline and fade the lobes into the bifurcation.
+  // A deformation of the indexed surface preserves the fused branch roots.
+  const shaft=lines[0],fork=name==='cephalic.fork',colors=[];
+  const tangents=shaft.map((q,i)=>{
+   const a=shaft[max(0,i-1)],b=shaft[min(shaft.length-1,i+1)];
+   const dy=b[1]-a[1],dz=b[2]-a[2],k=Math.hypot(dy,dz);
+   return [-dz/k,dy/k]
+  });
+  const wine=new T.Color(0x251710),umber=new T.Color(0x573421),buff=new T.Color(0x92613d);
+  const smooth=(x,a,b)=>{const u=max(0,min(1,(x-a)/(b-a)));return u*u*(3-2*u)};
+  for(let i=0;i<p.length;i+=3){
+   const x=p[i],y=p[i+1],z=p[i+2];
+   let best=Infinity,ny=0,nz=0,h=0,along=0;
+   for(let j=1;j<shaft.length;j++){
+    const a=shaft[j-1],b=shaft[j],dy=b[1]-a[1],dz=b[2]-a[2],yy=y-a[1],zz=z-a[2];
+    const k=max(0,min(1,(dy*yy+dz*zz)/max(1e-12,dy*dy+dz*dz)));
+    const oy=yy-dy*k,oz=zz-dz*k,dist=oy*oy+oz*oz;
+    if(dist>=best)continue;
+    best=dist;along=(j-1+k)/(shaft.length-1);
+    ny=(1-k)*tangents[j-1][0]+k*tangents[j][0];
+    nz=(1-k)*tangents[j-1][1]+k*tangents[j][1];
+    h=oy*ny+oz*nz
+   }
+   const c=h/Math.hypot(h,x,1e-6),cos3=c*(4*c*c-3);
+   const fade=smooth(along,.084,.31)*(1-smooth(along,.59,.806));
+   const lobe=fade*(fork?.118:.079)*cos3;
+   p[i]+=x*(lobe+.097*fade);
+   const d=h*(lobe-.08*fade);
+   p[i+1]+=ny*d;p[i+2]+=nz*d;
+   const high=smooth(along,.646,1);
+   const shade=wine.clone().lerp(umber,.153*(1+cos3)*fade+.192*high)
+    .lerp(buff,.15*high*wear+.25*fresh);
+   colors.push(shade.r,shade.g,shade.b)
+  }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x291812,metalness:.165,roughness:.274}));
+  // Suppress voxel-scale banding under glancing light. Keep the silhouette
+  // and the topology of the four prongs unchanged.
+  const normals=g.attributes.normal.array;
+  for(let pass=0;pass<3;pass++){
+   sum.fill(0);
+   for(let i=0;i<idx.length;i++){
+    const a=idx[i],b=idx[i%3===2?i-2:i+1];
+    for(let j=0;j<3;j++)sum[3*a+j]+=normals[3*b+j]
+   }
+   for(let i=0;i<normals.length;i++){
+    const n=weights[i/3|0];
+    if(n)normals[i]=.4*normals[i]+.6*sum[i]/n
+   }
+   g.normalizeNormals()
+  }
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,metalness:.165,roughness:.261+.082*wear}));
   m.name=name;m.receiveShadow=m.castShadow=true;root.add(m)
  }
  return {solid}

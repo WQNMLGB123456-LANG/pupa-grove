@@ -9,7 +9,7 @@
 
 ## 关联功能
 
-[相扑对局与结算](../../src/arena/) · [三维擂台](../../src/ringart/) · [三维角力动作](../../src/wrestle/) · [三维光影](../../src/optics/)
+[接触与抓地物理](../../src/contact/) · [相扑对局与结算](../../src/arena/) · [三维擂台](../../src/ringart/) · [三维角力动作](../../src/wrestle/) · [三维光影](../../src/optics/)
 
 ## 更新与测试
 
@@ -22,4 +22,4 @@ node tools/pack.cjs sumo
 
 生成的独立分包在 `dist/packages/sumo.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · 本地候选版 v15.0.0-rc.1
+[全部模块](../../docs/模块索引.md) · 本地候选版 v16.0.0-rc.1

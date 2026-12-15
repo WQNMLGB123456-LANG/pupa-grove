@@ -79,7 +79,7 @@ function duelRingBuild(){
   const viable=pool.filter(i=>i!==g.hint);
   g.actual=viable.length&&Math.random()>1-(x.b.bluff10??22)/100?pick(viable):g.hint;
   if(!usable(g.a,g.choice))g.choice=usable(g.a,0)?0:1;
-  g.trial=ringTrial(g.turn,g.pos);
+  g.stance=undefined;g.trial=ringTrial(g.turn,g.pos);
   g.start=performance.now();
  }
  function evaluate(x,i,their,timing,behind,n,venue,sky){
@@ -108,7 +108,9 @@ function duelRingBuild(){
  function resolve(g,bonus){
   const {a,b,turn:n,choice:i,actual:j}=g;
   const l=evaluate(a,i,kind(b,j),bonus,-g.pos,n,g.venue,g.sky),r=evaluate(b,j,kind(a,i),rand(4)*4,g.pos,n,g.venue,g.sky);
-  const win=l.score===r.score?Math.random()<.5:l.score>r.score;
+  const physics=contact16.solve({a:a.b,b:b.b,i,j,k:l.k,l:r.k,left:l.score,right:r.score,venue:g.venue,
+   stance:g.stance,aim:clamp((g.trial.flick?.report?.yaw||0)*Math.PI/180,-.6,.6)});
+  const win=physics.margin===0?Math.random()<.5:physics.margin>0;
   const [w,y,wm,ym,ws,ys,direction]=win?[a,b,i,j,l,r,1]:[b,a,j,i,r,l,-1];
   const extra=[];
   if(a.b.talent==='健壮'&&a.stam-bill(a,i)<100)l.entries.push('健壮回耐');
@@ -120,46 +122,50 @@ function duelRingBuild(){
    x.stun=false;x.charged=move===4;
    x.cd=move===5?(x.b.talent==='鎏金'?1:2):Math.max(0,x.cd-1);
   }
-  let past=g.pos*direction,gap=ws.score-ys.score;
-  let amount=18+Math.min(18,Math.round(gap*.6));
-  if(wm===0)amount+=8;
-  if(wm===1)amount-=6;
-  if(wm===4)amount=8;
-  if(ws.k===2&&past<0){amount+=Math.round(-past/2);extra.push('夺回地盘')}
-  if(ws.k===2&&w.b.talent==='踏风'){amount+=18;extra.push('踏风追击');ws.entries.push('踏风追击')}
-  if(wm===3){y.stam=clamp(y.stam-16);extra.push('钳制耗耐')}
-  let stumble=gap>=26;
-  if(wm===5){
-   switch(shapeOf(w.b)){
-    case 'rain':stumble=true;break;
-    case 'rhino':amount+=18;extra.push('铲角追加');break;
-    case 'flat':y.stam=clamp(y.stam-32);extra.push('耗耐 32');break;
-    case 'bomb':w.stam=clamp(w.stam+20);extra.push('回耐 20');break;
-    case 'herc':amount+=13;if(y.charged){y.charged=false;extra.push('蓄力中断')}break;
-    case 'saw':if(past<0){amount-=past;extra.push('牵回中线')}break;
+  let past=g.pos*direction,gap=Math.abs(physics.margin);
+  let amount=physics.amount;
+  if(physics.hit===null)extra.push('双方错开，未发生推挤');
+  else {
+   if(wm===0)amount+=8;
+   if(wm===1)amount-=6;
+   if(wm===4)amount=8;
+   if(ws.k===2&&past<0){amount+=Math.round(-past/2);extra.push('夺回地盘')}
+   if(ws.k===2&&w.b.talent==='踏风'){amount+=18;extra.push('踏风追击');ws.entries.push('踏风追击')}
+   if(wm===3){y.stam=clamp(y.stam-16);extra.push('钳制耗耐')}
+   let stumble=gap>=26;
+   if(wm===5){
+    switch(shapeOf(w.b)){
+     case 'rain':stumble=true;break;
+     case 'rhino':amount+=18;extra.push('铲角追加');break;
+     case 'flat':y.stam=clamp(y.stam-32);extra.push('耗耐 32');break;
+     case 'bomb':w.stam=clamp(w.stam+20);extra.push('回耐 20');break;
+     case 'herc':amount+=13;if(y.charged){y.charged=false;extra.push('蓄力中断')}break;
+     case 'saw':if(past<0){amount-=past;extra.push('牵回中线')}break;
+    }
    }
-  }
-  if(win&&g.trial.mode===3&&bonus>=15){const more=bonus===18?12:6;amount+=more;extra.push('挑角多推 '+more);l.entries.push('挑角推进 +'+more)}
-  if(win&&g.trial.mode===4&&g.trial.press.extra){
-   const n=g.trial.press.extra;amount+=n;extra.push('满力追推 '+n);l.entries.push('连打追推 +'+n)
-  }
-  if(ys.k===1){amount=Math.ceil(amount/2);extra.push('架守减退')}
-  if(ym===5&&shapeOf(y.b)==='bomb'){amount=0;extra.push('烟幕避开')}
-  if(ym===5&&shapeOf(y.b)==='goliath'){amount=Math.ceil(amount/4);stumble=false;extra.push('重甲稳住')}
-  if(y.b.talent==='磐根'&&amount){amount=Math.max(0,amount-8);extra.push('磐根减退');ys.entries.push('磐根减退')}
-  if(stumble){
-    if(y.b.talent==='韧性'){y.stam=clamp(y.stam+18);extra.push('韧性回耐');ys.entries.push('韧性回耐')}
-    else {y.stun=true;extra.push('失衡')}
-  }
-  amount=extraResult({g,a,b,w,y,wm,ym,ws,ys,n,i,j,win,past,gap,extra,amount,l,r});
-  if(y.b.talent==='铁壁'&&y.wall&&past+amount>=100){
-   amount=Math.max(0,90-past);y.wall=false;extra.push('铁壁救场');ys.entries.push('铁壁救场')
+   if(win&&g.trial.mode===3&&bonus>=15){const more=bonus===18?12:6;amount+=more;extra.push('挑角多推 '+more);l.entries.push('挑角推进 +'+more)}
+   if(win&&g.trial.mode===4&&g.trial.press.extra){
+    const n=g.trial.press.extra;amount+=n;extra.push('满力追推 '+n);l.entries.push('连打追推 +'+n)
+   }
+   if(ys.k===1){amount=Math.ceil(amount/2);extra.push('架守减退')}
+   if(ym===5&&shapeOf(y.b)==='bomb'){amount=0;extra.push('烟幕避开')}
+   if(ym===5&&shapeOf(y.b)==='goliath'){amount=Math.ceil(amount/4);stumble=false;extra.push('重甲稳住')}
+   if(y.b.talent==='磐根'&&amount){amount=Math.max(0,amount-8);extra.push('磐根减退');ys.entries.push('磐根减退')}
+   if(stumble){
+     if(y.b.talent==='韧性'){y.stam=clamp(y.stam+18);extra.push('韧性回耐');ys.entries.push('韧性回耐')}
+     else {y.stun=true;extra.push('失衡')}
+   }
+   amount=extraResult({g,a,b,w,y,wm,ym,ws,ys,n,i,j,win,past,gap,extra,amount,l,r});
+   if(y.b.talent==='铁壁'&&y.wall&&past+amount>=100){
+    amount=Math.max(0,90-past);y.wall=false;extra.push('铁壁救场');ys.entries.push('铁壁救场')
+   }
   }
   g.prev=g.pos;
   g.pos=clamp(g.prev+amount*direction,-100,100);
   const over=Math.abs(g.pos)===100||n>=g.limit;
   const won=g.pos===0?win:g.pos>0;
-  const last={sky:g.sky,n,i,j,win,l,r,bonus,trial:g.trial.title,amount:Math.abs(g.pos-g.prev),extra};
+  if(g.history[0]?.physics)delete g.history[0].physics.frames;
+  const last={physics,sky:g.sky,n,i,j,win,l,r,bonus,trial:g.trial.title,amount:Math.abs(g.pos-g.prev),extra};
   g.history.unshift(last);
   if(over){g.over=true;g.won=won}
   else g.turn++;
@@ -169,7 +175,16 @@ function duelRingBuild(){
  function live(){return d&&$('duelStage')&&$('modal').open&&get(d.a.b.id)===d.a.b&&d.time===S.time}
  function pickAction(i){
   if(!live()||d.over||d.lock||d.trial.step||!usable(d.a,i))return;
-  d.choice=i;drawChoices();
+  d.choice=i;d.stance=undefined;drawChoices();
+ }
+ function setStance(i){
+  if(!live()||d.over||d.lock||d.trial.step||!contact16.stances[i])return;
+  d.stance=i;stanceView();$('stance16').children[i].focus({preventScroll:true})
+ }
+ function stanceView(){
+  const choice=d.stance??contact16.auto(d.a.b,d.choice,kind(d.a,d.choice));
+  $('stance16').innerHTML=contact16.stances.map(([name,tip],i)=>`<button type="button" title="${tip}" aria-pressed="${choice===i}" onclick="duelRing.setStance(${i})">${name}</button>`).join('');
+  $('ground16').textContent=contact16.grounds[d.venue][0]+'　'+contact16.stances[choice][1]
  }
  function settle(t,tip){
   d.lastTrial=t;d.lock=true;
@@ -187,13 +202,14 @@ function duelRingBuild(){
    return `<div class="burst ${note?'proc':''}" style="--rune:${runeTone(f.b.talent)[0]}"><b>${act(f,i?h.j:h.i)}　${v.score}</b>${note?`<strong>${ringRune(f.b.talent)}${esc(note)}</strong>`:v.entries.some(s=>s.startsWith('克制'))?'<span>克制 +15</span>':''}</div>`
   }).join('')+`<div class="vsPop">${h.bonus===18?'完美！':h.bonus>=9?'命中':'角力'} +${h.bonus}</div>`;
   $('duelRead').innerHTML=recap(h);
-  $('duelMsg').textContent=`${act(d.a,h.i)}　${h.l.score} 比 ${h.r.score}　${act(d.b,h.j)}`;
+  $('duelMsg').textContent=`${act(d.a,h.i)}　${h.l.score} 比 ${h.r.score}　${act(d.b,h.j)}　接触 ${signedStock(h.physics.edge)}`;
   for(let el of $('duelControls').querySelectorAll('button'))el.disabled=true;
   h.tip=tip;
  }
  function recap(h){
+  const p=h.physics;
   const note=[...h.notes.flat(),...h.extra.filter(a=>/^(挑角多推|满力追推)/.test(a))].join(' · ');
-  return `<b class="duel-${h.win?'good':'bad'}">${h.win?'我方':'对手'}${h.amount?'推进 '+h.amount+' 格':'被挡住了'}</b>　${h.trial} +${h.bonus}${note?'　✦ '+esc(note):''}`
+  return `<b class="duel-${h.win?'good':'bad'}">${h.win?'我方':'对手'}${h.amount?'推进 '+h.amount+' 格':'被挡住了'}</b>　${contact16.label(p)} · ${h.trial} +${h.bonus}${note?'　✦ '+esc(note):''}`
  }
  function choose(cup){
   const roster=S.list.filter(adult),npc=cupOpponent();
@@ -231,6 +247,11 @@ function duelRingBuild(){
    <div class="duelArt"><canvas width="1440" height="480" id="duelStage" aria-label="我方在左侧，击退对手 100 格获胜"></canvas>
     <div class="vBuffs"><span>${v.plus}</span><span>${v.minus}</span></div>
     ${sumo15.controls()}<div id="duelScore"></div><div id="duelEffects" aria-live="polite"></div></div>
+   <div id="playback16" hidden>
+    <button id="pause16" type="button">暂停</button>
+    <input id="seek16" aria-label="拖动回看本回合" type="range" min="0" max="1280" step="1">
+    <button id="touch16" type="button">停在接触</button>
+   </div>
    <div id="duelControls"></div>
    <div class="duelGuide"><details><summary>玩法与特性</summary><div id="duelRules"></div></details><details><summary>回合记录</summary><div id="duelLog"></div></details></div></div>`,'wide');
   $('dtitle').insertAdjacentHTML('afterend',`<div class="ringTools"><button id="restartDuel" onclick="duelRing.restart()" title="保留场地与对手，从第一回合重新开始">${icon('restart')}重开本场</button><button id="ringMute" onclick="duelRing.mute()">音效${S.audio?'开':'关'}</button></div>`);
@@ -238,7 +259,7 @@ function duelRingBuild(){
   const camera=sumo15.mount($('duelStage'),d,kind);
   function frame(now){
    if(!camera.connected||!live()){camera.stop();return}
-   if(d.lock&&now-d.launch>=406&&!d.impact){d.impact=true;ringSound('impact',d.history[0].notes.flat().length)}
+   if(d.lock&&now-d.launch>=1280*(d.history[0].physics.hit??2)&&!d.impact){d.impact=true;ringSound('impact',d.history[0].notes.flat().length)}
    if(d.lock&&now-d.launch>1280){
      d.lock=false;if(!d.over)decide(d);else if(d.won)ringSound('victory');
      drawHud();$('duelEffects').innerHTML=''
@@ -274,17 +295,20 @@ function duelRingBuild(){
     <div class="duelTabs">${d.wild?d.wild.actions(d.won,a.b.id):((again?button('回饲育室','closeBox()'):button('换一只',`arena(undefined,${d.cup})`))+(again?(cupOpponent()?button('前往下一站','season()','main'):button('查看荣誉册','season(2)','main')):button('再来一场',`arena(${a.b.id},${d.cup})`,'main')))}</div></div>`
   }else{
     $('duelControls').innerHTML=`${cup10.banner(d)}<div class="duelIntel"><b id="duelMsg">对手意图　${moveName(b,d.hint)} <small>可能变招</small></b><span id="duelRead">${d.adapt||(h?recap(h):'先选招，再看白针。第二击会反向提速。')}</span></div>
-    <div id="duelChoices"></div><div id="duelDesc"></div>${trialMarkup(d.trial)}`;
+    <div id="duelChoices"></div><div id="duelDesc"></div>
+    <div class="drive16"><div id="stance16" role="group" aria-label="发力姿势"></div><span id="ground16"></span></div>${trialMarkup(d.trial)}`;
     drawChoices();trialView(d.trial);
   }
   $('duelRules').innerHTML=`<p>推退 100 格出界。第 ${d.limit} 回合结束时领先者胜，平手取末轮胜方。${d.wild?'野采挑战不扣活力，不计入战绩或股市。':'每场消耗 10 活力。'}</p>${trialRules}
   <p>猛推克钳制、蓄力。钳制克架守、侧闪、蓄力。架守和侧闪克猛推。克制 +15 角力，对手有 ${d.b.b.bluff10??22}% 的变招机会。连用两次同类招式容易被针对。</p>
   ${d.cup?"<p>第 1、4、7、10、13 回合必有临场变化，其余回合有 1/6 概率。招式旁的金星表示按当前意图预计能得到临场加成。变招可能改变克制关系。</p>":""}
-  <p>数字 1 至 6 选招。场地同时影响双方，专属技按招式类型及专属修正叠加。角力在各项加成后随机浮动 ±25%。同分随机分胜负，分差达到 26，落败方下轮失衡 −10，专属技用后冷却两轮。</p>
+  <p>选招会推荐发力姿势，第一次操作前可以改。直推靠足下抓地，挑举要先把角送到对方下方，侧拧能错开中线或挣脱。六处场地的摩擦力和阻力不同。根据重心推进、抬升、倾倒与打滑，接触最多改变双方分差 23 点。完全错开时只消耗本回合动作，不推进也不触发碰撞效果。看回合记录可以复盘。</p>
+  <p>数字 1 至 6 选招。场地同时影响双方，专属技按招式类型及专属修正叠加。角力在各项加成后随机浮动 ±25%。再计入接触修正。同分随机分胜负，最终分差达到 26，落败方下轮失衡 −10，专属技用后冷却两轮。</p>
   ${[a,b].map(x=>`<p><b>${esc(x.b.name)}　${x.b.mm} mm · 上场活力 ${x.energy10} · 战力 ${x.cp10} · 基础角力 ${x.base10}</b><br>${specialty(x.b)[0]}（${moves[specialty(x.b)[1]][0]}）　${specialty(x.b)[2]}。${attack11.desc(x.b)}<br>${esc(x.b.talent)}　${fightTrait(x.b.talent)}</p>`).join('')}`;
-  $('duelLog').innerHTML=d.history.map(h=>`<div><b>第 ${h.n} 回合　${act(a,h.i)} ${h.l.score} 比 ${h.r.score} ${act(b,h.j)}</b><br>${cup10.sky(h.sky)?cup10.sky(h.sky)+"　":""}${recap(h)}${h.tip?'<br>操作　'+esc(h.tip):''}${h.l.entries.length?'<br>我方　'+h.l.entries.join(' · '):''}${h.r.entries.length?'<br>对手　'+h.r.entries.join(' · '):''}${h.extra.length?'<br>效果　'+h.extra.join(' · '):''}</div>`).join('')||'比赛结束第一回合后，这里会显示双方的特性、场地和克制加成。'
+  $('duelLog').innerHTML=d.history.map(h=>`<div><b>第 ${h.n} 回合　${act(a,h.i)} ${h.l.score} 比 ${h.r.score} ${act(b,h.j)}</b><br>${cup10.sky(h.sky)?cup10.sky(h.sky)+"　":""}${recap(h)}<br>发力　${contact16.stances[h.physics.stance][0]} 对 ${contact16.stances[h.physics.rival][0]}　接触修正 ${signedStock(h.physics.edge)}　最终分差 ${signedStock(h.physics.margin)}（我方视角）${h.tip?'<br>操作　'+esc(h.tip):''}${h.l.entries.length?'<br>我方　'+h.l.entries.join(' · '):''}${h.r.entries.length?'<br>对手　'+h.r.entries.join(' · '):''}${h.extra.length?'<br>效果　'+h.extra.join(' · '):''}</div>`).join('')||'比赛结束第一回合后，这里会显示双方的特性、场地和克制加成。'
  }
  function drawChoices(){
+  stanceView();
   const x=d.a,hint=kind(d.b,d.hint),m=kind(x,d.choice),i=d.choice,v=venues[d.venue];
   const mod=j=>8*Number(v.up===(v.up===5?j:kind(x,j)))-6*Number(v.down===(v.down===5?j:kind(x,j)));
   $('duelChoices').innerHTML=moves.map((a,k)=>{
@@ -320,7 +344,7 @@ function duelRingBuild(){
  function training(){return !!(practice&&!practice.done&&$('practiceResult')&&$('modal').open)}
  function activeTrial(){return training()?practice:live()&&!d.lock&&!d.over?d.trial:null}
  function lockChoices(t){
-   if(t!==practice&&t.step)for(const el of $('duelChoices').children)el.disabled=true
+   if(t!==practice&&t.step)for(const el of document.querySelectorAll('#duelChoices button,#stance16 button'))el.disabled=true
  }
  function runTrial(t,now){
    if(document.hidden||t.done||t.sleep)return;
@@ -368,7 +392,7 @@ function duelRingBuild(){
  }
  function play(key=3){input(key)}
  function dispatch(method,e){
-   const t=activeTrial();if(!t||t.sleep||document.hidden||t.done)return false;
+   const t=activeTrial();if(!t||t.sleep||document.hidden||t.done||e.target.closest?.('#playback16'))return false;
    const engine=trialEngine(t);
    if(!engine)return false;
    const started=t.step>0;
@@ -388,7 +412,7 @@ function duelRingBuild(){
  for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>dispatch('up',e));
  document.addEventListener('click',e=>{if(e.detail===0){if(e.target.closest('.palm11,#flickLaunch'))dispatch('down',e);else pressHit(e)}});
  document.addEventListener('keydown',e=>{
-   if(!activeTrial()||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.target.closest?.('#playback16')||!activeTrial()||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
    if(e.repeat&&/^(Arrow|Key[AWSD]|Space|Enter|NumpadEnter)/.test(e.code)){e.preventDefault();return}
    if(dispatch('down',e))return;
    const n=['ArrowLeft','ArrowUp','ArrowRight','Space'].indexOf(e.code);
@@ -407,5 +431,5 @@ function duelRingBuild(){
    if(document.hidden){clearHeld();t.sleep=performance.now()}
    else if(t.sleep){const gap=performance.now()-t.sleep;t.start+=gap;if(t.until)t.until+=gap;t.sleep=0;t.shownAt=-Infinity}
  });
- return {open,hunt,pickAction,play,drill,mute,restart}
+ return {open,hunt,pickAction,setStance,play,drill,mute,restart}
 }
