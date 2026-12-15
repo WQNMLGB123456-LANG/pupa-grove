@@ -1,5 +1,5 @@
 'use strict';
-// Run after building the game. Optional V11_GAME exercises the original export path.
+// Optional V11_GAME, V12_GAME and V13_GAME exercise each older page's own export path.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -25,8 +25,7 @@ async function pause(p) {
   await p.click('#rate70');
   await p.waitForSelector('#rate70.active');
 }
-async function oldSave(browser) {
-  const old = await enter(browser, process.env.V11_GAME);
+async function downloadSave(old) {
   await old.click(settings);
   const [download] = await Promise.all([
     old.waitForEvent('download'),
@@ -35,16 +34,23 @@ async function oldSave(browser) {
   const buffer = fs.readFileSync(await download.path());
   await download.delete();
   await old.close();
+  return buffer;
+}
+async function oldSave(browser) {
+  const buffer = await downloadSave(await enter(browser, process.env.V11_GAME));
   assert.ok(JSON.parse(buffer).data.list.every(b => !b.habits12), 'V11_GAME 应指向旧版');
   return buffer;
 }
 const identity = b => [b.id, b.name, b.sp, b.quirk, b.stage, b.food, b.energy];
-async function migration(p, buffer) {
-  const data = JSON.parse(buffer).data;
+async function importSave(p, buffer, name) {
   await p.click(settings);
-  await p.setInputFiles('#upload', { name: 'old.json', mimeType: 'application/json', buffer });
+  await p.setInputFiles('#upload', { name, mimeType: 'application/json', buffer });
   await p.getByRole('button', { name: '确认导入', exact: true }).click();
   await pause(p);
+}
+async function migration(p, buffer) {
+  const data = JSON.parse(buffer).data;
+  await importSave(p, buffer, 'old.json');
   const list = await p.evaluate(() => S.list);
   assert.deepEqual(list.map(identity), data.list.map(identity));
   assert.ok(list.every(b => b.habits12 && b.observed12 && Array.isArray(b.memories12)));
@@ -139,17 +145,11 @@ async function fromV12(browser) {
     memories12.record(b,'note','试验迁移前留下的一则手记',{title:'静观'});
     save();
   });
-  await old.click(settings);
-  const [dl]=await Promise.all([old.waitForEvent('download'),old.getByRole('button',{name:'导出存档',exact:true}).first().click()]);
-  const buffer=fs.readFileSync(await dl.path());
-  await dl.delete();await old.close();
+  const buffer=await downloadSave(old);
   const data=JSON.parse(buffer).data,first=data.list.find(b=>b.id===1);
   assert.ok(first.memories12.some(e=>e.text.includes('试验迁移')));
   const p=await enter(browser,game);
-  await p.click(settings);
-  await p.setInputFiles('#upload',{name:'v12.json',mimeType:'application/json',buffer});
-  await p.getByRole('button',{name:'确认导入',exact:true}).click();
-  await pause(p);
+  await importSave(p,buffer,'v12.json');
   await p.reload();await pause(p);
   const list=await p.evaluate(()=>S.list);
   assert.deepEqual(list.map(identity),data.list.map(identity));
@@ -159,9 +159,55 @@ async function fromV12(browser) {
   await p.close();
   console.log('PASS  v12 已有观察、手记、习惯与存档重载');
 }
+// Generate a genuine v13 clutch and progress through the old controls. Use the
+// downloaded data as the reference because each egg's inheritance is random.
+async function fromV13(browser) {
+  const old = await enter(browser, process.env.V13_GAME);
+  assert.ok(await old.evaluate(() => typeof ecology13 !== 'undefined' && typeof vivarium14 === 'undefined'),
+    'V13_GAME 应指向 v13');
+  await old.click('.hit7[data-no="1"]');
+  // Select the route before animation advances, independent of the first random route.
+  await old.evaluate(() => {
+    document.getElementById('ecology13Entry').click();
+    document.querySelector('[data-route="climb"]').click();
+  });
+  await old.click('#ecoRecord13:enabled');
+  await old.locator('.ecoLinks13').getByRole('button', { name: '家族图谱' }).click();
+  await old.click('[data-goal13="4"]');
+  await old.click('[data-mate13="4"]');
+  await old.getByRole('button', { name: /配对开产房/ }).click();
+  await old.evaluate(() => closeBox());
+  const buffer = await downloadSave(old);
+  const data = JSON.parse(buffer).data;
+  const first = data.list.find(b => b.id === 1);
+  assert.equal(first.eco13.climb, data.time);
+  assert.ok(first.bond13.days > 0 && first.bond13.history.some(e => e.type === 'eco'));
+  assert.ok(first.memories12.some(e => e.title.startsWith('栖地观察')));
+  assert.ok(first.memories12.some(e => e.title.startsWith('相伴')));
+  assert.equal(data.familyGoals13.rain.goal, 4);
+  const kids = data.list.filter(b => b.parents.includes(1) && b.parents.includes(4));
+  assert.ok(kids.length >= 2 && kids.every(b => b.genes.veil13 && b.family13), '旧版应已留下真实子代');
+  const snapshot = s => ({
+    goals: s.familyGoals13,
+    beetles: s.list.map(b => ({
+      identity: identity(b), eco: b.eco13, bond: b.bond13, memories: b.memories12,
+      parents: b.parents, generation: b.gen, markings: b.genes.veil13, family: b.family13,
+    })),
+  });
+  const p = await enter(browser, game);
+  await importSave(p, buffer, 'v13.json');
+  const read = async () => snapshot(await p.evaluate(() => ({ list: S.list, familyGoals13: S.familyGoals13 })));
+  assert.deepEqual(await read(), snapshot(data), 'v13 导入后资料发生变化');
+  await p.reload();
+  await pause(p);
+  assert.deepEqual(await read(), snapshot(data), 'v13 存档重载后资料发生变化');
+  await p.close();
+  console.log('PASS  v13 生态观察、相处记忆、培育目标和子代家系导入与重载');
+}
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
   try {
+    if (process.env.V13_GAME) await fromV13(browser);
     if (process.env.V12_GAME) await fromV12(browser);
     const old = process.env.V11_GAME ? await oldSave(browser) : null;
     const p = await enter(browser, game);

@@ -137,6 +137,35 @@
     "src/ecology/ecology.css",
     "src/ecology/ecology.js"
   ],
+  "grove": [
+    "src/grove/README.md",
+    "src/grove/grove.js"
+  ],
+  "chitin": [
+    "src/chitin/README.md",
+    "src/chitin/chitin.js"
+  ],
+  "limbs": [
+    "src/limbs/README.md",
+    "src/limbs/limbs.js"
+  ],
+  "track": [
+    "src/track/README.md",
+    "src/track/track.js"
+  ],
+  "orbit": [
+    "src/orbit/README.md",
+    "src/orbit/orbit.js"
+  ],
+  "optics": [
+    "src/optics/README.md",
+    "src/optics/optics.js"
+  ],
+  "vivarium": [
+    "src/vivarium/README.md",
+    "src/vivarium/vivarium.css",
+    "src/vivarium/vivarium.js"
+  ],
   "observation": [
     "src/observation/README.md",
     "src/observation/observation.css",
@@ -355,6 +384,11 @@
     "assets/case-art/README.md",
     "assets/case-art/林木生态箱.png"
   ],
+  "three": [
+    "assets/three/LICENSE",
+    "assets/three/README.md",
+    "assets/three/three.min.js"
+  ],
   "eco-art": [
     "assets/eco-art/README.md",
     "assets/eco-art/林下树洞.png",
@@ -409,7 +443,9 @@
     "tests/ecology.cjs",
     "tests/life.cjs",
     "tests/pedigree.cjs",
-    "tests/smoke.cjs"
+    "tests/smoke.cjs",
+    "tests/terrain3d.cjs",
+    "tests/viewer3d.cjs"
   ],
   "tooling": [
     ".gitattributes",
@@ -431,7 +467,11 @@
     "docs/images/v13-bond.png",
     "docs/images/v13-family.png",
     "docs/images/v13-forest.png",
+    "docs/images/v14-belly.png",
+    "docs/images/v14-forest.png",
+    "docs/images/v14-hand.png",
     "docs/images/wings.png",
+    "docs/三维饲育箱.md",
     "docs/开发指南.md",
     "docs/成虫寿命参考.md",
     "docs/手机扫码指南.txt",

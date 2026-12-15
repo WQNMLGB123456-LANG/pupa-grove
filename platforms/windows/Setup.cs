@@ -80,7 +80,7 @@ class Banner : Panel {
         using(var title=new Font("Microsoft YaHei UI",33,FontStyle.Bold,GraphicsUnit.Pixel)){
             g.DrawString("九 站 巡 回 赛      /      WINDOWS",label,gold,27,21);
             g.DrawString("蛹 · 林间杯",title,ivory,24,47);
-            g.DrawString("离线试玩版     v13 RC1",label,ivory,27,105);
+            g.DrawString("离线试玩版     v14 RC1",label,ivory,27,105);
         }
         g.Restore(save);
     }

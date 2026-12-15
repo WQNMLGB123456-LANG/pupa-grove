@@ -22,4 +22,4 @@ node tools/pack.cjs macro
 
 生成的独立分包在 `dist/packages/macro.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · 本地候选版 v13.0.0-rc.1
+[全部模块](../../docs/模块索引.md) · 本地候选版 v14.0.0-rc.1

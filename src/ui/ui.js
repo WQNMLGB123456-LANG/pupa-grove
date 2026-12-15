@@ -84,7 +84,7 @@ $('scene').onclick=e=>{
  let c=e.target,r=Math.max(c.clientWidth/400,c.clientHeight/212),x=(e.offsetX-c.clientWidth/2)/r+200,y=(e.offsetY-c.clientHeight/2)/r+106;
  const p=pose(b,seconds());
  if(adult(b)&&Math.hypot(x-308,y-92)<25)careFor('feed');
- else if(!adult(b))broodFilm.open(b.id);else if(Math.hypot(x-p.x,y-p.y)<.395*p.d)inspect();
+ else if(!adult(b))broodFilm.open(b.id);else if(Math.hypot(x-p.x,y-p.y)<.395*p.d)vivarium14.open(b.id,true);
  else observation12.respond('tap',{x,y})
 };
 document.addEventListener('keydown',e=>{if($('modal').open)return;if(e.key==='ArrowRight')cycleBug(1);if(e.key==='ArrowLeft')cycleBug(-1)});

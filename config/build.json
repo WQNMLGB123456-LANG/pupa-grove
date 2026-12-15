@@ -104,7 +104,14 @@
     "src/biotope/biotope.js",
     "src/ecology/ecology.js",
     "src/bond/bond.js",
-    "src/pedigree/pedigree.js"
+    "src/pedigree/pedigree.js",
+    "src/grove/grove.js",
+    "src/chitin/chitin.js",
+    "src/limbs/limbs.js",
+    "src/track/track.js",
+    "src/orbit/orbit.js",
+    "src/optics/optics.js",
+    "src/vivarium/vivarium.js"
   ],
   "css": [
     "src/shell/upgrade.css",
@@ -142,6 +149,7 @@
     "src/memories/memories.css",
     "src/ecology/ecology.css",
     "src/bond/bond.css",
-    "src/pedigree/pedigree.css"
+    "src/pedigree/pedigree.css",
+    "src/vivarium/vivarium.css"
   ]
 }

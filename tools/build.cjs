@@ -23,7 +23,11 @@ function build() {
   new Function(js);
   const css = layout.css.map(source).join('\n');
   let page = once(source(layout.template), '</style>', css + '\n</style>');
-  page = once(page, '/*MODULES*/', js);
+  // Vendor code is separated from the game's classic script. Keep the MIT
+  // notice both in the source distribution and inside each offline page.
+  const engine=source('assets/three/three.min.js');
+  const notice=read('assets/three/LICENSE');
+  page = once(page, '/*MODULES*/', '/*\n'+notice+'\n*/\n'+engine+'\n;</script><script>\n'+js);
   for (const [index, image] of layout.art.entries()) {
     const png = fs.readFileSync(path.join(root, image));
     if (png.readUInt32BE(0) !== 0x89504e47) throw Error(image);

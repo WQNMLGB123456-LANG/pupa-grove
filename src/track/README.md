@@ -1,0 +1,24 @@
+# 立体活动路径
+
+随坡面和水深变化的运动路径及步态控制。
+
+## 维护文件
+
+ - [track.js](./track.js)
+
+## 关联功能
+
+[立体栖地](../../src/grove/) · [栖地与行动路线](../../src/terrain/) · [六足与触角骨架](../../src/limbs/)
+
+## 更新与测试
+
+将分包解压到同版本项目的根目录，保留内部路径。修改后在根目录运行以下命令。
+
+```sh
+node tools/build.cjs
+node tools/pack.cjs track
+```
+
+生成的独立分包在 `dist/packages/track.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
+
+[全部模块](../../docs/模块索引.md) · 本地候选版 v14.0.0-rc.1

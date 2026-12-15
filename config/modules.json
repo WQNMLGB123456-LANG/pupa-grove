@@ -314,6 +314,89 @@
     ]
   },
   {
+    "id": "grove",
+    "title": "立体栖地",
+    "group": "饲育室与观察",
+    "folder": "src/grove",
+    "description": "林床、苔藓、树洞、攀爬木和溪潭水草。",
+    "related": [
+      "track",
+      "optics"
+    ]
+  },
+  {
+    "id": "chitin",
+    "title": "三维鞘翅与头胸",
+    "group": "饲育室与观察",
+    "folder": "src/chitin",
+    "description": "按性别、物种与基因构造体节、眼、角、颚和鞘翅。",
+    "related": [
+      "species",
+      "pedigree",
+      "limbs"
+    ]
+  },
+  {
+    "id": "limbs",
+    "title": "六足与触角骨架",
+    "group": "饲育室与观察",
+    "folder": "src/limbs",
+    "description": "交替支撑、节间运动、跗爪与触角。",
+    "related": [
+      "chitin",
+      "track"
+    ]
+  },
+  {
+    "id": "track",
+    "title": "立体活动路径",
+    "group": "饲育室与观察",
+    "folder": "src/track",
+    "description": "随坡面和水深变化的运动路径及步态控制。",
+    "related": [
+      "grove",
+      "terrain",
+      "limbs"
+    ]
+  },
+  {
+    "id": "orbit",
+    "title": "环绕与掌中控制",
+    "group": "饲育室与观察",
+    "folder": "src/orbit",
+    "description": "鼠标触摸环绕相机、缩放和三维翻转。",
+    "related": [
+      "vivarium"
+    ]
+  },
+  {
+    "id": "optics",
+    "title": "三维光影",
+    "group": "饲育室与观察",
+    "folder": "src/optics",
+    "description": "材质反射、接触阴影、水面与土粒。",
+    "related": [
+      "three",
+      "grove"
+    ]
+  },
+  {
+    "id": "vivarium",
+    "title": "三维饲育箱",
+    "group": "饲育室与观察",
+    "folder": "src/vivarium",
+    "description": "自由环绕、射线拾取、掌中观察、特写和放回。",
+    "related": [
+      "grove",
+      "chitin",
+      "limbs",
+      "orbit",
+      "track",
+      "optics",
+      "ecology"
+    ]
+  },
+  {
     "id": "observation",
     "title": "互动观察与记录",
     "folder": "src/observation",
@@ -827,6 +910,17 @@
     "description": "微距生态箱图集，编号 4。",
     "related": [
       "macro"
+    ]
+  },
+  {
+    "id": "three",
+    "title": "离线三维引擎",
+    "group": "美术素材",
+    "folder": "assets/three",
+    "description": "经 npm 校验的原版 Three.js r160 与 MIT 许可。",
+    "related": [
+      "vivarium",
+      "optics"
     ]
   },
   {

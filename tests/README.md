@@ -19,6 +19,8 @@ node tests/life.cjs
 node tests/ecology.cjs
 node tests/bond.cjs
 node tests/pedigree.cjs
+node tests/terrain3d.cjs
+node tests/viewer3d.cjs
 ```
 
 每组检查成功会输出 `PASS`。失败时脚本打印出错位置并以非零状态退出。测试不写入仓库文件。
@@ -27,6 +29,7 @@ node tests/pedigree.cjs
 
 | 可选环境变量 | 用途 |
 | --- | --- |
+| `V13_GAME` | 给 `life.cjs` 提供 v13 网页，检查观察、相伴日、培育目标与真实子代的导出、导入和重载。 |
 | `V12_GAME` | 给 `life.cjs` 提供 v12 网页，以实际导出、导入和重载检查行为日期和手记。 |
 | `V11_GAME` | 给 `life.cjs` 指定 v11 单文件网页，自动打开旧版导出 JSON，再导入目标网页。留空则检查新开局。 |
 | `GAMEPATH` | 要测试的本地游戏网页路径。相对路径从运行命令的目录解析。 |
@@ -41,9 +44,14 @@ node tests/life.cjs
 node tests/ecology.cjs
 node tests/bond.cjs
 node tests/pedigree.cjs
+node tests/terrain3d.cjs
+node tests/viewer3d.cjs
 ```
 
 ## 检查内容
+
+- `terrain3d.cjs` 使用实际网页中的模型、路径和关节，检查 26 种雌雄成虫、190 条路径、土层遮蔽、树洞出入、枝条贴合、水面换气和关节矩阵。
+- `viewer3d.cjs` 在离线 Chromium 中渲染场景，从相机投影定位甲虫，检查鼠标和触屏拾取、环绕、翻面、缩放、平移、暂停后放回、保存照片、切换演示与 WebGL 不可用时的平面观察。无头环境使用 SwiftShader 进行功能验证，测试结果不代表手机帧率。
 
 - `ecology.cjs` 覆盖 26 个物种、95 条可选路线、遮挡和换气连续性、演示隔离以及观察记录回读。
 - `bond.cjs` 检查相处次数、熟悉节点、静候取消和受扰后恢复。

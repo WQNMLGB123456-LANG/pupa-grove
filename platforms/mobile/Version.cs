@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
-[assembly:AssemblyTitle("蛹 · 林间杯 v13 RC1")]
+[assembly:AssemblyTitle("蛹 · 林间杯 v14 RC1")]
 [assembly:AssemblyProduct("蛹 · 林间杯")]
 [assembly:AssemblyDescription("手机扫码试玩")]
-[assembly:AssemblyVersion("13.0.0.0")]
-[assembly:AssemblyFileVersion("13.0.0.0")]
-[assembly:AssemblyInformationalVersion("13.0.0-rc.1")]
+[assembly:AssemblyVersion("14.0.0.0")]
+[assembly:AssemblyFileVersion("14.0.0.0")]
+[assembly:AssemblyInformationalVersion("14.0.0-rc.1")]

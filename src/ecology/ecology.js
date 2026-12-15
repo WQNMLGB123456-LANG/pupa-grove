@@ -29,7 +29,7 @@ const ecology13=(()=>{
   const model=prev?.envKey===envKey?prev.model:terrain13.create(b),p=model.step(0);
   if(!demo)sessions.set(b,{envKey,model});
   const v=view={b,key,demo,pool,water,model,p,index:0,run:true,zoom:false,rate:1,stamp:0,signature:'',time:0};
-  modal('生态饲育箱',`<section class="eco13" id="ecoPage13">
+  modal('平面观察',`<section class="eco13" id="ecoPage13">
    <div class="ecoBar13"><div><i></i><b>${water?'林间溪潭':'林下朽木'}</b><small>${demo?'物种演示':light()?'日间观察':'夜间观察'}</small></div>
    <select id="ecoSelect13" aria-label="切换个体或演示物种" onchange="ecology13.open(this.value)">${owned.length?'<optgroup label="我的成虫">'+owned.map(x=>select(x.id,x.name+' · '+spec(x).name)).join('')+'</optgroup>':''}<optgroup label="图鉴演示 · 不写入进度">${Object.keys(SP).map(s=>select('sp-'+s,'演示 · '+SP[s].name)).join('')}</optgroup></select></div>
    <div class="ecoLens13">
@@ -43,7 +43,7 @@ const ecology13=(()=>{
     <p>${terrain13.habitat(b)[6]}</p>
     <div class="ecoRoutes13">${pool.map(k=>`<button data-route="${k}" onclick="ecology13.move('${k}')">${terrain13.modes[k]}</button>`).join('')}</div>
     <div class="ecoFoot13"><div id="ecoHint13"></div><button id="ecoRecord13" onclick="ecology13.mark()">记入履历</button></div>
-    <div class="ecoLinks13">${demo?'<small>正在观察图鉴样本，可在上方切回自己的成虫。</small>':`<button onclick="bond13.open(${b.id})">相处记忆</button><button onclick="memories12.open(${b.id})">生命履历</button><button onclick="pedigree13.open(${b.id})">家族图谱</button>`}
+    <div class="ecoLinks13"><button onclick="vivarium14.open('${key}')">3D</button>${demo?'<small>正在观察图鉴样本，可在上方切回自己的成虫。</small>':`<button onclick="bond13.open(${b.id})">相处记忆</button><button onclick="memories12.open(${b.id})">生命履历</button><button onclick="pedigree13.open(${b.id})">家族图谱</button>`}
     <button onclick="ecology13.photo()">${icon('camera')}保存照片</button></div></div></section>`,'wide');
   v.canvas=$('ecoStage13');v.ctx=v.canvas.getContext('2d');
   if(innerWidth<620){v.canvas.width=1000;v.canvas.height=500}
@@ -115,5 +115,5 @@ const ecology13=(()=>{
   const a=document.createElement('a');
   a.href=v.canvas.toDataURL('image/png');a.download='林间杯-'+spec(v.b).name+'-'+terrain13.modes[v.p.mode]+'.png';a.click()
  }
- return {open,ensure,move,mark,toggle,photo}
+ return {open,ensure,move,mark,toggle,photo,specimen}
 })();

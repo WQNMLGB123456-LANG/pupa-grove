@@ -1,0 +1,416 @@
+// The coordinates below are shared with the animal's path planner. No model,
+// material or image data lives outside the individual terrarium.
+const grove14=(()=>{
+ function create(T,water=false){
+  const {PI,sin,cos,hypot,abs,pow,min,max,floor,sqrt}=Math,TAU=2*PI;
+  const V=(x,y,z)=>new T.Vector3(x,y,z),C=(hex,k=1)=>new T.Color(hex).multiplyScalar(k);
+  const up=V(0,1,0),group=new T.Group(),radius=8.2;
+  group.name=water?'溪潭水底':'朽木林床';
+  let seed=water?4177:8162;
+  const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+  const range=(a,b)=>a+(b-a)*rand(),pick=a=>a[floor(rand()*a.length)],clamp=t=>min(1,max(0,t));
+  const smooth=t=>clamp(t)**2*(3-2*clamp(t));
+  const hollow={x:-3.6,y:1.27,z:-1,endZ:-5.45,radius:1.3};
+  // An eased approach keeps a long horn from striking the bark as the front
+  // legs reach the branch. The parabola and straight portion share a tangent.
+  const ramp=.48,slope=3.4/(1-ramp*.5);
+  function branch(t){
+   const rise=t<ramp?max(0,t)**2/(2*ramp):t-ramp*.5;
+   return V(t*4,slope*rise,2-t*5)
+  }
+  function height(x,z){
+   const r=hypot(x,z);
+   const n=.028*sin(.94*x+1.71*z)+.021*cos(2.1*x-1.37*z)+.013*sin(3.3*z+.8*x);
+   const rim=smooth((r-5.45)/2.64);
+   const centre=water?1:smooth(hypot(x,z-2)/1.85);
+   return (n-.012)*centre+rim*(.11+.11*sin(1.36*z+1.92*x)+.06*cos(x*4+z*3))
+  }
+  // A handful of indexed batches replaces thousands of separate plants,
+  // chips and stones. The palette is linear in the vertex buffers.
+  function batch(){
+   const pos=[],col=[],uv=[],idx=[];
+   function add(p,c,u=0,v=0){
+    // Bake soft patches of canopy shadow in world space, across adjacent batches.
+    const x=p.x-p.y*.53,z=p.z+p.y*.22,r=hypot(p.x,p.z);
+    const leaves=.52*sin(1.89*x+z)+.32*sin(x*3.7-5.7*z)+.21*cos(7.9*x+3*z)+.16*cos(6.3*x-11.7*z);
+    const sun=water?.87+.1*leaves:.46+.52*smooth((leaves+.37)*1.38);
+    const k=(1-.35*smooth((r-5)/3.2))*sun;
+    pos.push(p.x,p.y,p.z);col.push(c.r*k,c.g*k,c.b*k);uv.push(u,v);return pos.length/3-1
+   }
+   function grid(w,h,sample,reverse=false){
+    const start=pos.length/3;
+    for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
+     sample(i/w,j/h,i,j);
+     if(i&&j){
+      const d=start+j*(w+1)+i,a=d-w-2,b=a+1,c=d-1;
+      if(reverse)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d)
+     }
+    }
+   }
+   function bake(name,map=null,bump=0,shadow=true){
+    if(!idx.length)return;
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(col,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,map,roughness:.94});
+    if(bump){mat.bumpMap=map;mat.bumpScale=bump}
+    const mesh=new T.Mesh(geo,mat);
+    mesh.name=name;mesh.castShadow=shadow;mesh.receiveShadow=true;group.add(mesh);
+    return mesh
+   }
+   return {add,grid,bake}
+  }
+  function bitmap(n,base){
+   const a=document.createElement('canvas');a.width=a.height=n;
+   const c=a.getContext('2d');
+   c.fillStyle=base;c.fillRect(0,0,n,n);return c
+  }
+  function texture(c){
+   const t=new T.CanvasTexture(c.canvas);
+   t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+   return t
+  }
+  // Fractal grain with a separate high-frequency layer. Canvas interpolation
+  // keeps texture generation modest even on an offline phone.
+  function grain(c,sizes){
+   const n=c.canvas.width;
+   c.save();c.globalCompositeOperation='overlay';
+   for(const [s,opacity] of sizes){
+    const g=bitmap(s,'black'),im=g.createImageData(s,s),v=im.data;
+    for(let k=0;k<v.length;k+=4){v[k]=v[k+1]=v[k+2]=rand()*255;v[k+3]=255}
+    g.putImageData(im,0,0);c.globalAlpha=opacity;c.drawImage(g.canvas,0,0,n,n)
+   }
+   c.restore()
+  }
+  function line(c,points,color,w=1){
+   c.beginPath();c.moveTo(...points[0]);
+   for(let i=1;i<points.length;i++)c.lineTo(...points[i]);
+   c.lineWidth=w;c.strokeStyle=color;c.stroke()
+  }
+  function earthMap(){
+   const c=bitmap(1024,water?'#777767':'#503b2a');
+   grain(c,[[9,.24],[29,.16],[130,.23],[512,.21]]);
+   // Fallen needles, shell grit, wood fibres and the dark underside of crumbs.
+   const colors=water?['#ceb890','#ada184','#59543e','#544e3d','#8d9073']:['#ad7744','#5b3c24','#362317','#271b12','#a98854','#806839'];
+   for(let i=0;i<7000;i++){
+    const x=rand()*1024,y=rand()*1024,r=range(.45,3.8),w=water?r*1.4:r*range(1,4);
+    c.save();c.translate(x,y);c.rotate(rand()*PI);c.globalAlpha=range(.28,.72);
+    c.fillStyle='#18130c';c.fillRect(-w/2+.4,1,w,r);
+    c.fillStyle=pick(colors);c.fillRect(-w/2,0,w,r);c.restore()
+   }
+   grain(c,[[1024,.35]]);return texture(c)
+  }
+  function barkMap(){
+   const c=bitmap(768,'#725038');
+   grain(c,[[18,.33],[90,.29]]);
+   c.lineJoin='round';
+   for(let i=0;i<1100;i++){
+    const x=rand()*768,y=range(-150,768),length=range(19,179),r=range(1.2,10);
+    const p=[],q=[];
+    for(let j=0;j<12;j++){
+     const b=y+j*length/11,a=x+4.1*sin(b*.019+x*.02)+2.8*sin(b*.035+x*.01)+range(-1.1,1.1);
+     p.push([a,b]);q.push([a+sin(j*PI/11)*r,b])
+    }
+    line(c,p,'rgba(29,16,9,.46)',range(.7,3.5));
+    line(c,q,pick(['#bf9a7166','#d3af814d','#42291c80','#8e7e5b6e']),range(.8,2.8));
+    if(i%4===0){
+     c.beginPath();c.moveTo(...p[0]);for(const v of p)c.lineTo(...v);
+     for(const v of q.reverse())c.lineTo(...v);c.fillStyle=pick(['#271c137d','#b4956739','#29241955']);c.fill()
+    }
+   }
+   grain(c,[[86,.22],[280,.29],[768,.45]]);return texture(c)
+  }
+  function ringsMap(){
+   const c=bitmap(512,'#bc9060');
+   for(let i=0;i<53;i++){
+    const r=i*5.3,pts=[];
+    for(let j=0;j<=130;j++){
+     const a=j*TAU/130,d=r*(1+.04*sin(3*a)+.015*cos(7*a+i*.09))+.8*rand();
+     pts.push([250+cos(a)*d,240+sin(a)*d])
+    }
+    line(c,pts,i%4?'#68432670':'#5c3c2485',range(1,3))
+   }
+   for(let i=0;i<17;i++){
+    const a=rand()*TAU,pts=[];
+    for(let j=0;j<16;j++){
+     const r=270-j*(i%5?4:12),b=a+.025*sin(j*1.7);
+     pts.push([256+r*cos(b),256+r*sin(b)])
+    }
+    line(c,pts,'#342215bb',range(1.8,5.2))
+   }
+   grain(c,[[21,.27],[98,.35],[512,.38]]);return texture(c)
+  }
+  const earth=earthMap(),stone=batch(),crumbs=batch(),foliage=batch(),fronds=batch(),moss=batch();
+  const bark=batch(),cuts=batch(),ground=batch(),sides=batch(),fungi=batch();
+  ground.grid(112,33,(u,v)=>{
+   const r=radius*v,x=cos(u*TAU)*r,z=sin(u*TAU)*r;
+   // Baked contact shade survives small-screen configurations without shadow maps.
+   const toLog=hypot(x-hollow.x,z-max(hollow.endZ,min(hollow.z,z)));
+   const t=clamp((4*x-5*(z-2))/41),toFoot=hypot(x-4*t,z-2+5*t);
+   const shade=water?1:(.18+.82*smooth((toLog-.28)/2.24))*(.31+.69*smooth(toFoot/2.38));
+   const tone=(1-.25*smooth((r-5.45)/2.6))*shade*(1+.05*cos(x*2-z));
+   ground.add(V(x,height(x,z),z),C(water?0xd3f9ff:0xffffff,tone),x/10+.3,z/10+.5)
+  },true);
+  ground.bake('土壤表层',earth,.10,false);
+  sides.grid(112,9,(u,v)=>{
+   const a=u*TAU,r=radius-.08*v+.035*sin(a*28+v*8)*sin(v*PI);
+   const x=cos(a)*r,z=sin(a)*r;
+   const y=height(x,z)*(1-v)-v*1.13;
+   sides.add(V(x,y,z),C(0xffe7cc,(.85-.57*v)*(.93+.1*cos(v*21+sin(a*4)))),u*5,v*.13)
+  });
+  sides.bake('腐殖剖面',earth,.14);
+  const base=new T.Mesh(new T.CylinderGeometry(8.16,7.96,.31,112),new T.MeshStandardMaterial({color:0x31291f,roughness:.67}));
+  base.name='底盘';base.position.y=-1.255;base.receiveShadow=true;group.add(base);
+  function lump(dst,o,rx,ry,rz,color,detail=5){
+   const rot=rand()*TAU,c=cos(rot),s=sin(rot),phase=rand()*TAU;
+   dst.grid(detail,detail>7?5:3,(u,v)=>{
+    const a=u*TAU,d=sin(PI*v)*(1+.091*sin(3*a+phase)+.09*cos(4*a+5*v));
+    const x=d*rx*cos(a),z=d*rz*sin(a);
+    const p=V(o.x+x*c-z*s,o.y-ry*cos(PI*v),o.z+z*c+x*s);
+    dst.add(p,color.clone().multiplyScalar(.66+.34*v),p.x*.72+p.y*.12,p.z*.73+p.y*.34)
+   })
+  }
+  function stem(dst,a,b,r,s,tintA,tintB=tintA,n=5){
+   const axis=b.clone().sub(a).normalize();
+   const x=axis.clone().cross(abs(axis.y)>.92?V(1,0,0):up).normalize(),y=x.clone().cross(axis);
+   dst.grid(n,1,(u,v)=>{
+    const d=v?s:r;
+    const p=(v?b:a).clone().addScaledVector(x,d*sin(u*TAU)).addScaledVector(y,d*cos(u*TAU));
+    dst.add(p,v?tintB:tintA,u,v)
+   },true)
+  }
+  // The climbing line is the surface, not the shaft of the branch. Both
+  // cylinders have axial bark fissures and individually broken end grain.
+  const rule=V(4,slope,-5).normalize();
+  const branchUp=up.clone().addScaledVector(rule,-rule.y).normalize(),branchRight=rule.clone().cross(branchUp);
+  function log(open){
+   const side=open?V(1,0,0):branchRight,top=open?up:branchUp;
+   function surface(u,v,inner=false){
+    const a=TAU*u,c=cos(a),s=sin(a),seam=sin(11*a+v*3)+.52*sin(a*23-v*4)+.28*cos(a*33+v*16);
+    const ragged=(pow(1-v,10)-pow(v,10))*(.038*seam+.12*cos(5*a)+.046*sin(a*21));
+    if(open){
+     const r=inner?hollow.radius+.069+.012*seam:1.8+.11*sin(a*4+1.6*v)+.063*seam+.035*cos(a*7-3*v);
+     return V(hollow.x+r*c,hollow.y+r*s,hollow.z+(hollow.endZ-hollow.z)*v+ragged)
+    }
+    const t=-.055+1.228*v+.013*ragged;
+    const d=1.18-.27*t+.045*sin(t*10);
+    const r=inner?0:d+(.042*seam+.055*sin(a*5+v*7))*(1-s*s*.92);
+    return branch(t).addScaledVector(top,s*r-d).addScaledVector(side,c*r)
+   }
+   const n=80;
+   bark.grid(n,25,(u,v)=>{
+    const a=u*TAU,p=surface(u,v),k=.69+.13*sin(a)+.11*cos(a*19+v*7)+.07*sin(a*7+v*3);
+    bark.add(p,C(open?0xbab2a1:0xffffff,k),u*(open?2:1.5),v*(open?.9:1.48))
+   });
+   if(open)bark.grid(n,13,(u,v)=>{
+    // Interior wood absorbs light progressively, while both ends stay open.
+    const tone=.09+.39*pow(abs(2*v-1),3);
+    bark.add(surface(u,v,true),C(0xffdfc4,tone),u*1.6,v)
+   },true);
+   for(const end of [0,1]){
+    if(!open&&!end)continue;
+    cuts.grid(n,5,(u,v)=>{
+     const a=u*TAU,p=surface(u,end,true).lerp(surface(u,end),v);
+     const r=open?.36+v*.13:v*.49;
+     const k=v>.91?.32:open?.48+.4*v:.82;
+     cuts.add(p,C(open?0xd9c4a0:0xfdeedb,k),.5+cos(a)*r,.5+sin(a)*r)
+    },!end)
+   }
+   return surface
+  }
+  function tuft(p,scale=1){
+   const hex=pick([0x718133,0x697d27,0x869437,0x566c29,0x485920]);
+   lump(moss,p,.34*scale,.12*scale,.31*scale,C(hex),7);
+   for(let i=0;i<19;i++){
+    const a=rand()*TAU,d=rand()*.31*scale,r=range(.042,.104)*scale;
+    const o=p.clone().add(V(d*sin(a),.085*scale-.16*d,d*cos(a)));
+    lump(moss,o,r,r*range(.59,.93),r*.9,C(hex,range(.63,1.46)),4);
+    if(i%2===0){
+     const tip=o.clone().add(V(.025*cos(i),r*1.6,.027*sin(i)));
+     stem(moss,o,tip,.016,.002,C(hex),C(0xb8bf51),3)
+    }
+   }
+  }
+  function bracket(p,a,w){
+   // Shelves project from the wood with a scalloped outer lip and pale underside.
+   const bands=[0x70452e,0x9f6434,0x6f3e24,0xd28b40,0xc58844,0xffdfa4,0xd9bb8a];
+   fungi.grid(14,6,(u,v,i,j)=>{
+    const b=a+(u-.5)*3.24,d=w*(.9+.13*sin(5.5*u)+.042*cos(41*u))*min(1,v*1.2);
+    const q=V(p.x+cos(b)*d,p.y+w*(.15*sin(v*PI)+.14*cos(4*u)-.13*v-(j===6?.09:0)),p.z+sin(b)*d);
+    fungi.add(q,C(bands[j]))
+   })
+  }
+  if(!water){
+   const cave=log(true),bough=log(false);
+   for(const [x,y,z] of [[-5.25,2.05,-2],[-2.03,1.72,-2.36],[-2.1,2.03,-2.32],[-5.23,1.86,-2.35],[-2.23,2.26,-3.99]]){
+    bracket(V(x,y,z),x<-3?2.8:.32,range(.39,.71))
+   }
+   for(let i=0;i<27;i++){
+    const t=range(.03,.97),u=i<16?range(.07,.44):pick([range(.06,.112),range(.36,.43)]);
+    tuft((i<16?cave:bough)(u,t),range(.58,1.21))
+   }
+   for(let i=0;i<9;i++){
+    const t=range(.47,.88),a=pick([.08,.429]),k=a<.1?1:-1,start=bough(a,t);
+    const r=range(.085,.19),end=start.clone().add(V(k*r*4,.08+r*2,-r*3));
+    stem(bark,start.clone().addScaledVector(branchRight,-k*.15),end,r,r*.73,C(0xb9a48d),C(0xd5c5b0),8);
+    lump(cuts,end,r*.75,.065,r*.75,C(0xe3b990))
+   }
+   bark.bake('朽木与枝干',barkMap(),.14);
+   cuts.bake('年轮与断枝',ringsMap(),.065);
+   fungi.bake('层生木菌')
+  }
+  // Keep the central approach, burrowing patch and hollow free of big obstacles.
+  function allowed(x,z,r=.1){
+   if(hypot(x,z)>8.03-r)return false;
+   if(water)return true;
+   if(x<-1.78+r&&x>-5.5-r&&z<-.73+r&&z>-5.65-r)return false;
+   if(hypot(x-3.5,z-3.3)<2.05+r||hypot(x,z-2)<1.45+r)return false;
+   if(r>.13&&(hypot(x-5.62,z-2.36)<1.12+r||hypot(x-5.7,z-.3)<.88+r))return false;
+   const a=clamp((4*x-5*(z-2))/41);
+   return hypot(x-4*a,z-2+5*a)>1.03+r
+  }
+  function point(r0=0,r1=7.85){
+   const a=rand()*TAU,r=sqrt(range(r0*r0,r1*r1)),x=cos(a)*r,z=sin(a)*r;
+   return V(x,height(x,z),z)
+  }
+  const rockColors=water?[0x837361,0x626667,0xab9f88,0x767267,0x9c7b5b,0xc6b595]:[0x716853,0x7c786d,0x6a5a45,0x524b3f,0x848176];
+  for(let i=0;i<(water?410:148);i++){
+   const p=point(i%4?4.28:.5),rad=range(.04,.18)*(i%6?1:2.1);
+   if(!allowed(p.x,p.z,rad))continue;
+   lump(stone,p,rad,rad*range(.32,.94),rad*range(.69,1.32),C(pick(rockColors)),rad>.21?8:5)
+  }
+  for(let i=0;i<24;i++){
+   const p=point(6.3,7.64),r=range(.18,.51);
+   if(!allowed(p.x,p.z,r))continue;
+   lump(stone,p,r*1.23,r*range(.52,1.4),r,C(pick(rockColors)),10);
+   if(i%2===0&&!water)tuft(p.clone().add(V(.24,.07,.18)),range(.6,1.41))
+  }
+  for(let i=0;i<310;i++){
+   const p=point(),r=range(.016,.072);
+   if(!allowed(p.x,p.z))continue;
+   lump(crumbs,p,r*1.4,r*.7,r,C(water?pick(rockColors):pick([0x5e3922,0x462616,0x987046,0x342718,0x857453])),4)
+  }
+  const grainMap=bitmap(256,'#bfc0bd');
+  grain(grainMap,[[7,.37],[35,.28],[124,.46],[256,.62]]);
+  stone.bake('卵石',texture(grainMap),.08);crumbs.bake('砂砾',null,0,false);
+  function leafMap(){
+   const c=bitmap(256,'#dedbc6');
+   line(c,[[128,0],[128,256]],'#79583e66',7);line(c,[[126,0],[126,256]],'#fffde9eb',3);
+   for(const sign of [-1,1]){
+    for(let i=0;i<17;i++){
+     const y=range(.6,1.25)*6+i*17,b=range(40,82);
+     line(c,[[128,y],[128+44*sign,y-b*.18],[128+110*sign,y-b*.63],[128+127*sign,y-b]],'#9978524c',3);
+     line(c,[[128,y+1],[128+44*sign,y+2-b*.18],[128+110*sign,y+2-b*.63],[128+127*sign,y+1-b]],'#fffdebab',1.6)
+    }
+   }
+   grain(c,[[23,.28],[128,.36],[256,.27]]);return texture(c)
+  }
+  function blade(p,a,len,w,rise,arch,tint,n=10){
+   const x=cos(a),z=sin(a),tilt=range(-.45,.45),bend=range(-.34,.34)*w;
+   foliage.grid(2,n,(u,v,i,j)=>{
+    const d=sin(PI*v),offset=w*(2*u-1)*pow(d,.79)*(1.19-.39*v)*(j%2?.87:1);
+    const k=offset+d*bend,dx=len*v,dy=rise*v+arch*d+abs(offset)*.18+tilt*offset+.135*offset*sin(v*9);
+    const q=V(p.x+x*dx-z*k,p.y+dy,p.z+z*dx+x*k);
+    foliage.add(q,tint.clone().multiplyScalar((i===1?1.12:.85)*(.71+.48*v)),.04+u*.92,.03+v*.94)
+   })
+  }
+  function fern(p,scale){
+   const r=rand()*TAU;
+   for(let i=0;i<6;i++){
+    const a=i*2.4+r,x=cos(a),z=sin(a),len=range(.78,1.35)*scale;
+    const h=range(.54,.92)*scale;
+    const at=t=>V(p.x+len*t*x,p.y+h*t+.38*len*sin(PI*t),p.z+len*t*z);
+    const green=C(pick([0x718c30,0x59822f,0x628a30,0x55742a,0x71943c]));
+    for(let j=0;j<5;j++)stem(fronds,at(j/5),at((j+1)/5),.014*scale,.012*scale,C(0x96ae47),C(0x7e9947),3);
+    for(let j=0;j<10;j++){
+     const v=.16+.082*j,o=at(v),len=.35*scale*pow(sin(v*PI),.74);
+     for(const side of [-1,1]){
+      const a0=a+side*(1.24-v*.67),l=len*range(.83,1.08);
+      blade(o,a0,l,.055*scale*(1.17-.34*v),l*(.23-v*.41),l*.12,green,3)
+     }
+    }
+    blade(at(.95),a,.22*scale,.057*scale,-.07*scale,.02*scale,green,4)
+   }
+  }
+  let ripple=null,drift=null,origin=null;
+  if(!water){
+   const dry=[0xb4772b,0xb58139,0x866132,0x884221,0x786025,0xb5933d,0x6f4f25];
+   for(let i=0;i<103;i++){
+    const p=point(2.22),w=range(.11,.32),a=rand()*TAU;
+    if(!allowed(p.x,p.z,.27))continue;
+    const v=V(cos(a),0,sin(a)),q=p.clone().addScaledVector(v,w*3.33);
+    p.y+=.07;
+    blade(p,a,w*3.33,w,height(q.x,q.z)-p.y+.133,range(.018,.09),C(pick(dry)),13);
+    stem(fronds,p,p.clone().addScaledVector(v,-.18),.018,.009,C(0x7b4c26),C(0x86582c),4)
+   }
+   for(const [x,z,len] of [[-6.36,-2.3,1.03],[-5.81,1.51,1.2],[-1.67,-5.34,1.19],[1.44,-6.12,1.38],[5.95,-1.72,1.41],[6.94,3.21,.69],[-4.12,5,.66],[.5,6.19,.53]]){
+    fern(V(x,height(x,z),z),len)
+   }
+   for(let i=0;i<21;i++){
+    const p=point(6.23,7.56);
+    if(!allowed(p.x,p.z,.2))continue;
+    tuft(p,.83);
+    for(let j=0;j<6;j++)blade(p,rand()*TAU,range(.36,.84),range(.09,.19),range(.12,.65),range(.03,.21),C(pick([0x668324,0x576b25,0x40601d,0x7e953f])))
+   }
+   const greenMap=bitmap(256,'#a9c47a');
+   grain(greenMap,[[28,.46],[250,.81]]);
+   moss.bake('苔藓',texture(greenMap),.05);
+   fronds.bake('叶柄');foliage.bake('蕨叶与落叶',leafMap(),.043)
+  }else{
+   // Individual ribbons have anchored roots and independently bending tips.
+   // Keep a clear centre for swimming and for the ascent to the surface.
+   for(let i=0;i<31;i++){
+    const p=point(5.29,7.49),scale=p.z>3?range(.5,1.3):range(.9,2.82);
+    for(let j=0;j<10;j++){
+     const a=j*2.4+i*1.7,x=cos(a),z=sin(a),w=range(.059,.21),s=rand()*TAU;
+     const h=scale*range(.52,1.05),spread=range(.13,.93),tint=C(pick([0x617c30,0x6d9645,0x32714b,0x427f47,0x86a533,0x4a8a4a]));
+     foliage.grid(2,12,(u,v)=>{
+      const d=w*(u*2-1)*pow(sin(PI*v),.59),k=.09+v*spread+v*sin(s+v*10)*.21;
+      const q=V(p.x+x*k-z*d,p.y+h*v+abs(d)*.42,p.z+z*k+x*d);
+      foliage.add(q,tint.clone().multiplyScalar(.38+.76*v),u,v)
+     })
+    }
+   }
+   drift=foliage.bake('沉水植物',leafMap(),.025);
+   origin=drift.geometry.attributes.position.array.slice();
+   // A looping caustic net, generated once, slides over the floor. Its tint
+   // and anisotropic drift differ from the ripples at the waterline.
+   const c=bitmap(512,'black'),nodes=[],im=c.createImageData(512,512),n=7;
+   for(let i=0;i<n*n;i++)nodes.push([range(.12,.88),range(.12,.88)]);
+   for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+    const u=x/512*TAU,v=y/512*TAU;
+    const fx=x*n/512+.32*sin(v*2+cos(u*2))+.11*sin(v*5-u*3);
+    const fy=y*n/512+.27*cos(3*u-v)+.1*cos(5*v+3*u);
+    let first=9,second=9;
+    for(let i=floor(fx)-1;i<=floor(fx)+1;i++)for(let j=floor(fy)-1;j<=floor(fy)+1;j++){
+     const q=nodes[(i+n)%n+n*((j+n)%n)],d=(fx-i-q[0])**2+(fy-j-q[1])**2;
+     if(d<first){second=first;first=d}else if(d<second)second=d
+    }
+    const d=sqrt(second)-sqrt(first),light=(.77+.23*sin(5*v-2*u))*(155/(1+350*d*d)+103/(1+32*d*d));
+    const k=4*(x+512*y);im.data[k]=im.data[k+1]=im.data[k+2]=light;im.data[k+3]=255
+   }
+   c.putImageData(im,0,0);
+   ripple=texture(c);ripple.repeat.set(2.2,2.65);
+   const glint=new T.Mesh(group.children[0].geometry,new T.MeshBasicMaterial({map:ripple,color:0xa2f4df,transparent:true,
+    opacity:.22,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+   glint.name='池底折光';glint.position.y=.006;group.add(glint)
+  }
+  let previous=-1;
+  function update(t){
+   if(!water||!Number.isFinite(t)||abs(t-previous)<1/30)return;
+   previous=t;
+   ripple.offset.set(.062*sin(t*.53)+t*.024,.048*cos(t*.77));
+   const att=drift.geometry.attributes.position,arr=att.array;
+   for(let i=0;i<arr.length;i+=3){
+    const x=origin[i],y=max(0,origin[i+1]),z=origin[i+2];
+    arr[i]=x+.098*y*sin(t*1.31+y*.87+x*.52+z*.66);
+    arr[i+2]=z+.054*y*cos(t*1.74+x*.53+y)
+   }
+   att.needsUpdate=true
+  }
+  return {group,update,height,branch,hollow}
+ }
+ return {create}
+})();
