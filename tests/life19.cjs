@@ -1,7 +1,7 @@
 'use strict';
 // Render only in a temporary, offline browser. No fixture can overwrite player data.
 const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=require('node:path'),assert=require('node:assert/strict');
-const url=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/蛹·林间杯.html')).href;
+const url=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/甲虫物语·林间杯.html')).href;
 (async()=>{
  const br=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--enable-unsafe-swiftshader']});
  try{

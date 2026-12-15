@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
-const game = process.env.GAMEPATH || path.join(__dirname, '..', 'dist', '蛹·林间杯.html');
+const game = process.env.GAMEPATH || path.join(__dirname, '..', 'dist', '甲虫物语·林间杯.html');
 
 (async () => {
  const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined});

@@ -139,7 +139,7 @@ const keepsake19=(()=>{
     $('plateTag19').textContent=manual?'原始手拍':flat?'平面示意':'模型重现 · '+labels[view];
     $('load19').hidden=true;
     el.querySelector('.tabs19').hidden=manual||flat;
-    file.href=src;file.download='蛹-'+id+'-'+name(e)+'-'+e.age+'天-'+(manual?e.at:view)+'.jpg';file.hidden=false
+    file.href=src;file.download='甲虫物语·林间杯-'+id+'-'+name(e)+'-'+e.age+'天-'+(manual?e.at:view)+'.jpg';file.hidden=false
    }
    if(manual||cache.has(k)){reveal(manual?e:cache.get(k));return}
    file.hidden=img.hidden=true;$('load19').hidden=false;$('plateTag19').textContent='';

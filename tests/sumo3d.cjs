@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const game=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/蛹·林间杯.html')).href;
+const game=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/甲虫物语·林间杯.html')).href;
 const errors=[];
 
 async function openPage(browser,webgl){

@@ -113,7 +113,7 @@ const ecology13=(()=>{
  function photo(){
   const v=view;if(!v||!v.ready)return;
   const a=document.createElement('a');
-  a.href=v.canvas.toDataURL('image/png');a.download='林间杯-'+spec(v.b).name+'-'+terrain13.modes[v.p.mode]+'.png';a.click()
+  a.href=v.canvas.toDataURL('image/png');a.download='甲虫物语·林间杯-'+spec(v.b).name+'-'+terrain13.modes[v.p.mode]+'.png';a.click()
  }
  return {open,ensure,move,mark,toggle,photo,specimen}
 })();

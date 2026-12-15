@@ -34,15 +34,15 @@ sealed class Window : Form {
   preview=sample;
   AutoScaleMode=AutoScaleMode.None;
   using(var g=CreateGraphics())scale=Math.Max(0.82f,Math.Min(g.DpiX/96f,Math.Min((Screen.PrimaryScreen.WorkingArea.Height-56)/478f,(Screen.PrimaryScreen.WorkingArea.Width-24)/686f)));
-  Text="蛹 · 林间杯 v19 RC1 生命质感   |   手机扫码试玩";
+  Text="甲虫物语 · 林间杯 v19 生命质感   |   手机扫码试玩";
   StartPosition=FormStartPosition.CenterScreen; FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
   BackColor=pine;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   ClientSize=new Size(Px(686),Px(478));
   Font=new Font("Microsoft YaHei UI",Px(14),FontStyle.Regular,GraphicsUnit.Pixel);
   var mark=Place(new PictureBox{SizeMode=PictureBoxSizeMode.Zoom},23,20,50,50);
   using(var ms=new MemoryStream(Share.Icon))using(var src=Image.FromStream(ms))mark.Image=new Bitmap(src);
-  TextAt("蛹 · 林间杯",gold,23,86,15,265,35,true);
-  TextAt("v19 RC1 生命质感    /    鸿蒙手机浏览器版",pale,13,87,49,370,22);
+  TextAt("甲虫物语 · 林间杯",gold,23,86,15,370,35,true);
+  TextAt("v19 生命质感    /    鸿蒙手机浏览器版",pale,13,87,49,370,22);
   TextAt("同一局域网内试玩",gold,14,527,29,166,29,true);
   qr=Place(new PictureBox{BackColor=Color.White,SizeMode=PictureBoxSizeMode.CenterImage},24,91,262,262);
   TextAt("01    连接同一个 Wi-Fi",gold,17,311,85,350,34,true);

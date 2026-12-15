@@ -1,8 +1,8 @@
 {
   "name": "pupa-grove",
-  "version": "19.0.0-rc.1",
+  "version": "19.0.0",
   "private": true,
-  "description": "蛹 · 林间杯 | 甲虫饲育、野采与相扑",
+  "description": "甲虫物语 · 林间杯 | 甲虫饲育、野采与相扑",
   "engines": {
     "node": ">=22.16"
   },

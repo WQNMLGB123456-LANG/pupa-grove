@@ -110,8 +110,8 @@ function takePhoto(){
  c.fillStyle='#1d392d';c.font='bold 35px "Microsoft YaHei"';c.fillText(`${b.name} ${sex(b)}　·　${spec(b).name}`,42,701);
  c.font='italic 26px Georgia';c.fillStyle='#75643e';c.fillText(spec(b).latin,43,744);
  c.textAlign='right';c.font='23px "Microsoft YaHei"';c.fillStyle='#304a3d';c.fillText(`${label(b)}　${adult(b)?b.mm+' mm　'+morph(b):spec(b).sub}`,1156,700,500);
- c.fillText(`蛹　/　NO. ${pad(b.id)}　/　${now()}`,1156,745);
+ c.fillText(`甲虫物语 · 林间杯　/　NO. ${pad(b.id)}　/　${now()}`,1156,745,560);
  c.fillStyle='#b5a87b';c.fillRect(44,778,1112,2);
- const a=document.createElement('a');a.href=page.toDataURL('image/png');a.download=`蛹_${pad(b.id)}_${b.name}_第${day()}天.png`;a.click();toast('观察照已生成。')
+ const a=document.createElement('a');a.href=page.toDataURL('image/png');a.download=`甲虫物语·林间杯_${pad(b.id)}_${b.name}_第${day()}天.png`;a.click();toast('观察照已生成。')
 }
 

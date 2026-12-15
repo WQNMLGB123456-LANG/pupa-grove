@@ -12,7 +12,7 @@ const ids=['rhino','herc','granti','atlas','trident','elephant','fork','goliath'
  const p=await br.newPage({offline:true,reducedMotion:'reduce',viewport:{width:1120,height:850}});
  p.setDefaultTimeout(90000);
  p.on('pageerror',e=>console.error(e.message));
- await p.goto(pathToFileURL(old?process.env.V17_GAME:'dist/蛹·林间杯.html').href);
+ await p.goto(pathToFileURL(old?process.env.V17_GAME:'dist/甲虫物语·林间杯.html').href);
  await p.evaluate(()=>{
   chronos.speed(0);portrait16.toggle();
   window.plate=optics14.make(THREE,document.createElement('canvas'),false);

@@ -1,27 +1,52 @@
-# 蛹 · 林间杯　Pupa Grove
+# 甲虫物语 · 林间杯
 
-从一枚卵开始养甲虫。到林子里辨认花色，记录幼虫增重，在蛹室守候羽化，再带着亲手养大的成虫参加林间杯。
+**[在线试玩](https://wqnmlgb123456-lang.github.io/pupa-grove/)　｜　[离线下载](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/Beetle-Story-v19.html)　｜　[12 秒动作短片](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/beetles.webm)　｜　[全部版本](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases)　｜　[102 个功能模块](docs/模块索引.md)**
 
-## v19 RC1　生命质感
+从一枚卵开始养甲虫。到林子里辨认花色，记录幼虫增重，在蛹室守候羽化，再带着亲手养大的成虫参加林间杯。浏览器里就能玩，支持电脑和手机。
 
-**本地候选版。** 在源码目录运行 `node tools/build.cjs`，用浏览器打开 `dist/蛹·林间杯.html`。也可以直接打开本轮试玩包中的游戏。下方公开试玩与下载链接仍指向 v11。
+![彩虹锹形虫在枝头探路，来自游戏三维生态箱](docs/images/v19-branch.jpg)
+
+## v19　生命质感
+
+《蛹 · 林间杯》从本版起改名为《甲虫物语 · 林间杯》。沿用原试玩网址和存档标识。换设备或从旧版迁移前，请先到设置中导出 JSON 备份。导入会覆盖目标页面当前的进度。
 
 1. 打开「3D 生态箱」，选「演示 · 独角仙」。拿起后点「成熟 ⇄」，依次看久战、暮年、初羽和成熟。转到侧面看胸角根部，选「甲面」找细小刻点和擦痕。再换毛象大兜虫，比较绒毛的浓密与稀疏。演示不改动你的甲虫。
 2. 放回原处，开「跟拍」，看前足探向悬空的枝头。点「轻敲」看看它是缩足静伏，还是抬头戒备。点「寻食」观察它抵达食碟后如何用触角探查。寻食演示不会改变食量。
 3. 选自己养的成虫，点「留影」保存当时的画面。每只成虫可留三张手拍。从生态箱的「相册」、个体卡或生命履历打开「成长相册」，还可以用不同的视角查看按历史日龄、战绩和擦痕重现的模型。旧存档从接续时开始记录。
 4. 在相扑的「慢放回看」里点「关键帧」，看发力或失足时两只虫怎样站稳。对照回合记录，再拖动进度条查看重新抓地的过程。
 
-用浏览器单独打开试玩包中的 `蛹·林间杯-v19-rc1-26种成长对照.html`，可滑动比较 v18 与 v19 的头部、甲面、跗爪和全身，也能观察同一只雄虫在四个阶段的变化。图册含 26 个物种、364 张游戏渲染图和 65 条资料链接。图像可离线查看，外部资料需联网。[本轮模型与玩法说明](docs/生命质感.md)
+| 林下觅食 | 相扑关键帧 |
+| --- | --- |
+| ![独角仙探查食碟](docs/images/v19-dish.jpg) | ![自由切磋中的夹持与支撑](docs/images/v19-grip.jpg) |
 
-## v18 版本记录　微观林境
+[查看成长相册截图](docs/images/v19-album.jpg)　·　[下载 26 种成长对照图册](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/Beetle-Story-v19-Atlas.html)　·　[模型与玩法说明](docs/生命质感.md)
 
-在「3D 生态箱」选独角仙演示。点虫体拿起，选「复眼」，轻轻转动，观察高光怎样掠过一排排小眼。换成彩虹锹，选「甲面」看色带和细刻点。选「跗爪」，从侧面看足端的分节和一对弯爪。详见[微距形态说明](docs/微距形态说明.md)。
+图册包含 364 张游戏渲染图和 65 条资料链接。拖动分界线，对照初羽和暮年的同一只甲虫，也能比较 v18 和 v19 的头部、甲面、跗爪和全身。图像可离线查看，外部资料需联网。
 
-在图鉴演示里点「中型 ⇄」循环切换大、中、小三档。比较同种、同性别的头胸宽度、足的粗细和角颚比例。切换样本不会改变在养个体的体长或遗传记录。
+![四只甲虫从初羽到暮年的对照](docs/images/v19-age.jpg)
 
-放回甲虫，打开「跟拍」，看前足落在斜枝不同高度时跗爪如何张开，触角探到障碍时怎样分别收回。进入「相扑 → 招式观摩」，用侧面镜头对比起伏的古根与平坦的冰面。接触后，前足有机会搭上对手借力，支点也会随对手移动。
+## 试玩与下载
 
-## v17 以来的物种图源与玩法
+| 平台 | 打开方式 |
+| --- | --- |
+| 电脑和手机 | [在线试玩](https://wqnmlgb123456-lang.github.io/pupa-grove/)，首次加载约 33 MB |
+| 电脑离线 | 下载[单文件 HTML](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/Beetle-Story-v19.html)，保存后用浏览器打开 |
+| Windows | [下载安装程序](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/Beetle-Story-v19-Windows.exe) |
+| 手机浏览器 | [手机离线网页](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/Beetle-Story-v19-Mobile.html)，需浏览器允许本地脚本 |
+| 鸿蒙 NEXT | 用浏览器试玩，也可在 Windows 电脑上运行[局域网扫码工具](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/Beetle-Story-v19-QR.exe) |
+| 分享给朋友 | [完整试玩包](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/Beetle-Story-v19.zip)，含游戏、图册、说明、截图和短片 |
+
+Windows 安装程序和扫码工具均未签名。扫码工具仅在同一可信局域网内使用。浏览器进度保存在本机，大型存档请等「正在保存」结束再关页。[试玩说明](docs/试玩说明.txt)　·　[手机扫码指南](docs/手机扫码指南.txt)　·　[寿命手册](docs/成虫寿命参考.md)
+
+## 第一次进饲育室
+
+1. **看一只甲虫羽化**　点全景下方的「小满 · 守候羽化」，注意蛹皮裂开后，足和大颚是怎样逐渐抽出的。
+2. **挑一只想带回家的甲虫**　去野采，在六处场景里找虫、观察体形与花色。稀有个体要赢下相扑才愿意跟你走。
+3. **试着养出自己的血统**　配对、照卵、比较同窝幼虫的成长曲线。每只成虫都有独立卡片、特性、寿命和战绩。
+4. **上一回擂台**　进入「相扑 → 招式观摩」看专属动作，练习后再去挑战九站巡回赛。战力、选招、场地、特性和操作都会影响比赛。
+5. **经营饲育室**　可以扩建分室、整理备用架、参加拍卖与收藏委托。游戏内交易都使用虚拟虫币。
+
+## 物种图源与玩法
 
 | 26 种成虫的形态核对 | 代码模块 | 近观时可以留意 |
 |---|---|---|
@@ -35,7 +60,30 @@
 - **赛后看个体。** 自由切磋或林间杯打完一场，足够强的碰撞可能在出场甲虫身上留下擦痕。可在个体档案查部位，再拿起近看。
 - **放回去看脚边。** 甲虫有时会拨动地上的落叶，落足时带起木屑或土粒。观察它经过苔藓和洞口时，两根触角怎样分别避让。
 
-饲育、繁育、野采、相扑和交易沿用原有进度。请先在旧版设置中导出 JSON，保留备份，再到新页面导入。[试玩说明](docs/试玩说明.txt)　·　[手机扫码](docs/手机扫码指南.txt)　·　[开发指南](docs/开发指南.md)
+## 修改与分包
+
+[源码 ZIP](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/pupa-grove-source.zip)　·　[全部独立分包和检索页](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/pupa-grove-modules.zip)　·　[模块地图](docs/模块索引.md)　·　[开发指南](docs/开发指南.md)　·　[浏览器测试](tests/README.md)
+
+使用 Node.js 22.16 或更高版本，在项目根目录运行以下命令。第一条生成 `dist/甲虫物语·林间杯.html`，第二条只打包成虫阶段和成长相册，第三条重新构建并检查全部模块与源码包。
+
+```sh
+node tools/build.cjs
+node tools/pack.cjs patina keepsake
+node tools/check.cjs
+```
+
+解压 `pupa-grove-modules.zip` 后，打开 `index.html` 即可搜索功能名、模块名和文件名。单独更新时请使用同版本的完整源码。
+
+<details>
+<summary>历代版本与旧图集（v11 至 v18）</summary>
+
+## v18 版本记录　微观林境
+
+在「3D 生态箱」选独角仙演示。点虫体拿起，选「复眼」，轻轻转动，观察高光怎样掠过一排排小眼。换成彩虹锹，选「甲面」看色带和细刻点。选「跗爪」，从侧面看足端的分节和一对弯爪。详见[微距形态说明](docs/微距形态说明.md)。
+
+在图鉴演示里点「中型 ⇄」循环切换大、中、小三档。比较同种、同性别的头胸宽度、足的粗细和角颚比例。切换样本不会改变在养个体的体长或遗传记录。
+
+放回甲虫，打开「跟拍」，看前足落在斜枝不同高度时跗爪如何张开，触角探到障碍时怎样分别收回。进入「相扑 → 招式观摩」，用侧面镜头对比起伏的古根与平坦的冰面。接触后，前足有机会搭上对手借力，支点也会随对手移动。
 
 ## v16 版本记录　角力本能
 
@@ -69,7 +117,7 @@
 
 电脑用鼠标拖动、滚轮缩放和 Shift 加拖动平移。手机用单指转动，双指捏合缩放、同向拖动平移。若设备不支持 WebGL，游戏会自动进入平面观察。
 
-本地构建使用 `node tools/build.cjs`，用浏览器打开 `dist/蛹·林间杯.html`。换版本前请从旧页面导出 JSON 并保留备份，在新页面手动导入。公开试玩和下载仍为 v11。
+
 
 ## v13 延续的功能　林下秘境
 
@@ -95,19 +143,11 @@
 - 10 种性情影响步调和去处，亲本和幼时的照料会留下痕迹。食物、昼夜、活力、温湿度也影响行动。
 - 在个体档案、卡册和近看画面中可查看生命履历。成长、首次观察、相扑与亲子事件按游戏时间排列，另可写八则手记。
 
-## 公开版 v11
+## v11　羽化对比与相扑招式
 
-**[在线试玩](https://wqnmlgb123456-lang.github.io/pupa-grove/)**　·　[下载离线版](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/latest/download/Pupa-Grove-v11.html)　·　[全部版本与资源](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases)　·　[按功能查看源码](docs/模块索引.md)　·　[反馈体验](https://github.com/WQNMLGB123456-LANG/pupa-grove/issues)
+[保留的 v11 发行页](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/tag/v11.0.0)　·　[旧版离线 HTML](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/Pupa-Grove-v11.html)
 
-![晨光饲育室，七只处于不同生长阶段的甲虫](docs/images/room.png)
-
-## 第一次进饲育室
-
-1. **看一只甲虫羽化**　点全景下方的「小满 · 守候羽化」，注意蛹皮裂开后，足和大颚是怎样逐渐抽出的。
-2. **挑一只想带回家的甲虫**　去野采，在六处场景里找虫、观察体形与花色。稀有个体要赢下相扑才愿意跟你走。
-3. **试着养出自己的血统**　配对、照卵、比较同窝幼虫的成长曲线。每只成虫都有独立卡片、特性、寿命和战绩。
-4. **上一回擂台**　进入「相扑 → 招式观摩」看专属动作，练习后再去挑战九站巡回赛。战力、选招、场地、特性和操作都会影响比赛。
-5. **经营饲育室**　可以扩建分室、整理备用架、参加拍卖与收藏委托。游戏内交易都使用虚拟虫币。
+![晨光饲育室](docs/images/room.png)
 
 ## 观察同一时刻的两种甲虫
 
@@ -127,35 +167,7 @@
 
 [七种招式短片](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/moves.webm)　·　[连打实战画面](docs/images/duel.png)
 
-## 公开版 v11 试玩与存档
-
-| 平台 | 打开方式 |
-|---|---|
-| 电脑和手机 | [直接打开网页版](https://wqnmlgb123456-lang.github.io/pupa-grove/)，首次加载约 23 MB |
-| 电脑离线 | [单文件 HTML](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/Pupa-Grove-v11.html)，保存到本地后双击 |
-| Windows | [安装程序](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/Pupa-Grove-Windows-v11.exe) |
-| 手机浏览器 | [手机网页](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/Pupa-Grove-Mobile-v11.html)，本地脚本支持取决于浏览器 |
-| 鸿蒙 NEXT | 可在线试玩，也可在 Windows 上运行[扫码工具](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/Pupa-Grove-QR-v11.exe)，通过同一可信 Wi-Fi 打开手机浏览器版 |
-
-游戏自动保存在本机浏览器。**更换地址、使用新版本或清理浏览器前，请先在设置中导出 JSON 存档**，然后到目标版本导入。电脑和手机各自保存。大型存档要等「正在保存」结束再关页。两份 Windows 程序均未签名，鸿蒙工程需要开发者自行签名。
-
-[寿命参数说明](docs/成虫寿命参考.md)
-
-## 修改与分包
-
-本分支分为 102 个模块。见[中文模块地图](docs/模块索引.md)。运行下方第三个命令后，解压本地生成的 `dist/pupa-grove-modules.zip`，打开 `index.html` 即可搜索功能名、模块名和文件名。候选分包适用于当前版本源码。
-
-使用 Node.js 22.16 或更高版本，在项目根目录执行下面的命令。网页构建与分包只使用内置模块。
-
-```sh
-node tools/build.cjs
-node tools/pack.cjs patina keepsake
-node tools/check.cjs
-```
-
-第一个命令生成 `dist/蛹·林间杯.html`。第二个命令选出本轮新增的成虫阶段与成长相册两个模块。第三个命令重建网页和全部分包，核对文件、路径与校验值。
-
-[公开版 v11 源码 ZIP](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/pupa-grove-source.zip)　·　[开发和更新指南](docs/开发指南.md)　·　[浏览器测试](tests/README.md)
+</details>
 
 ## 关于这个项目
 

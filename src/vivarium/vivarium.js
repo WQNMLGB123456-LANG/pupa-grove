@@ -165,7 +165,7 @@ const vivarium14=(()=>{
    v.run=true;v.p=v.sim.step(0)
   }else if(k==='snap'){
    const a=document.createElement('a');a.href=v.canvas.toDataURL('image/png');
-   a.download='林间杯-'+spec(b).name+(v.held?'-近观':'-生态箱')+'.png';a.click()
+   a.download='甲虫物语·林间杯-'+spec(b).name+(v.held?'-近观':'-生态箱')+'.png';a.click()
   }else if(k==='flat'){stop();ecology13.open(key);return}
   else if(k==='book'&&!demo){stop();profile(b.id);return}
   else if(k==='save'&&!demo&&get(b.id)===b&&v.p.record&&!v.p.buried&&!v.held){

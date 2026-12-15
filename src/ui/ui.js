@@ -44,7 +44,7 @@ function cycleBug(n){focusBug(S.list[(S.list.indexOf(cur())+S.list.length+n)%S.l
 function meter(key,desc,num,color,text,warn,bounds){
  return `<div class="reading"><label>${icon(key)}${desc}</label><div class="rail"><div style="width:${clamp(num)}%;background:${warn?'#d18749':color}"></div>${bounds?`<i style="left:${bounds[0]}%;right:${100-bounds[1]}%"></i>`:''}</div><strong class="${warn?'warn':''}">${text}</strong></div>`
 }
-$('logo').innerHTML=fernEmblem()+'<b>蛹</b><small>林间杯</small>';
+$('logo').innerHTML=fernEmblem()+'<b>甲虫物语</b><small>林间杯</small>';
 $('nav').innerHTML=[['home','饲育室','studio.home()'],['gene','繁育','breeding()'],['leaf','野采','wildTrip()'],['shop','虫铺','storeFront()'],['stocks','股票','stocks()'],['trophy','相扑','arena()'],['deck','卡册','specimenDeck.open()'],['book','手记','journal()']].map(([k,n,f],i)=>`<button id="nav-${k}" class="${!i?'on':''}" onclick="${f}">${icon(k)}${n}</button>`).join('');
 function render(){
  save();seasonStrip();marketTicker();let b=cur();

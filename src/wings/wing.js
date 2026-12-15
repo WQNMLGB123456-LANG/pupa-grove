@@ -66,7 +66,7 @@ const wing=(()=>{
    c.font='italic 32px Georgia';c.textAlign='right';c.fillStyle='#d7c396';c.fillText(spec(b).latin+'   ·   No. '+pad(b.id),1550,890,490)
   }
   $('phBack7').onclick=()=>{scene=(scene+1)%3;draw()};$('phSize7').oninput=$('phSpin7').oninput=draw;
-  $('phSave7').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='蛹_'+pad(b.id)+'_'+b.name+'_微距写真.png';a.click()};draw()
+  $('phSave7').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='甲虫物语·林间杯_'+pad(b.id)+'_'+b.name+'_微距写真.png';a.click()};draw()
  }
  return {zone:()=>zone,sort,visit,set,bar,menu,bg,geometry,photo}
 })();

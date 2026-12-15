@@ -6,7 +6,7 @@ const ids=['rhino','herc','granti','atlas','trident','elephant','fork','goliath'
  const br=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--enable-unsafe-swiftshader']});
  try{
  const p=await br.newPage({offline:true,viewport:{width:1120,height:850}});p.setDefaultTimeout(90000);
- await p.goto(pathToFileURL(old?process.env.V16_GAME:'dist/蛹·林间杯.html').href);
+ await p.goto(pathToFileURL(old?process.env.V16_GAME:'dist/甲虫物语·林间杯.html').href);
  await p.evaluate(()=>{chronos.speed(0);portrait16.toggle();document.body.innerHTML='';window.plate=optics14.make(THREE,document.createElement('canvas'),false);plate.gl.setSize(960,700,false)});
  for(const k of (process.argv[3]?process.argv.slice(3):ids)){
  const data=await p.evaluate(({k,old})=>{

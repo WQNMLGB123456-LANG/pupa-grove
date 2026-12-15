@@ -20,7 +20,7 @@ for(const name of [...new Set([...tracked,...targets])].sort()) {
   if(!owner && !/^(tools|docs|config)\//.test(name) && name.includes('/'))throw Error('请分配文件归属 '+name);
   files[owner?.id || 'tooling'].push(name);
 }
-const rows=['# 蛹 · 林间杯　模块地图','',preview?'本地候选版 v'+version+'。在项目根目录执行 `node tools/pack.cjs` 可生成所有独立模块和离线检索页。单独生成某一包时，在命令后附模块 ID。表格中的包名对应 `dist/packages/` 下的文件。':'每个链接都可以打开源码目录。需要整套分包时，下载[全部模块与离线检索页]('+url+'pupa-grove-modules.zip)。单包按仓库的目录结构保存，用于在完整项目中查看和更新。','','更新前先建分支，核对版本，解压到仓库根目录后查看 Git 差异。每个压缩包附带文件清单、关联模块和 SHA-256 校验值。',''];
+const rows=['# 甲虫物语 · 林间杯　模块地图','',preview?'本地候选版 v'+version+'。在项目根目录执行 `node tools/pack.cjs` 可生成所有独立模块和离线检索页。单独生成某一包时，在命令后附模块 ID。表格中的包名对应 `dist/packages/` 下的文件。':'每个链接都可以打开源码目录。需要整套分包时，下载[全部模块与离线检索页]('+url+'pupa-grove-modules.zip)。单包按仓库的目录结构保存，用于在完整项目中查看和更新。','','更新前先建分支，核对版本，解压到仓库根目录后查看 Git 差异。每个压缩包附带文件清单、关联模块和 SHA-256 校验值。',''];
 let group='';
 for(const m of list){
   if(group!==m.group){group=m.group;rows.push('## '+group,'','| 功能 | 独立分包 | 维护内容 |','|---|---|---|')}

@@ -214,7 +214,7 @@ const specimenDeck=(()=>{
    });
    line(55,918,645,918,gilt,1.5);
    crest(73,947,30);
-   txt('蛹  ·  林间杯',103,948,23,gold,189,'left',serif,700);
+   txt('甲虫物语 · 林间杯',103,948,23,gold,263,'left',serif,700);
    txt('NO. '+serial(b),646,948,26,gold,244,'right','Consolas,monospace',600)
   }
   function reverse(){
@@ -353,7 +353,7 @@ const specimenDeck=(()=>{
   msg.textContent='正在生成 '+side+'…';
   a.toBlob(blob=>{
    if(!blob){msg.textContent='图片生成失败，请重试。';return}
-   const tag=document.createElement('a');tag.download='蛹_'+serial(b)+'_'+String(b.name).replace(/[\\/:*?"<>|]/g,'_')+'_'+label(b)+'_'+side+'.png';tag.href=URL.createObjectURL(blob);
+   const tag=document.createElement('a');tag.download='甲虫物语·林间杯_'+serial(b)+'_'+String(b.name).replace(/[\\/:*?"<>|]/g,'_')+'_'+label(b)+'_'+side+'.png';tag.href=URL.createObjectURL(blob);
    tag.click();setTimeout(()=>URL.revokeObjectURL(tag.href),4000);
    msg.textContent='已生成'+side+' PNG · 1400 × 2000'
   },'image/png')

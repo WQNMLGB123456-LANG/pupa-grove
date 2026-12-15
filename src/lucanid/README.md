@@ -21,4 +21,4 @@ node tools/pack.cjs lucanid
 
 生成的独立分包在 `dist/packages/lucanid.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · 本地候选版 v19.0.0-rc.1
+[全部模块](../../docs/模块索引.md) · [下载 v19.0.0 独立分包](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v19.0.0/lucanid.zip)

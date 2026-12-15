@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 
 const game = process.env.GAMEPATH
   ? path.resolve(process.env.GAMEPATH)
-  : path.join(__dirname, '..', 'dist', '蛹·林间杯.html');
+  : path.join(__dirname, '..', 'dist', '甲虫物语·林间杯.html');
 
 async function pause(page) {
   await page.locator('#roomCanvas').waitFor();

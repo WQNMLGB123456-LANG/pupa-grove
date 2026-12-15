@@ -1,10 +1,10 @@
 ﻿$ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $dest = Join-Path $root 'dist'
-$game = Join-Path $dest '蛹·林间杯.html'
+$game = Join-Path $dest '甲虫物语·林间杯.html'
 $guide = Join-Path $root 'docs/试玩说明.txt'
 $stage = Join-Path $dest '.build/windows'
-$fileName = '蛹·林间杯-v19-rc1-Windows安装.exe'
+$fileName = '甲虫物语·林间杯-v19-Windows安装.exe'
 
 foreach ($asset in @($game, $guide)) {
     if (!(Test-Path -LiteralPath $asset -PathType Leaf) -or (Get-Item -LiteralPath $asset).Length -eq 0) {

@@ -43,7 +43,7 @@ function build() {
   }
   const dir = path.join(root, 'dist');
   fs.mkdirSync(dir, {recursive:true});
-  fs.writeFileSync(path.join(dir, '蛹·林间杯.html'), page);
+  fs.writeFileSync(path.join(dir, '甲虫物语·林间杯.html'), page);
   console.log('构建完成', used.size, '个文件', Buffer.byteLength(page), '字节', crypto.createHash('sha256').update(page).digest('hex'));
 }
 if (require.main === module) build();

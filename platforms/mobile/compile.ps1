@@ -2,8 +2,8 @@
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $dest = Join-Path $root 'dist'
 $stage = Join-Path $dest '.build/mobile'
-$html = Join-Path $dest '蛹·林间杯-v19-rc1-手机离线网页.html'
-$fileName = '蛹·林间杯-v19-rc1-手机扫码试玩.exe'
+$html = Join-Path $dest '甲虫物语·林间杯-v19-手机离线网页.html'
+$fileName = '甲虫物语·林间杯-v19-手机扫码试玩.exe'
 
 & node (Join-Path $PSScriptRoot 'build.cjs')
 if ($LASTEXITCODE -ne 0) { throw 'Mobile page build failed' }

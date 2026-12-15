@@ -79,8 +79,8 @@ class Banner : Panel {
         using(var label=new Font("Microsoft YaHei UI",13,FontStyle.Bold,GraphicsUnit.Pixel))
         using(var title=new Font("Microsoft YaHei UI",33,FontStyle.Bold,GraphicsUnit.Pixel)){
             g.DrawString("九 站 巡 回 赛      /      WINDOWS",label,gold,27,21);
-            g.DrawString("蛹 · 林间杯",title,ivory,24,47);
-            g.DrawString("离线试玩版     v19 RC1 生命质感",label,ivory,27,105);
+            g.DrawString("甲虫物语 · 林间杯",title,ivory,24,47);
+            g.DrawString("离线试玩版     v19 生命质感",label,ivory,27,105);
         }
         g.Restore(save);
     }

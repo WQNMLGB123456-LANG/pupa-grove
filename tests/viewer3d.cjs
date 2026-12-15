@@ -3,7 +3,7 @@
 // gesture and loss of WebGL support. Never use an existing player profile.
 const { chromium }=require('playwright'),assert=require('node:assert/strict');
 const path=require('node:path'),{pathToFileURL}=require('node:url');
-const game=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/蛹·林间杯.html')).href;
+const game=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/甲虫物语·林间杯.html')).href;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--enable-unsafe-swiftshader']});
  const failures=[];

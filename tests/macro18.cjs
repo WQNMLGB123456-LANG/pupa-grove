@@ -3,7 +3,7 @@
 // Use a fresh profile so the test never touches a player's save.
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url'),path=require('node:path');
-const game=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/蛹·林间杯.html')).href;
+const game=pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/甲虫物语·林间杯.html')).href;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--enable-unsafe-swiftshader']});
  try{

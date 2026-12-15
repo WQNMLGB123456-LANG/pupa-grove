@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
-const game = process.env.GAMEPATH || path.join(__dirname, '..', 'dist', '蛹·林间杯.html');
+const game = process.env.GAMEPATH || path.join(__dirname, '..', 'dist', '甲虫物语·林间杯.html');
 const settings = '[aria-label="设置与玩法"]';
 const errors = [];
 

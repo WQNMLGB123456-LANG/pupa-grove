@@ -8,7 +8,7 @@ const {pathToFileURL}=require('node:url');
  try{
   const errors=[],page=await br.newPage({offline:true,viewport:{width:390,height:844},reducedMotion:'no-preference',hasTouch:true});
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(pathToFileURL(process.env.GAMEPATH||'dist/蛹·林间杯.html').href);
+  await page.goto(pathToFileURL(process.env.GAMEPATH||'dist/甲虫物语·林间杯.html').href);
   const report=await page.evaluate(()=>{
    chronos.speed(0);
    const c=contact16,check=(ok,s)=>{if(!ok)throw Error(s)};

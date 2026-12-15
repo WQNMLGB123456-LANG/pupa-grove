@@ -7,7 +7,7 @@ const {pathToFileURL}=require('node:url'),{chromium}=require('playwright');
  try{
   const page=await browser.newPage({offline:true,reducedMotion:'no-preference'}),errors=[];
   page.on('pageerror',err=>errors.push(err.message));
-  await page.goto(pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/蛹·林间杯.html')).href);
+  await page.goto(pathToFileURL(path.resolve(process.env.GAMEPATH||'dist/甲虫物语·林间杯.html')).href);
   const report=await page.evaluate(()=>{
    chronos.speed(0);
    const c=contact16,all=Object.keys(SP);

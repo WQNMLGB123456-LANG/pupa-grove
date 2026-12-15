@@ -39,9 +39,9 @@ function pack(selected) {
   }
   if(selected.length) {console.log('已生成',archives.map(a=>a.name).join(' '));return;}
   const html=Buffer.from(`<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-<title>蛹 · 林间杯　模块索引</title>
+<title>甲虫物语 · 林间杯　模块索引</title>
 <style>body{background:#f8f4e9;color:#143d31;max-width:1100px;margin:auto;padding:4vw;font:16px/1.65 system-ui}h1{font:700 40px Georgia,serif}input{border:1px solid #7c927f;padding:13px;border-radius:6px;width:min(80%,400px);font-size:16px}section{margin:16px 0;padding:17px;border:1px solid #d6d3bb;background:#fffdf6;border-radius:8px}a{color:#084d3e;font-weight:bold}small{color:#82592b}p{margin:.4em 0}code{font-size:14px;overflow-wrap:anywhere}</style>
-<h1>蛹 · 林间杯</h1><p>v${version}　/　${items.length} 个模块</p>
+<h1>甲虫物语 · 林间杯</h1><p>v${version}　/　${items.length} 个模块</p>
 <p>将所需 ZIP 解压到项目副本根目录，保留内层路径。保存修改后执行 <code>node tools/build.cjs</code>。单个模块需要完整工程才能运行。</p>
 <input id=q placeholder="搜索模块、功能或源码文件名" type=search aria-label="搜索模块">
 ${items.map(m=>`<section><small>${m.group}　/　${m.id}</small><br><a href="${filename(m)}" download>${m.title}　↓</a><p>${m.description}</p><details><summary>查看源码清单</summary><code>${fileList[m.id].join('<br>')}</code></details></section>`).join('')}

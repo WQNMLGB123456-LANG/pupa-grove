@@ -1171,9 +1171,9 @@ function exportChronicle(b){
   }
   c.restore()
  }
- ink('蛹  ·  林间杯',63,61,'bold 31px KaiTi,SimSun',gold)
- rule(304,36,1.5,28,'#a8c6a16c')
- ink('成 长 影 像',332,59,'23px "Microsoft YaHei"',mint)
+ ink('甲虫物语 · 林间杯',63,61,'bold 31px KaiTi,SimSun',gold)
+ rule(366,36,1.5,28,'#a8c6a16c')
+ ink('成 长 影 像',394,59,'23px "Microsoft YaHei"',mint)
  c.font='bold 62px KaiTi,SimSun';c.fillStyle=cream;c.textAlign='left';c.fillText(b.name+' · 从卵到初展新甲',60,143,1100)
  ink(spec(b).name+(b.sex==='M'?' · 雄虫':' · 雌虫')+' · '+b.mm+' mm',W-68,89,'bold 40px KaiTi,SimSun',cream,'right')
  ink(spec(b).latin,W-68,137,'italic 31px Georgia',gold,'right')
@@ -1200,7 +1200,7 @@ function exportChronicle(b){
  ink('NO. '+pad(b.id)+'    /    '+(b.gen?'第 '+b.gen+' 代':'初代')+'    /    成 长 档 案',65,1482,'20px "Microsoft YaHei"',gold)
  ink('成长过程根据个体资料模拟复原，观察倍率随阶段变化',W-65,1482,'20px "Microsoft YaHei"',mint,'right')
  const a=document.createElement('a');
- a.download='蛹_'+pad(b.id)+'_成长九宫格.png';a.href=sheet.toDataURL('image/png');a.click()
+ a.download='甲虫物语·林间杯_'+pad(b.id)+'_成长九宫格.png';a.href=sheet.toDataURL('image/png');a.click()
 }
  function makeFilm(b,btn){
   if(btn.disabled)return;
@@ -1219,7 +1219,7 @@ function exportChronicle(b){
      if(abandoned||!btn.isConnected){reset();return}
      if(!frames.length)return fail();
      link=URL.createObjectURL(new Blob(frames,{type:mime}));
-     const a=document.createElement('a');a.href=link;a.download='蛹_'+pad(b.id)+'_'+b.name+'_成长延时.'+(mime.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(link),15000);reset()
+     const a=document.createElement('a');a.href=link;a.download='甲虫物语·林间杯_'+pad(b.id)+'_'+b.name+'_成长延时.'+(mime.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(link),15000);reset()
     };
     btn.disabled=true;
     const start=performance.now();
@@ -1232,7 +1232,7 @@ function exportChronicle(b){
      ctx.textAlign='left';ctx.font='bold 33px Microsoft YaHei';ctx.fillText(b.name+'　/　'+spec(b).name+'  '+sex(b),40,735,750);
      ctx.fillStyle='#b1c5ad';ctx.font='italic 22px Georgia';ctx.fillText(spec(b).latin+'    ·    No. '+pad(b.id),40,773,660);
      ctx.textAlign='right';ctx.fillStyle='#ffedca';ctx.font='bold 29px Microsoft YaHei';ctx.fillText(chapter(b,i,frac)[0],1240,735,430);
-     ctx.fillStyle='#bac7b9';ctx.font='20px Microsoft YaHei';ctx.fillText('林间杯　/　成长影像 · 模拟复原',1240,774);
+     ctx.fillStyle='#bac7b9';ctx.font='20px Microsoft YaHei';ctx.fillText('甲虫物语 · 林间杯　/　成长影像 · 模拟复原',1240,774);
      btn.textContent='正在录制 '+Math.floor(100*Math.min(1,sec/17.6))+'% · 请勿切页';
      if(sec>=17.6){rec.stop();return}raf=requestAnimationFrame(update)
     };
@@ -1346,7 +1346,7 @@ function start(id,stage,event){
   c.fillStyle='#182e25';c.fillRect(0,0,1200,732);c.drawImage(box,0,0);
   c.font='bold 30px "Microsoft YaHei"';c.fillStyle='#f8e9bd';c.fillText(b.name+'　·　'+spec(b).name,36,695,620);
   c.textAlign='right';c.font='24px "Microsoft YaHei"';c.fillText($('mfTitle').textContent+'　/　'+$('mfDate').textContent,1164,694,470);
-  const a=document.createElement('a');a.href=sheet.toDataURL('image/png');a.download='蛹_'+pad(b.id)+'_'+$('mfTitle').textContent+'.png';a.click()
+  const a=document.createElement('a');a.href=sheet.toDataURL('image/png');a.download='甲虫物语·林间杯_'+pad(b.id)+'_'+$('mfTitle').textContent+'.png';a.click()
  };
  const update=ms=>{
    if(!alive())return;

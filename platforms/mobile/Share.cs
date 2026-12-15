@@ -118,7 +118,7 @@ sealed class Share : IDisposable {
      if(target!=route&&!file&&!icon){Reject(io);return;}
      byte[] bytes=icon?Icon:Html;
      string header="HTTP/1.1 200 OK\r\nContent-Type: "+(icon?"image/png":file?"application/octet-stream":"text/html; charset=utf-8")+"\r\nContent-Length: "+bytes.Length+"\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\n"+
-      (file?"Content-Disposition: attachment; filename=\"Pupa-Mobile-v19-rc1.html\"\r\n":"")+"\r\n";
+      (file?"Content-Disposition: attachment; filename=\"Beetle-Story-v19-Mobile.html\"; filename*=UTF-8''"+Uri.EscapeDataString("甲虫物语·林间杯-v19-手机离线网页.html")+"\r\n":"")+"\r\n";
      Send(io,header);
      if(first[0]=="HEAD")return;
      for(int i=0;i<bytes.Length;i+=65536){if(stopped)return;io.Write(bytes,i,Math.Min(65536,bytes.Length-i));}

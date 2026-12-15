@@ -1,8 +1,8 @@
 {
   "modelVersion": "5.0.0",
   "name": "harmony-pupa",
-  "version": "1.0.0",
-  "description": "蛹·林间杯 离线试玩",
+  "version": "19.0.0",
+  "description": "甲虫物语·林间杯 离线试玩",
   "dependencies": {},
   "devDependencies": {}
 }
