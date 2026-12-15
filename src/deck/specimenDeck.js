@@ -387,6 +387,7 @@ const specimenDeck=(()=>{
       <div class="sdControls sdJump">
        ${live&&grown?button("送拍","auction10.open("+id+")","au"):""}<button onclick="profile(${id})">${icon('book')} 个体档案</button>
        ${live&&heritage.openNow(b)?button('爆种繁育','heritage.pair('+id+')','au'):''}
+       <button id="sdMem12" onclick="memories12.open(${id})">${icon('heart')} 生命履历</button>
        ${typeof broodFilm!=='undefined'?`<button id="sdWatch">${icon('play')} 成长回放</button>`:''}
       </div>
      </div>

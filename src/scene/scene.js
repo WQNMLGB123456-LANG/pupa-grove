@@ -34,30 +34,9 @@ function dish(c,b){
  c.restore()
 }
 function pose(b,t){
- const elapsed=t-since,m=b.sp==='bomb'?1.86:b.quirk==='好动'?1.3:b.quirk==='谨慎'?.68:1;
- const sec=reduceMotion?0:elapsed*m*(b.energy<50?.48:1);
- let x=189,y=105,ang=.77,walk=false,d=adult(b)?clamp(145+(b.mm-spec(b).base[+(b.sex==='F')])*1.2,117,159):b.stage==='egg'?85:grub(b)?[0,82,103,132][ticks(b)]:138;
- if(!adult(b))return {x:198,y:105,d,ang:grub(b)?-.35:b.stage==='egg'?.3:.52,walk:false};
- if(b.sp==='bomb')d=110;if(b.sp==='jewel')d=122;
- if(b.sex==='F'&&b.sp!=='bomb')d*=.91;
- if(fx==='tap'){if(elapsed<6.6)return responsePose(elapsed,b,d);effect('');return pose(b,seconds())}
- const eating=fx==='feed'&&elapsed<8;
- if(eating){
-   const u=clamp(elapsed/2.3,0,1),f=1-(1-u)**2;
-   let goal=288-d*(['rhino','herc'].includes(b.sp)?.16:b.sex==='M'?.22:.3);
-   x+=(goal-x)*f;y-=(11+Math.sin(f*Math.PI)*6)*f;ang+=(1.49-ang)*f;walk=u<1;if(!walk)x+=Math.sin(elapsed*6)*1.1
- }else if(light()||heat(b)||wet(b)){
-   x=light()?127:167;y=light()?125:110;ang=(wet(b)===-1?-1.62:.88)+Math.sin(sec*.7)*.03;
- }else {
-   const T=sec%26;
-   const turn=(a,b)=>{let k=clamp((T-a)/(b-a),0,1);return k*k*(3-2*k)};
-   ang+=.075*Math.sin(sec*1.53)+Math.PI*(turn(6,9)-turn(18,21))+.24*turn(1,2)-.24*turn(5,8);
-   let q=26*turn(1,5)-56*turn(9,16)+30*turn(21,25);
-   x+=q;y-=q*.54;walk=(T>1&&T<5)||(T>9&&T<16)||(T>21&&T<25);
-   if(walk){ang+=.029*Math.sin(sec*12);x+=Math.sin(sec*13)*.58}
- }
- if(fx==='feed'&&!eating&&elapsed<10){let k=(10-elapsed)/2;x=x*(1-k)+(288-d*(['rhino','herc'].includes(b.sp)?.16:b.sex==='M'?.22:.3))*k;y=y*(1-k)+94*k;ang=ang*(1-k)+1.49*k;walk=true}
- return {x,y,d,ang,walk}
+ if(adult(b))return living12.sample(b,t);
+ const d=b.stage==='egg'?85:grub(b)?[0,82,103,132][ticks(b)]:138;
+ return {x:198,y:105,d,ang:grub(b)?-.35:b.stage==='egg'?.3:.52,walk:false}
 }
 function animate(ms){
  requestAnimationFrame(animate);
@@ -67,13 +46,17 @@ function animate(ms){
  if(!adult(b)&&typeof broodFilm!=="undefined"){c.setTransform(1,0,0,1,0,0);studio.rotate(c,b,t,1200,636);return}
  c.setTransform(3,0,0,3,0,0);c.imageSmoothingEnabled=true;c.drawImage(habitat(b),0,0,400,212);
  if(adult(b))foodBowl(c,b);
- const {x,y,d,ang,walk}=pose(b,t);
- if(fx==='tap'&&z<1.1){c.strokeStyle='rgba(255,247,191,'+(1-z/1.1)+')';c.beginPath();c.arc(tap.x,tap.y,3+z*19,0,2*Math.PI);c.stroke()}
+ const frame=pose(b,t),{x,y,d,ang}=frame;
+ observation12.overlay(c,frame);
  if(adult(b)&&!reduceMotion)for(let i=0;i<18;i++){
     let X=(i*83+t*1.8)%400,Y=108+Math.cos(t*.44+i*17)*85;
     c.fillStyle=`rgba(255,239,158,${.3+.25*Math.sin(t*1.3+i)})`;c.fillRect(X,Y,i%3?1:1.8,i%3?1:1.8)
  }
- drawBug(c,b,x,y,d,ang,reduceMotion?0:t*(light()&&!walk?.4:1),walk,Math.round(clamp(ptr+Math.sin(ang*2)*.62,-1,1)));
+ const shine=Math.round(clamp(ptr+Math.sin(ang*2)*.62,-1,1));
+ c.save();c.translate(x,y);c.rotate(ang);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.shadowColor='#130d0cbf';c.shadowOffsetX=2;c.shadowOffsetY=8;c.shadowBlur=10;
+ c.drawImage(living12.image(b,frame,shine,448),-d/2,-d/2,d,d);c.restore();
+ observation12.cue(c,frame);observation12.sync(b,frame);
  if(light()&&adult(b)&&!(fx==='feed'&&z<8)){
     const g=c.createRadialGradient(108,112,12,121,116,107);g.addColorStop(0,'#101b18a5');g.addColorStop(1,'#0c271900');c.fillStyle=g;c.fillRect(0,0,240,212)
  }
@@ -117,35 +100,6 @@ function measure(id=cur()?.id){
   $('summary').innerHTML=sel?`${esc(sel.name)} 体长 <b>${sel.mm} mm</b>，${Math.abs(sel.mm-b.mm)<.05?'两只一样长':`比${esc(b.name)}${sel.mm>b.mm?'长':'短'} <b>${round(Math.abs(sel.mm-b.mm))} mm</b>`}。`:`体长 ${b.mm} mm`
  }
  $('rival').onchange=()=>{sel=get(+$('rival').value);draw()};draw()
-}
-let tap=null;
-function explore(b,start,x,y){
- const low=light()||b.energy<48,shy=b.quirk==='谨慎',greedy=b.quirk==='贪吃';
- const msg=low?'它只动了动触角，又安静下来。':shy?'树皮一响，它就掉过头，往反方向躲开了。':greedy?'它没理会动静，径直去看食碟。':b.quirk==='好动'?'它冲了过去，绕了一小圈又往回跑。':'它朝有动静的地方转过身，伸出触角探了探。';
- const pace=shy?-.46:b.quirk==='好动'?.92:.67;
- let dx=greedy?261-start.x:(x-start.x)*pace,dy=greedy?94-start.y:(y-start.y)*pace;
- let tx=low?start.x:clamp(start.x+dx,102,269),ty=low?start.y:clamp(start.y+dy,79,132);
- const ang=Math.atan2(tx-start.x,start.y-ty);
- tap={x,y,start,tx,ty,ang:low?start.ang+.17:ang,fast:b.quirk==='好动'&&!low};
- effect('tap');
- $('doing').textContent=low?'静静休息':shy?'躲避动静':greedy?'检查食碟':'循声探查';
- $('observation').textContent=msg;
- const stamp=since;
- if(!b.seen&&!low){b.seen=true;log(b,msg);save()}
- setTimeout(()=>{if(cur()===b&&since===stamp&&$('doing')){$('doing').textContent=action(b)[0];$('observation').textContent=action(b)[1]}},6330)
-}
-function responsePose(z,b,d){
- const {tx,ty,start,ang,fast}=tap;
- const ramp=(a,v)=>{let u=clamp((z-a)/(v-a),0,1);return u*u*(3-2*u)};
- const rot=(a,b,f)=>a+f*Math.atan2(Math.sin(b-a),Math.cos(b-a));
- const k=ramp(.55,fast?1.45:2.65),j=ramp(3.6,5.9);
- const bx=light()?127:heat(b)||wet(b)?167:189,by=light()?125:heat(b)||wet(b)?110:105;
- let x=start.x+(tx-start.x)*k,y=start.y+(ty-start.y)*k,a=rot(start.ang,ang,ramp(0,.68));
- x+=(bx-x)*j;y+=(by-y)*j;
- if(fast)a+=Math.PI*2*ramp(1.5,2.7);
- if(Math.hypot(bx-tx,ty-by)>.2)a=rot(a,Math.atan2(bx-tx,ty-by),ramp(2.85,3.6));
- a=rot(a,wet(b)<0?-1.62:.78,ramp(5.9,6.6));
- return {x,y,d,ang:a,walk:!light()&&((k>0&&k<1)||(j>0&&j<1))}
 }
 function takePhoto(){
  const b=cur();if(!b)return;

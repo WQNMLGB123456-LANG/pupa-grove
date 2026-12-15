@@ -2,6 +2,20 @@
 
 从一枚卵开始养甲虫。到林子里辨认花色，记录幼虫增重，在蛹室守候羽化，再带着亲手养大的成虫参加林间杯。
 
+## v12 RC1　生命感升级
+
+这是本地开发分支上的候选版。运行 `node tools/build.cjs` 后，打开 `dist/蛹·林间杯.html` 即可游玩。下方在线链接与公开下载仍是 v11。若要继续旧进度，先在 v11 中导出 JSON，保留备份，再从本版设置导入。
+
+![彩虹锹形虫流萤俯身取食，左侧可以记录六种行为](docs/images/v12-life.png)
+
+打开流萤的饲育箱，先等它走到果冻边。口器开始开合时，点「记录 · 取食」。再送一阵轻风，观察触角如何回应。对另一只甲虫做同样的事，它可能会收足躲避，也可能抬起前身戒备。
+
+- 每只成虫都有独立的观察簿。巡游、探触、取食、梳理、戒备和休憩各记一次，打开[观察簿示例](docs/images/v12-book.png)可查看收集方式。
+- 10 种性情影响步调和去处，亲本和幼时的照料会留下痕迹。食物、昼夜、活力、温湿度也影响行动。
+- 在个体档案、卡册和近看画面中可查看生命履历。成长、首次观察、相扑与亲子事件按游戏时间排列，另可写八则手记。
+
+## 公开版 v11
+
 **[在线试玩](https://wqnmlgb123456-lang.github.io/pupa-grove/)**　·　[下载离线版](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/latest/download/Pupa-Grove-v11.html)　·　[全部版本与资源](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases)　·　[按功能查看源码](docs/模块索引.md)　·　[反馈体验](https://github.com/WQNMLGB123456-LANG/pupa-grove/issues)
 
 ![晨光饲育室，七只处于不同生长阶段的甲虫](docs/images/room.png)
@@ -32,7 +46,7 @@
 
 [七种招式短片](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/moves.webm)　·　[连打实战画面](docs/images/duel.png)
 
-## 试玩与存档
+## 公开版 v11 试玩与存档
 
 | 平台 | 打开方式 |
 |---|---|
@@ -48,19 +62,19 @@
 
 ## 修改与分包
 
-游戏按功能分为 70 个模块。浏览[中文模块地图](docs/模块索引.md)，或下载[独立分包合集](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/pupa-grove-modules.zip)，解压后打开 `index.html` 搜索功能名、模块名和文件名。
+本分支分为 74 个模块。见[中文模块地图](docs/模块索引.md)。运行下方第三个命令后，解压本地生成的 `dist/pupa-grove-modules.zip`，打开 `index.html` 即可搜索功能名、模块名和文件名。候选分包适用于当前版本源码。
 
 使用 Node.js 22.16 或更高版本，在项目根目录执行下面的命令。网页构建与分包只使用内置模块。
 
 ```sh
 node tools/build.cjs
-node tools/pack.cjs press flick
+node tools/pack.cjs habits living observation memories
 node tools/check.cjs
 ```
 
-第一个命令生成 `dist/蛹·林间杯.html`。第二个命令只打包连打和挑角。第三个命令重建网页和全部分包，核对文件、路径与校验值。
+第一个命令生成 `dist/蛹·林间杯.html`。第二个命令只打包性情习惯、自主行为、观察和履历。第三个命令重建网页和全部分包，核对文件、路径与校验值。
 
-[完整源码 ZIP](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/pupa-grove-source.zip)　·　[开发和更新指南](docs/开发指南.md)　·　[浏览器测试](tests/README.md)
+[公开版 v11 源码 ZIP](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/pupa-grove-source.zip)　·　[开发和更新指南](docs/开发指南.md)　·　[浏览器测试](tests/README.md)
 
 ## 关于这个项目
 

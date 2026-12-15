@@ -103,6 +103,18 @@
     ]
   },
   {
+    "id": "habits",
+    "title": "性格与生活习惯",
+    "folder": "src/habits",
+    "description": "保留个体性情，用幼期经历、遗传、昼夜与照料状态选择动作及互动反应。",
+    "related": [
+      "genetics",
+      "living",
+      "clock"
+    ],
+    "group": "物种与繁育"
+  },
+  {
     "id": "genetics",
     "title": "遗传与子代抽取",
     "group": "物种与繁育",
@@ -243,6 +255,30 @@
     ]
   },
   {
+    "id": "living",
+    "title": "自主活动与足迹",
+    "folder": "src/living",
+    "description": "管理箱内的行走路线、转向、停留、取食与梳理，统一全景和近看的当前行为。",
+    "related": [
+      "habits",
+      "room",
+      "adult"
+    ],
+    "group": "饲育室与观察"
+  },
+  {
+    "id": "observation",
+    "title": "互动观察与记录",
+    "folder": "src/observation",
+    "description": "提供轻风、树荫、食物气味和树皮互动，并记录每只成虫第一次观察到的动作。",
+    "related": [
+      "living",
+      "memories",
+      "care"
+    ],
+    "group": "饲育室与观察"
+  },
+  {
     "id": "macro",
     "title": "微距观察与镜头",
     "group": "饲育室与观察",
@@ -319,6 +355,18 @@
       "guide",
       "deck"
     ]
+  },
+  {
+    "id": "memories",
+    "title": "生命履历",
+    "folder": "src/memories",
+    "description": "查看个体从入住、成长、繁育到比赛的真实记录，支持纪念个体。",
+    "related": [
+      "profile",
+      "deck",
+      "saves"
+    ],
+    "group": "饲育室与观察"
   },
   {
     "id": "deck",

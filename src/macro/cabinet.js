@@ -74,8 +74,8 @@ const cabinet=(()=>{
   roundR(g,a+4,5,w-2*a-8,1.5,1,'#fff7d87d');
   cache.set(k,im);if(cache.size>50)cache.delete(cache.keys().next().value);return im
  }
- function rough(b,t,move,d,rotation,x,y,c,lit){
-  const shine=Math.sin(rotation-.95)*.83+.14*Math.cos(t*.46+b.id),im=bugHD(b,t,move,shine);
+ function rough(b,t,p,d,rotation,x,y,c){
+  const shine=Math.sin(rotation-.95)*.83+.14*Math.cos(t*.46+b.id),im=living12.image(b,p,shine,224);
   c.save();c.translate(x,y);c.rotate(rotation);
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   c.scale(.968,1);
@@ -84,26 +84,16 @@ const cabinet=(()=>{
   c.restore()
  }
  function animal(c,b,t,w,h,j){
-  const pace=b.quirk==='谨慎'?.61:b.quirk==='好动'?1.35:1,activity=(light()?.54:1)*pace*(b.energy<45?.48:1);
-  if(reduceMotion)t=0;const u=((t*activity+b.id*6.24)%32)/32;
-  const turn=(a,z)=>{let k=clamp((u-a)/(z-a),0,1);return k*k*(3-2*k)};
-  const go=turn(.07,.33),back=turn(.58,.86),moving=go>0&&go<1||back>0&&back<1||u>.38&&u<.50||u>.87&&u<.99;
-  const rad=dirs[j],ln=(go-back-.5)*w*(j===1?.20:.295);
-  const angle=rad+Math.PI*(turn(.38,.5)-turn(.87,.99))+.045*Math.sin(t*activity*1.31+b.id)+.11*Math.sin(b.id*2.21);
-  // Center the whole animal in the gap between the lid and the brass plate.
-  // Preserve travel along the log but shorten the path for the largest adults.
   const scale=clamp(.625+.00195*b.mm+(b.sex==='M'?.091:.038),.64,.885);
   const d=Math.round((h-22)*scale*1.115);
-  const x=w*.5+clamp(ln*Math.sin(rad)+Math.sin(angle-rad)*w*.046,-w*.5+10+d*.46,w*.5-10-d*.46);
-  const reach=Math.max(4,h*.5-28-d*(.355+Math.abs(Math.cos(angle))*.073));
-  const y=h*.495+clamp(-ln*Math.cos(rad)-Math.sin(angle-rad)*h*.022,-reach,reach);
+  const {x,y,ang:angle,p}=living12.shelf(c,b,t,w,h,d,dirs[j]);
   if(S.studio7.light){
    const wash=c.createRadialGradient(x-14,y-14,8,x,y,d*.62);
    wash.addColorStop(0,'#ffd39150');wash.addColorStop(.62,'#f4c58926');wash.addColorStop(1,'#ffce9000');
    c.fillStyle=wash;c.fillRect(0,0,w,h)
   }
   shadow(c,x+3,y+6,d*.39,d*.25,.59);
-  rough(b,t*activity*.56,moving,d,angle,x,y,c,S.studio7.light)
+  rough(b,t,p,d,angle,x,y,c)
  }
  function tag(c,b,w,h,targ){
   const full=typeof heritage!=='undefined'&&heritage.openNow(b),warn=care(b);

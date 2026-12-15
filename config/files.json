@@ -49,6 +49,10 @@
     "src/traits/traits10.css",
     "src/traits/traits10.js"
   ],
+  "habits": [
+    "src/habits/README.md",
+    "src/habits/habits.js"
+  ],
   "genetics": [
     "src/genetics/README.md",
     "src/genetics/genes.js",
@@ -111,6 +115,15 @@
     "src/scene/README.md",
     "src/scene/scene.js"
   ],
+  "living": [
+    "src/living/README.md",
+    "src/living/living.js"
+  ],
+  "observation": [
+    "src/observation/README.md",
+    "src/observation/observation.css",
+    "src/observation/observation.js"
+  ],
   "macro": [
     "src/macro/README.md",
     "src/macro/cabinet.css",
@@ -141,6 +154,11 @@
   "profile": [
     "src/profile/README.md",
     "src/profile/profile.js"
+  ],
+  "memories": [
+    "src/memories/README.md",
+    "src/memories/memories.css",
+    "src/memories/memories.js"
   ],
   "deck": [
     "src/deck/README.md",
@@ -359,6 +377,7 @@
   ],
   "tests": [
     "tests/README.md",
+    "tests/life.cjs",
     "tests/smoke.cjs"
   ],
   "tooling": [
@@ -376,6 +395,8 @@
     "docs/images/early.png",
     "docs/images/moves.png",
     "docs/images/room.png",
+    "docs/images/v12-book.png",
+    "docs/images/v12-life.png",
     "docs/images/wings.png",
     "docs/开发指南.md",
     "docs/成虫寿命参考.md",

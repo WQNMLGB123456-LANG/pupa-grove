@@ -26,7 +26,7 @@ function stepHalf(){
    }else{
      if(grub(b)){
        const quality=(fed?1:.28)*(wc?.78:1)*(hc?.8:1)*(b.mark==='敏感'&&!ok?.84:1);
-       b.careSum+=quality;b.careN++;b.slow+=Number(b.climate<0&&!hc)*.5;
+       b.careSum+=quality;b.careN++;habits12.grow(b);b.slow+=Number(b.climate<0&&!hc)*.5;
        const growth=v.weight*[0,.038,.052,.077][ticks(b)]*.5;
        const gain=b.talent==='健壮'?1.08:b.stage==='L3'&&isTalent(b,'破阵','镜甲')?1.12:isTalent(b,'汲取','月蚀')&&b.food>=50?1.10:1;
        b.weight+=growth*quality*gain*traits10.growth(b,ok)*(b.climate<0&&!hc?.91:1);if(typeof nursery!=="undefined")nursery.tick(b,ok);

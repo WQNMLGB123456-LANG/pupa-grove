@@ -106,6 +106,12 @@ const beetlePlate=(()=>{
   const crown=B?fire:H||G?left:cfg&&neck?colors(neck):skin;
   const leg=B||sp==='fork'?fire:R||J?colors(forest):D||S||diving?russet:sp==='metal'||frog||sp==='gold'?skin:swift?colors(skins.metal):red?colors(oxblood):left;
   const iridescent=R&&h==='N',ink='#0e0d0b',m=phase*PI/5,walk=pose==='walk',lash=pose==='strike',block=pose==='guard';
+  const sniff=pose==='sniff',rest=pose==='rest',groom=pose==='groom',alert=pose==='alert',eat=pose==='eat';
+  const mix=(a,z,t)=>a+(z-a)*t,unit=x=>max(0,min(1,x));
+  const bite=.5+.5*cos(m*2-.4),startle=.5+.5*cos(m),tucked=rest?1:eat?.28:0;
+  // The two forelegs clean one feeler at a time. Keep a short overlap at handoff.
+  const stroke=s=>groom?unit((.34+s*cos(m))*.94):0;
+  const contacts=[null,null];
   const y=cfg?cfg[M?0:1]+long*.82:M?(H?42:D?36:S?40:F?32:R?31:G?25:J?13:20)+long*.9:J?14:B?19:18;
   const hw=cfg?cfg[M?2:3]:(M?(B?9:F?17.9:H?10:S?14:G?12:R?13:J?12:12):B?8.6:J?12.3:F?13.2:11.6);
   const tw=(cfg?cfg[4]:B?9.7:F?20.2:D?21:H?18.9:G?22.9:J?15.4:S?17.6:18.6)+off*.24;
@@ -192,15 +198,16 @@ const beetlePlate=(()=>{
   }
   function palps(s){
    // Tiny palps and the pair of brushes nested under the labrum.
-   bg();tr(0,y+.82);sc(hw/14,1);
-   const wave=sin(m+s)*.17;
+   const nibble=eat?bite:0;
+   bg();tr(0,y+.82-nibble*1.72+(rest?.81:0));sc(hw/14,1+.19*nibble);
+   const wave=eat?sin(m*2+s*.5)*.36+.10:rest?-.19:sin(m+s)*.17;
    c.rotate(wave);
    art('M.13 2.4Q.55 -1.6 2 -2.8L4.2 -2Q3.88 .08 2.91 1.74Z',lin(.25,.88,4,-1,'#281a0e','#aa7441','#2a150c'),ink,.46);
    brush(42,s*142+12,(u,r,tip)=>{
     const x=.21+3.1*u,yy=-1.24-sin(PI*u)*.48;
     tip(x,yy,.31*(r()-.5)+u*.46,-(.48+r()**2*1.9+1.05*sin(PI*u)),.11+r()*.09,.12-u*.22)
    },1);
-   bg();tr(3.18,-.6);c.rotate(.36+s*wave*.36);
+   bg();tr(3.18,-.6);c.rotate(.36+s*wave*.36-.51*nibble);
    art('M-.48 1L-.53 -1.8Q-.18 -2 .42 -1.72L.57 -.1Z',lin(-.5,0,.52,0,ink,'#c38a4d',leg[0]),ink,.34);
    oval(-.14,-1.98,.48,.62,'#332219',.47);
    oval(-.95,-2.72,.49,1.05,lin(-1.52,-3,-.62,-2,'#0e0e0b','#967345','#190e08'),-.91);
@@ -209,14 +216,28 @@ const beetlePlate=(()=>{
   }
 
   function newAntenna(s){
-   const a=sin(m+.45*s),curl=sin(.44*s+m)*2.0;
+   const reach=stroke(s),fan=sin(m+1.27*s),quiet=rest?.12:1;
+   const a=sin(m+.45*s)*quiet,curl=sin(.44*s+m)*2.0*quiet;
    if(longhorn){
     let px=hw*.64,py=y+2;
-    const g=M?1:.72;
+    const g=M?1:.72,path=[];
+    let tx=px,ty=py,xmax=px,ymin=py;
+    // Preserve the arc of the eleven articulated sections. Perspective shortens
+    // the whole sweep at its greatest reach instead of flattening any one link.
     for(let j=1;j<=11;j++){
      const h=j/11;
-     let xx=px+9.1*cos(h*2.05+.02)+curl*.16,yy=py+g*11.3*sin(h*2.1-.74)+curl*.27;
-     yy=max(4,yy);
+     const sway=sniff?.22*sin(m+s*1.38-h*1.54):alert?-.125*startle:
+       rest?.41:reach*.25+curl*.028;
+     tx+=9.1*cos(h*2.05+.02+sway);
+     ty+=g*11.3*sin(h*2.1-.74+sway);
+     xmax=max(xmax,tx);ymin=min(ymin,ty);
+     path.push([tx,ty])
+    }
+    const qx=min(1,(52.7-px)/(xmax-px)),qy=min(1,(py-4.2)/(py-ymin));
+    for(let j=1;j<=11;j++){
+     const xx=hw*.64+(path[j-1][0]-hw*.64)*qx;
+     const yy=y+2+(path[j-1][1]-y-2)*qy;
+     if(j===3)contacts[+(s>0)]={x:xx,y:yy};
      const f='M'+px+' '+py+'L'+xx+' '+yy;
      const width=2.62-j*.125;
      line(f,ink,width+.61);line(f,'#b4cee8',width);
@@ -230,10 +251,17 @@ const beetlePlate=(()=>{
    }
    if(!fly&&!frog&&!swift&&!diving)return false;
    let x=hw*.68,yy=y+3,tx=fly?16:swift?37:diving?34:26,ty=fly?11:swift?8:diving?7:9;
-   tx+=a*2;ty+=curl;
+   tx+=a*2+(sniff?fan*4.75:alert?3.1:0);
+   ty+=curl+(sniff?3.6*fan:0);
+   tx=mix(tx,hw+5,tucked*.88);
+   ty=mix(ty,y+9,tucked);
+   tx=mix(tx,fly?21:min(31,hw+15),reach);
+   ty=max(fly||diving?4.4:6.3,mix(ty,y-2+sin(m*s)*1.4,reach));
+   contacts[+(s>0)]={x:tx,y:ty};
    const n=fly?6:10;
    for(let j=1;j<=n;j++){
     let t=j/n,px=hw*.68+t*(tx-hw*.68),py=y+3+t*(ty-y-3)-(diving?-1:4)*sin(t*PI);
+    py=max(3.2,py+(sniff?sin(m+s-t*2.5)*2*t*(1-t):0));
     const d='M'+x+' '+yy+'L'+px+' '+py;
     line(d,ink,1.35);line(d,diving?'#ceb871':frog?'#37c6cc':'#996956',.61);
     oval(px,py,(fly&&j>n-2?1.38:.82),fly?1:.81,leg[1],.5);
@@ -241,10 +269,10 @@ const beetlePlate=(()=>{
    }return true
   }
   function oar(ax,ay,gait){
-   const x=35+gait*3,y=min(93,ay+22+gait*4);
+   const x=35+gait*3-10*tucked,y=min(84,ay+22+gait*4-4*tucked);
    shank(10,ay,ax,ay+8,6.3,0,1);
    shank(ax,ay+8,x,y,5.5,3,1);
-   bg();tr(x,y);c.rotate(gait*.21);
+   bg();tr(x,y);c.rotate(gait*.21+.25*tucked);
    for(let j=0;j<19;j++){
     const yy=j*1.1;
     line('M'+(.25*yy)+' '+yy+'l'+(5-abs(yy*.33-3.5))+' 3','#d3ac63bf',.3)
@@ -254,8 +282,10 @@ const beetlePlate=(()=>{
    line('M1 0Q1 14 7 23','#ccab68',M?.40:.32);back()
   }
   function fatFemur(ax,ay,gait,s){
-   const phase=sin(m+s*.45)*(walk?.085:.024);
-   bg();tr(ax,ay+4);c.rotate(-.15+phase+gait*.12);
+   const phase=sin(m+s*.45)*(walk?.085:rest?.003:.024);
+   ax-=tucked*7;
+   shank(11,ay,ax,ay+4,4.5,0,s);
+   bg();tr(ax,ay+4);c.rotate(-.15+phase+gait*.12+.23*tucked);
    bg();sc(M?1:.67,M?1:.76);
    art('M-12 -7Q-4 -20 8 -12C18 -4 14 11 5 17Q0 22 -4 14Q-11 8 -12 -7Z',lin(-10,8,14,0,'#0c1940','#044482','#02826c','#658d29','#d39226','#71312e','#181052'),ink,.84);
    for(let k=0;k<4;k++){
@@ -330,6 +360,20 @@ const beetlePlate=(()=>{
    let reach=sin(m+s*1.8)*(walk?1.9:1.62)+1.43*cos((Number(b.id)||3)*2+s),ax=hw+1,ay=y+4.8;
    let ex=ax+(B?23:J?9:stag?12:8)+reach*(block?-.2:1.2);
    let ey=max(4.95,ay-(B?16:J?13:stag?14:9)+reach*(1.4+s*.4)+(block?4:lash?-2:0));
+   // Sweep the antenna around its socket. The tips fold toward the thorax at rest.
+   const u=stroke(s),wave=sin(m+s*1.32);
+   if(sniff||alert||rest||eat||groom){
+    const a=sniff?.49*wave:alert?-.13-.12*startle:rest?.91+.024*wave:eat?.29+.075*wave:0;
+    const dx=ex-ax,dy=ey-ay;
+    ex=ax+(dx*cos(a)-dy*sin(a))*(1-.23*tucked);
+    ey=ay+(dx*sin(a)+dy*cos(a));
+    if(rest){ex=hw+(B?12:7)+.21*wave;ey=ay+(B?10:3.15)+.22*wave}
+    ex=mix(ex,ax+(B?16:stag?10:8),u);
+    ey=mix(ey,y-4.4+sin(m*s)*2,u);
+    ex=max(hw+4,min(47,ex));
+    ey=max(stag||big?5.45:4.8,ey)
+   }
+   contacts[+(s>0)]={x:ex-1.14,y:ey+1.6};
    const d='M'+(ax-3)+' '+ay+'Q'+(ex-2)+' '+(ay+1)+' '+(ex-1.4)+' '+(ey+5)+'L'+ex+' '+ey;
    line(d,ink,1.13);line(d,leg[2],.59);
    const n=B?12:6;
@@ -342,7 +386,7 @@ const beetlePlate=(()=>{
     const xx=ex-i*.35,yy=ey+i*1.28;
     if(stag||big){
       // Fan-shaped lamellae with sensilla anchored to the outer edge.
-      const dx=big?2.63-i*.2:4.75-i*.62,dy=3.1-.35*i,L=hypot(dx,dy);
+      const dx=big?2.63-i*.2:4.75-i*.62,dy=3.1-.35*i+(sniff?.51*wave*(1.5-i):0),L=hypot(dx,dy);
       bg();tr(xx,yy+.45);c.rotate(atan2(-dy,-dx));sc(L/5,big?1.25:1);
       art('M-.36 -.05 Q-.42 -.82 1 -.63 C3 -.53 4.93 -1.32 5.36 -.32 C5.77 .57 4.25 .58 2.96 .71 Q.1 1.22 -.36 -.05Z',
        lin(0,-.77,0,.86,leg[0],leg[2],leg[3],leg[1],leg[0]),ink,.62);
@@ -399,22 +443,39 @@ const beetlePlate=(()=>{
    oval(L-.22,-w*.23,w*.19,w*.06,leg[5]);
    back()
   }
+  // Two projected links. Keep the coxa attached to the body and the wrist
+  // on its planted track while the knee follows the bend of this leg.
+  function knee(y0,x1,y1,x2,y2,x,y,lift){
+   const dx=x-8,dy=y-y0,d=max(.001,hypot(dx,dy));
+   const a=hypot(x1-8,y1-y0)*(1-.09*lift);
+   const b=hypot(x2-x1,y2-y1)*(1-.12*lift);
+   const R=min(a+b-.12,max(abs(a-b)+.12,d));
+   const u=(R*R+a*a-b*b)/(2*R),v=Math.sqrt(max(0,a*a-u*u));
+   const bend=(x1-8)*(y2-y0)-(x2-8)*(y1-y0)<0?1:-1;
+   return [8+(dx*u-dy*v*bend)/d,y0+(dy*u+dx*v*bend)/d]
+  }
   function limbs(s,only=-1){
    if(only<1)feelers(s);
    const sidewave=sin(m+s*1.1)*.36;
    for(let n=0;n<3;n++){
     if(only>=0&&n!==only)continue;
     const front=n===0,backleg=n===2;
-    const offset=sin((Number(b.id)||3)*.69+s*1.812+n*1.78),step=m+(s>0?PI:0)+PI*n+offset*.2;
-    const gait=sin(step)*(walk?1.26:.036)+offset*.68,rise=max(0,cos(step))*(walk?1.5:.057)+sin(n*4.1+s+(Number(b.id)||3)); 
+    const offset=sin((Number(b.id)||3)*.69+s*1.812+n*1.78);
+    // Alternating tripods: front and rear pull together, opposite middle joins.
+    // Six frames of contact, then four to lift, recover and set the tarsus down.
+    const step=((m/(2*PI)+(s>0?.5:0)+n*.5+offset*.015)+1)%1;
+    const swing=unit((step-.6)/.4),lift=walk?sin(PI*swing)**2:0;
+    const stride=walk?(step<.6?step/.3-1:cos(PI*swing)):0;
+    const idle=sin(m+(s>0?PI:0)+PI*n+offset*.2)*(rest?.003:.036);
+    const gait=idle+offset*.68,rise=(rest?0:max(0,cos(m+n*PI))*.057)+sin(n*4.1+s+(Number(b.id)||3));
     const oy=sy+th*(front?.38:backleg?1.31:.92);
-    if(diving&&backleg){oar(26,oy,gait);continue}
-    if(frog&&backleg){fatFemur(23,oy,gait,s);continue}
+    if(diving&&backleg){oar(26,oy,gait+stride*.89);continue}
+    if(frog&&backleg){fatFemur(23,oy,gait+stride*.98,s);continue}
     const ox=fly?22:swift?23:longhorn?18:min(28,w+(J?2:thin?6:3));
-    const b1x=ox+(front?3:backleg?0:-.6)+rise*1.4;
-    const b1y=oy+(front?-7.9:backleg?6.7:-1.1)+gait*1.95+s*1.12;
+    let b1x=ox+(front?3:backleg?0:-.6)+rise*1.4;
+    let b1y=oy+(front?-7.9:backleg?6.7:-1.1)+gait*1.95+s*1.12;
     let b2x=b1x+(front?8.68:backleg?7.6:10.7)+rise*1.3-(block?4:0);
-    let b2y=b1y+(front?-14:backleg?15.2:8.3)+gait*3+sidewave+(lash&&front?-5:block&&front?3:0);
+    let b2y=b1y+(front?-14:backleg?15.2:8.3)+gait*3+sidewave*(walk||rest?0:1)+(lash&&front?-5:block&&front?3:0);
     if(fly){b2x-=2.5;b2y+=front?8:backleg?2:6}
     if(swift){b2x+=4;b2y+=front?4:backleg?9:2}
     if(diving){b2x-=5;b2y+=front?5:4}
@@ -422,11 +483,52 @@ const beetlePlate=(()=>{
     if(B&&front)b2y+=3.62;
     if(big&&backleg)b2x-=3.5;
     b2y=min(98.1,max(12.2,b2y+offset*1.8));b2x=min(40,b2x+offset*1.72+(front?1.56:0));
+    const wipe=front?stroke(s):0;
+    let toe=(front?-1.42:backleg?1.22:.57)+offset*.37;
+    if(walk||rest||wipe||alert||eat||sniff){
+     let x=b2x,y2=b2y;
+     if(walk){
+      const span=swift?5.3:fly?2.8:big?3.8:4.4;
+      // A planted foot moves rearward by a constant amount per frame. On the
+      // recovery stroke the tarsus draws inward and the claws curl off the bark.
+      y2+=span*stride;
+      x-=lift*(front?3.1:backleg?3.4:4.6);
+      toe+=lift*(front?.34:backleg?-.43:.43)
+     }else if(rest){
+      x=8+(x-8)*.61;
+      y2=oy+(y2-oy)*.68;
+      toe=front?-2.39:backleg?1.89:1.56;
+     }else if(wipe){
+      const contact=contacts[+(s>0)];
+      if(contact){
+       const wristX=contact.x+8.35,wristY=contact.y+3.7+2.4*sin(m*s);
+       x=mix(x,wristX,wipe);y2=mix(y2,wristY,wipe);
+       toe=mix(toe,-2.87+.24*sin(m*s),wipe)
+      }
+     }else if(alert){
+      x+=(front?3:2)+1.8*startle;
+      y2+=front?-3.9-startle:backleg?2.1:0;
+      toe+=front?.46:backleg?-.31:.12
+     }else if(front&&eat){
+      x-=6.8+.88*bite;
+      y2-=1.3*bite;
+      toe-=.61
+     }else if(front&&sniff){
+      const tap=.5+.5*sin(m+1.47*s);
+      x+=2.81*tap;y2-=4.1*tap;toe-=tap*.26
+     }
+     x=max(12,min(40.5,x));y2=max(10,min(98.1,y2));
+     const [kx,ky]=knee(oy,b1x,b1y,b2x,b2y,x,y2,lift);
+     // Foreshortening when a leg is raised or tucked under the thorax.
+     const amount=rest?.44:walk?.63:alert?.44:wipe?.72*wipe:.52;
+     b1x=mix(b1x,kx,amount)-(rest?5:0);b1y=mix(b1y,ky,amount);
+     b2x=x;b2y=y2
+    }
     shank(8,oy,b1x,b1y,(thin?3.1:G?6.2:5.25),0,s);
     shank(b1x,b1y,b2x,b2y,(thin?2:front&&big?5.55:front?4.18:3.31),n+1,s);
     if(sp==='miyama')oval(b1x*.82,b1y-1,3.02,1.33,'#db932fbd',front?-.2:.16);
     if(diving&&front&&M){oval(b2x,b2y,4.3,4.5,'#150f14');oval(b2x,b2y,3.76,3.75,lin(b2x-4,b2y,b2x+4,b2y,leg[1],leg[4],leg[2]));}
-    let a=(front?-1.42:backleg?1.22:.57)+offset*.37,ex=b2x,ey=b2y;
+    let a=toe,ex=b2x,ey=b2y;
     for(let j=0;j<5;j++){
      const L=(5-j)*.18+(thin?1.56:1.42),dir=a+(front?.115:backleg?-.128:-.147)*j+gait*.13;
      let xx=ex+cos(dir)*L,yy=ey+sin(dir)*L;
@@ -756,9 +858,11 @@ const beetlePlate=(()=>{
    sides(wing);head();shield();crest()
   }
   function jaws(s){
-   if(stag||swift||B||big)palps(s);
+   if(stag||swift||B||big||eat)palps(s);
    bg();tr(0,y+4);sc(hw/14,1);
-   const gap=lash?.18:block?-.044:sin(m)*.014+s*.008;
+   const gap=alert?(stag?.255:.20)+.10*startle:
+    eat?(stag&&M?-.034+.102*bite:-.047+.18*bite):rest?-.034:
+    groom?.015+.05*stroke(s):lash?.18:block?-.044:sin(m)*.014+s*.008;
    tr(8,0);c.rotate(gap);tr(-8,0);
    const L=y-1+long*.22;
    if(M&&stag){
@@ -891,8 +995,14 @@ const beetlePlate=(()=>{
  }
  function hd(b,t=0,pose='',shine=0,size=D){
   if(b.stage&&b.stage!=='adult')return sprite(b,t,!!pose,shine);
+  return frame(b,Math.floor(t*(pose===true||pose==='walk'?12:5)),pose,shine,size)
+ }
+ // An explicit integer phase keeps every joint in sync with a path or a gesture.
+ function frame(b,phase=0,pose='',shine=0,size=D){
+  if(b.stage&&b.stage!=='adult')return sprite(b,phase/3,!!pose,shine);
   pose=pose===true?'walk':pose||'';
-  const shift=round(max(-1,min(1,shine))*2)/2,phase=((Math.floor(t*(pose==='walk'?12:5))%10)+10)%10;
+  phase=((Math.floor(phase)%10)+10)%10;
+  const stops=size<=224?1:2,shift=round(max(-1,min(1,shine))*stops)/stops;
   const k=[size,b.id,b.sp,b.sex,b.jaw,b.variant,...Object.values(b.genes||{}),b.line,b.talent,shift].join('|');
   const f=k+'|'+phase+'|'+pose;
   if(frames.has(f))return touch(frames,f);
@@ -902,6 +1012,7 @@ const beetlePlate=(()=>{
   const e=surface(size);paint(e.getContext('2d',{willReadFrequently:true}),b,phase,pose,shift,plate);
   return keep(frames,f,e,44)
  }
+ hd.frame=frame;
  hd.anatomy=(ctx,b,phase=0,pose='',shine=0)=>paint(ctx,b,phase,pose,shine,'ecdysis');
  return hd
 })();
@@ -912,7 +1023,7 @@ function adultArt(c,b,phase=0,walking=false,shine=0){
  c.restore()
 }
 function sprite(b,t=0,walking=false,shine=0) {
- const adult=b.stage==='adult',step=adult?Math.floor(t*(walking?12:5))%10:Math.floor(t*3)%6;
+ const adult=b.stage==='adult',step=adult?Math.floor(t*(walking===true||walking==='walk'?12:5))%10:Math.floor(t*3)%6;
  const key=[b.id,b.sp,b.stage,b.sex,b.jaw,b.variant,...Object.values(b.genes||{}),b.line,b.talent,step,walking,shine].join(':');
  if(spriteCache.has(key))return spriteCache.get(key);
  const el=document.createElement('canvas');el.width=el.height=112;

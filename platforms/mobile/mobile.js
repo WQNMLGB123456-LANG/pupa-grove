@@ -2,7 +2,7 @@ window.palm = (() => {
  const lan=location.protocol==='http:'&&/^\/[a-f0-9]{24}\/$/.test(location.pathname);
  function intro(){
    return `<section id="palm">
-    <div class="palmHead"><b>蛹 · 林间杯 v11 · 手机版</b><span>${storageOK?reservoir11.status():'请手动备份'}</span></div>
+    <div class="palmHead"><b>蛹 · 林间杯 v12 RC1 · 手机版</b><span>${storageOK?reservoir11.status():'请手动备份'}</span></div>
     <small>${lan?'本页已载入游戏。当前页面可继续玩，重新打开时请在电脑上运行扫码工具。手机和电脑各自存档，换浏览器或网址前请导出。':'本机独立存档。移动文件、清理应用数据或换浏览器前请先备份。'}</small>
     <div class="palmGrid">
      <button class="btn main" id="phoneSave" onclick="exportSave()">导出存档</button>

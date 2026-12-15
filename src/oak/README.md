@@ -21,4 +21,4 @@ node tools/pack.cjs oak
 
 生成的独立分包在 `dist/packages/oak.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · [下载 v11.0.0 独立分包](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/oak.zip)
+[全部模块](../../docs/模块索引.md) · 本地候选版 v12.0.0-rc.1

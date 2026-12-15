@@ -1,0 +1,142 @@
+'use strict';
+// Run after building the game. Optional V11_GAME exercises the original export path.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+const game = process.env.GAMEPATH || path.join(__dirname, '..', 'dist', '蛹·林间杯.html');
+const settings = '[aria-label="设置与玩法"]';
+const errors = [];
+
+async function enter(browser, filename) {
+  assert.ok(fs.existsSync(filename), '找不到游戏文件 ' + filename);
+  const p = await browser.newPage({
+    viewport: { width: 1366, height: 920 }, hasTouch: true, offline: true,
+    acceptDownloads: true, reducedMotion: 'no-preference',
+  });
+  p.setDefaultTimeout(12000);
+  p.on('pageerror', e => errors.push(e.message));
+  await p.goto(pathToFileURL(path.resolve(filename)).href);
+  await pause(p);
+  return p;
+}
+async function pause(p) {
+  await p.click('#rate70');
+  await p.waitForSelector('#rate70.active');
+}
+async function oldSave(browser) {
+  const old = await enter(browser, process.env.V11_GAME);
+  await old.click(settings);
+  const [download] = await Promise.all([
+    old.waitForEvent('download'),
+    old.getByRole('button', { name: '导出存档', exact: true }).first().click(),
+  ]);
+  const buffer = fs.readFileSync(await download.path());
+  await download.delete();
+  await old.close();
+  assert.ok(JSON.parse(buffer).data.list.every(b => !b.habits12), 'V11_GAME 应指向旧版');
+  return buffer;
+}
+const identity = b => [b.id, b.name, b.sp, b.quirk, b.stage, b.food, b.energy];
+async function migration(p, buffer) {
+  const data = JSON.parse(buffer).data;
+  await p.click(settings);
+  await p.setInputFiles('#upload', { name: 'old.json', mimeType: 'application/json', buffer });
+  await p.getByRole('button', { name: '确认导入', exact: true }).click();
+  await pause(p);
+  const list = await p.evaluate(() => S.list);
+  assert.deepEqual(list.map(identity), data.list.map(identity));
+  assert.ok(list.every(b => b.habits12 && b.observed12 && Array.isArray(b.memories12)));
+  console.log('PASS  从 v11 页面导出并导入，保留原有个体、性格及照料状态');
+}
+async function model(p) {
+  const check = await p.evaluate(() => {
+    const b = get(1);
+    const test = { ...b, quirk: '<invalid>', habits12: { days: -9, fed: 1e30, bad: '!' } };
+    habits12.ensure(test);
+    const probe = { ...b, hum: 70, energy: 98, food: 85 };
+    const quiet = habits12.react({ ...probe, quirk: '胆小' }, 'shade');
+    const bold = habits12.react({ ...probe, quirk: '好斗' }, 'shade');
+    const hungry = habits12.react({ ...probe, food: 0 }, 'scent');
+    const first = habits12.choose(probe, 4);
+    const second = habits12.choose(JSON.parse(JSON.stringify(probe)), 4);
+    return [new Set(characters).size, characters.includes(test.quirk), test.habits12.days,
+      test.habits12.fed, 'bad' in test.habits12, quiet.stance, bold.stance, hungry.stance, first, second];
+  });
+  assert.ok(check[0] >= 10);
+  assert.deepEqual(check.slice(1, 8), [true, 0, 0, false, 'rest', 'alert', 'sniff']);
+  assert.deepEqual(check[8], check[9]);
+  console.log('PASS  性格差异、异常字段清洗、缺食反馈、行为选择可重现');
+}
+const resources = p => p.evaluate(() => [S.time, S.cash, ...S.list.map(b => [b.id,b.food,b.hum,b.energy,b.age,b.quirk])]);
+const marks = p => p.evaluate(() => {
+  const b = get(1);
+  return [b.observed12, b.memories12.filter(r => r.title.startsWith('首次观察')), habits12.describe(b)];
+});
+async function layout(p, selectors) {
+  const overflow = await p.evaluate(s => [document.documentElement, ...document.querySelectorAll(s)]
+    .filter(el => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2)
+    .map(el => [el.tagName, el.className, el.scrollWidth, el.clientWidth]), selectors);
+  assert.deepEqual(overflow, [], '发现横向溢出');
+}
+async function observe(p) {
+  const before = await resources(p);
+  await p.click('.hit7[data-no="1"]');
+  for (const width of [1366, 390, 320]) {
+    await p.setViewportSize({ width, height: 844 });
+    await p.waitForSelector('#mark12');
+    await layout(p, '.deck,.observePane12,.watchControls12,.stamps12,.watchLabel12');
+  }
+  for (const cue of ['air','shade','scent']) {
+    await p.tap('#cue12-' + cue);
+    await p.waitForSelector('#cue12-' + cue + '.pressed12');
+    assert.equal(await p.evaluate(() => living12.current(cur()).cue.type), cue);
+  }
+  // Synchronous local animation steps avoid depending on the host frame rate.
+  const sequence = await p.evaluate(() => {
+    const b = cur(), start = seconds();
+    const poses = [];
+    for (let n = 0; n < 300; n++) {
+      const pose = living12.sample(b, start + n / 20);
+      if (!Number.isFinite(pose.x + pose.y + pose.ang)) throw Error('运动坐标无效');
+      if (poses.at(-1) !== pose.stance) poses.push(pose.stance);
+      if (pose.stance === 'eat') {
+        observation12.sync(b,pose);
+        document.getElementById('mark12').click();
+        document.getElementById('mark12').click();
+        return { poses, x: pose.x, cue: pose.cue?.type };
+      }
+    }
+    return { poses };
+  });
+  assert.equal(sequence.cue, 'scent', JSON.stringify(sequence));
+  assert.ok(sequence.x > 220, '取食应发生在食碟旁');
+  await p.waitForSelector('.fieldNotes12');
+  await layout(p, '.fieldNotes12,.notesItems12');
+  const recorded = await marks(p);
+  assert.deepEqual(recorded[0], { eat: before[0] });
+  assert.equal(recorded[1].length, 1, '重复点击不能增加记录');
+  await p.locator('.fieldNotes12').getByRole('button', { name:'生命履历' }).click();
+  await p.waitForSelector('.mbBook12');
+  assert.match(await p.innerText('.mbBook12'), /首次观察.*取食/);
+  assert.deepEqual(await resources(p), before, '暂停时观察不能推进模拟或消耗资源');
+  await p.reload();
+  await pause(p);
+  assert.deepEqual(await marks(p), recorded);
+  assert.deepEqual(await resources(p), before);
+  await layout(p, '#roomStage');
+  console.log('PASS  窄屏触控、三种刺激、逐步到达食碟、记录幂等、履历与存档回读');
+}
+async function main() {
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
+  try {
+    const old = process.env.V11_GAME ? await oldSave(browser) : null;
+    const p = await enter(browser, game);
+    if (old) await migration(p, old);
+    await model(p);
+    await observe(p);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+}
+main().catch(e => { console.error(e); process.exitCode = 1; });

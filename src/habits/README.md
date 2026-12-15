@@ -1,0 +1,24 @@
+# 性格与生活习惯
+
+保留个体性情，用幼期经历、遗传、昼夜与照料状态选择动作及互动反应。
+
+## 维护文件
+
+ - [habits.js](./habits.js)
+
+## 关联功能
+
+[遗传与子代抽取](../../src/genetics/) · [自主活动与足迹](../../src/living/) · [时间流逝与自动巡箱](../../src/clock/)
+
+## 更新与测试
+
+将分包解压到同版本项目的根目录，保留内部路径。修改后在根目录运行以下命令。
+
+```sh
+node tools/build.cjs
+node tools/pack.cjs habits
+```
+
+生成的独立分包在 `dist/packages/habits.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
+
+[全部模块](../../docs/模块索引.md) · 本地候选版 v12.0.0-rc.1

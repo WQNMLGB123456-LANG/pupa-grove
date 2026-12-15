@@ -6,7 +6,7 @@ function careFor(kind){
  if(kind==='feed'){b.food=100;b.energy=clamp(b.energy+4);msg=adult(b)?spec(b).food==='虫食'?'补了虫食。它朝食碟爬去。':spec(b).food==='叶食'?'补了几片鲜叶，它正朝食碟移动。':'换上了新果冻，它正朝食碟爬去。':`补足了${foodName(b)}。它开始慢慢取食。`}
  if(kind==='mist'){b.hum=clamp(b.hum+14);msg=`沿箱壁喷雾，湿度升到 ${b.hum}%。${wet(b)>0?'水汽有点重，通通风吧。':wet(b)<0?'还偏干，可以再补一次。':'水珠挂在箱壁上。'}`}
  if(kind==='air'){b.hum=clamp(b.hum-12);msg=`敞开通风口，湿度降到 ${b.hum}%。`}
- log(b,msg);closeBox();effect(kind);render();
+ log(b,msg);closeBox();effect(kind);if(kind==='feed'&&adult(b))living12.react(b,'feed');render();
  $('observation').textContent=msg;
  if(kind==='feed'&&adult(b))$('doing').textContent='靠近食碟';
  const stamp=since;

@@ -66,7 +66,7 @@ function render(){
  </div>${heritage.meter(b,true)}<div class="observe" id="observation">${!ready&&(wet(b)||heat(b))&&care(b)!=='待喂食'&&b.stage!=='adult'?`箱内${wetText|| (heat(b)>0?'偏热':'偏冷')}，先调整环境，别直接碰它。`:desc}</div>
  <div class="actions">${ready?button('守候羽化','broodFilm.emerge()','au'):canEat(b)?button(icon('bowl')+feed,`careFor('feed')`,'main',b.food>=96):button(icon('zoom')+'观察','inspect()','main')}${button(icon('drop')+'喷雾',`careFor('mist')`,'',b.hum>=sp.wet[1]-2)}${button(icon('care')+'环境','environment()')}</div>`;
  }else{$('viewtop').innerHTML=$('viewbottom').innerHTML='';$('info').innerHTML='<h2>饲育架空了</h2><p>去野外看看，或从虫铺接回一只幼虫。</p>'+button('出门野采','wildTrip()','main')+button('逛虫铺','storeFront()')}
- renderRack();studio.mount();$('lifeAlert8').innerHTML=heritage.banner();
+ renderRack();studio.mount();observation12.near(studio.room()?null:b);$('lifeAlert8').innerHTML=heritage.banner();
  $('foot').innerHTML=`${icon('book')}<span>${!S.time&&S.events.length===7?'点虫体近看，点食碟投喂。试着轻点树皮，看看不同性情的虫怎么回应。':esc(S.events[0]?.name)+'　'+esc(S.events[0]?.msg)}</span><button onclick="journal()" class="end">${icon('clock')} ${reservoir11.status()}</button>`
 }
 function renderRack(){
@@ -85,6 +85,6 @@ $('scene').onclick=e=>{
  const p=pose(b,seconds());
  if(adult(b)&&Math.hypot(x-308,y-92)<25)careFor('feed');
  else if(!adult(b))broodFilm.open(b.id);else if(Math.hypot(x-p.x,y-p.y)<.395*p.d)inspect();
- else explore(b,p,x,y)
+ else observation12.respond('tap',{x,y})
 };
 document.addEventListener('keydown',e=>{if($('modal').open)return;if(e.key==='ArrowRight')cycleBug(1);if(e.key==='ArrowLeft')cycleBug(-1)});

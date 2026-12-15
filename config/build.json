@@ -93,7 +93,11 @@
       "src/rooms/space11.js",
       "src/saves/reservoir.js"
     ],
-    "src/pair/pair11.js"
+    "src/pair/pair11.js",
+    "src/habits/habits.js",
+    "src/living/living.js",
+    "src/observation/observation.js",
+    "src/memories/memories.js"
   ],
   "css": [
     "src/shell/upgrade.css",
@@ -126,6 +130,8 @@
     "src/attack/attack11.css",
     "src/press/press11.css",
     "src/rooms/space11.css",
-    "src/pair/pair11.css"
+    "src/pair/pair11.css",
+    "src/observation/observation.css",
+    "src/memories/memories.css"
   ]
 }

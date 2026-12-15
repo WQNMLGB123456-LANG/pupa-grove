@@ -15,6 +15,7 @@ npx playwright install chromium
 
 ```sh
 node tests/smoke.cjs
+node tests/life.cjs
 ```
 
 每组检查成功会输出 `PASS`。失败时脚本打印出错位置并以非零状态退出。测试不写入仓库文件。
@@ -23,6 +24,7 @@ node tests/smoke.cjs
 
 | 可选环境变量 | 用途 |
 | --- | --- |
+| `V11_GAME` | 给 `life.cjs` 指定 v11 单文件网页，自动打开旧版导出 JSON，再导入目标网页。留空则检查新开局。 |
 | `GAMEPATH` | 要测试的本地游戏网页路径。相对路径从运行命令的目录解析。 |
 | `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` | 已有 Chromium 可执行文件的路径。留空则使用 Playwright 配套的 Chromium。 |
 
@@ -31,6 +33,7 @@ node tests/smoke.cjs
 ```powershell
 $env:GAMEPATH = 'dist/候选版本.html'
 node tests/smoke.cjs
+node tests/life.cjs
 ```
 
 ## 检查内容
@@ -42,6 +45,8 @@ node tests/smoke.cjs
 | `demonstration` | 核对招式选单的品种数量，切换到蛙腿叶甲，比较拖动进度条前后的画面，检查雌雄切换。 |
 | `training` | 用键盘和鼠标逐一完成双重交锋、封堵退路、闪身反制、挑角翻身、爆发连打。检查得分范围、挑角分项和连打重复按键过滤。 |
 
-脚本最后检查训练是否改变虫币、容量或甲虫状态，并检查页面未捕获的脚本异常。此测试覆盖桌面 Chromium 和窄屏布局，鸿蒙真机操作、画面质感、长期平衡和安装流程需要另外验证。
+`life.cjs` 检查性格、三种观察互动、取食、记录去重和生命履历，核对暂停时钟时的资源变化、存档回读以及窄屏布局。
+
+冒烟测试最后检查训练是否改变虫币、容量或甲虫状态，并检查页面未捕获的脚本异常。此测试覆盖桌面 Chromium 和窄屏布局，鸿蒙真机操作、画面质感、长期平衡和安装流程需要另外验证。
 
 调整开局配置、扩建价格、游戏按键或界面命名后，请同步检查对应函数里的预期值。训练使用真实时间，运行期间请勿挂起计算机。

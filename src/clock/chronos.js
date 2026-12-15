@@ -17,6 +17,7 @@ const chronos=(()=>{
    if(!Object.keys(b.history7).length)b.history7={};
    if(b.gen>0&&b.origin==='自育')b.history7.egg=Math.max(0,b.born);
    b.star=!!b.star;b.manual7=!!b.manual7;b.pin7=Number.isFinite(b.pin7)?b.pin7:null;
+   habits12.ensure(b);memories12.ensure(b,s);observation12.ensure(b,s);
   }
  }
  function init(cold){

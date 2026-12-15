@@ -6,15 +6,15 @@ using System.Diagnostics;
 using System.Windows.Forms;
 using Microsoft.Win32;
 [assembly:AssemblyTitle("蛹 · 林间杯")]
-[assembly:AssemblyDescription("v11 · 离线试玩版")]
+[assembly:AssemblyDescription("v12-rc1 · 离线试玩版")]
 [assembly:AssemblyProduct("蛹 · 林间杯")]
-[assembly:AssemblyVersion("11.0.0.0")]
-[assembly:AssemblyFileVersion("11.0.0.0")]
+[assembly:AssemblyVersion("12.0.0.0")]
+[assembly:AssemblyFileVersion("12.0.0.0")]
 
 sealed class Home {
-    internal const string Title="蛹 · 林间杯", Version="11.0", LinkName="蛹·林间杯.lnk";
-    internal const string Key=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\PupaGrove.ForestCup",
-        Marker="PupaGrove.ForestCup.9E40875919AA", App="PupaGrove.exe", Game="index.html", Readme="玩法说明.txt", Stamp="pupagrove.id";
+    internal const string Title="蛹 · 林间杯", Version="12.0", LinkName="蛹·林间杯-v12-rc1.lnk";
+    internal const string Key=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\PupaGrove.ForestCup.RC12",
+        Marker="PupaGrove.ForestCup.RC12.9E40875919AA", App="PupaGrove.exe", Game="index.html", Readme="玩法说明.txt", Stamp="pupagrove.id";
     internal static readonly string[] Files={Game,Readme,App,Stamp};
     internal readonly string Root,Start,Desktop;
     internal bool ProtectedRegistry;
@@ -23,7 +23,7 @@ sealed class Home {
         if(String.IsNullOrWhiteSpace(path)||!Path.IsPathRooted(path))throw new IOException("未找到当前用户的 Windows 文件夹。");
         return path;
     }
-    public Home():this(Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData),"Programs","PupaGrove"), Folder(Environment.SpecialFolder.Programs),Folder(Environment.SpecialFolder.DesktopDirectory),true) {}
+    public Home():this(Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData),"Programs","PupaGrove-v12-rc1"), Folder(Environment.SpecialFolder.Programs),Folder(Environment.SpecialFolder.DesktopDirectory),true) {}
     internal Home(string root,string menu,string desktop,bool currentUser){
         Root=Path.GetFullPath(root);Start=Path.Combine(menu,LinkName);Desktop=Path.Combine(desktop,LinkName);ProtectedRegistry=currentUser;
     }
@@ -79,7 +79,7 @@ sealed class Home {
                 }
                 if(add){
                     shortcut.TargetPath=Local(App);shortcut.Arguments="";shortcut.WorkingDirectory=Root;
-                    shortcut.Description=Title+"　v11";shortcut.IconLocation=Local(App)+",0";
+                    shortcut.Description=Title+"　v12-rc1";shortcut.IconLocation=Local(App)+",0";
                     shortcut.Save();
                 }else File.Delete(path);
                 return true;
@@ -89,7 +89,7 @@ sealed class Home {
     internal void Register() {
         if(!ProtectedRegistry)return;
         using(RegistryKey k=Registry.CurrentUser.CreateSubKey(Key)) {
-            k.SetValue("DisplayName",Title+"（v11）");
+            k.SetValue("DisplayName",Title+"（v12-rc1）");
             k.SetValue("InstallLocation",Root);
             k.SetValue("DisplayVersion",Version);
             k.SetValue("UninstallString","\""+Local(App)+"\" /uninstall");

@@ -1,13 +1,13 @@
 const life=['egg','L1','L2','L3','pupa','ready','adult'], dur=[3,3,4,8,4,0], labels=['卵','一龄幼虫','二龄幼虫','三龄幼虫','蛹','待羽化','成虫'];
 const ticks=b=>life.indexOf(b.stage),adult=b=>b?.stage==='adult',grub=b=>b.stage[0]==='L',canEat=b=>adult(b)||grub(b),label=b=>labels[ticks(b)],spec=b=>SP[b.sp],sex=b=>!adult(b)&&!b.sexed?'':b.sex==='M'?'♂':'♀';
 const foodName=b=>spec(b).food==='虫食'?'虫食':adult(b)?spec(b).food:spec(b).sub;
-const geneKeys=['c','g','y','h','p'],traits=['健壮','灵巧','强颚','先驱','磐根','耐劳','洞察','韧性','守势','破阵','追击','反扑','蓄锐','后劲','汲取','蛰伏'],characters=['好奇','谨慎','贪吃','好动'];
+const geneKeys=['c','g','y','h','p'],traits=['健壮','灵巧','强颚','先驱','磐根','耐劳','洞察','韧性','守势','破阵','追击','反扑','蓄锐','后劲','汲取','蛰伏'],characters=['好奇','谨慎','贪吃','好动','好斗','胆小','慵懒','固执','机敏','孤僻'];
 const nick=['小栗','花卷','山岚','乌梅','麦芽','青豆','雾松','麻薯','晚星','春笋','金橘','秋水','蓝莓','苔米','薄荷','松子','阿福','月光','琥珀','焦糖'];
 const KEY='pupa_grove_v2';
 let S,storageOK=true;
 function save(){reservoir11.write()}
 const get=id=>S.list.find(b=>b.id===id),cur=()=>get(S.focus),day=()=>1+Math.floor((S.time+1)/2),light=()=>S.time%2===1,clock=()=>light()?'07:00':'19:00',now=()=>`第 ${day()} 天 ${clock()}`,funds=n=>S.cash>=n,space=()=>S.cap-S.list.filter(b=>b.reserve9!==true).length;
-function log(b,msg){const r={date:now(),id:b?.id||0,name:b?.name||'饲育室',msg};S.events.unshift(r);S.events.length=Math.min(S.events.length,320);if(b){b.notes.unshift({...r});if(b.notes.length>55)b.notes.pop()}}
+function log(b,msg){const r={date:now(),id:b?.id||0,name:b?.name||'饲育室',msg};S.events.unshift(r);S.events.length=Math.min(S.events.length,320);if(b){b.notes.unshift({...r});if(b.notes.length>55)b.notes.pop();memories12.onLog(b,msg)}}
 function basic(){return {c:'BB',g:'GG',y:'YY',h:'NN',p:'NN',size:[1,1,1,1,1,1]}}
 function wild(){let g={c:pick(['Br','Br','rr','BB']),g:pick(['Gg','Gg','gg','GG']),y:pick(['Yy','Yy','yy','YY']),size:Array.from({length:6},()=>rand(3))}; if(g.c+g.g+g.y==='BBGGYY')g.y='Yy';return g}
 function potential(g){return g.size.reduce((a,b)=>a+b,0)}
@@ -16,7 +16,7 @@ function make(sp,stage,over={}){
  if(adult(b)&&!b.mm)b.mm=sizeOf(b);
  return b
 }
-function keep(b,msg){heritage.start(b);b.star=!!b.star;b.manual7=false;b.pin7=null;b.history7={[b.stage]:S.time};S.list.push(b);if(adult(b))discover(b);if(b.origin==='野采'&&S.league){S.league.caught++;S.league.best=Math.max(S.league.best,b.wildQuality||0)}log(b,msg||`${b.source} · 入住${spec(b).box}，${label(b)}。`);return b}
+function keep(b,msg){heritage.start(b);b.star=!!b.star;b.manual7=false;b.pin7=null;b.history7={[b.stage]:S.time};S.list.push(b);habits12.ensure(b);memories12.ensure(b,S);observation12.ensure(b,S);if(adult(b))discover(b);if(b.origin==='野采'&&S.league){S.league.caught++;S.league.best=Math.max(S.league.best,b.wildQuality||0)}log(b,msg||`${b.source} · 入住${spec(b).box}，${label(b)}。`);return b}
 function first(){
  S={list:[],hatch10:{seed:rand(4294967296)},next:1,focus:1,cap:16,cash:920,time:0,events:[],walk:-1,archive:[],price:{rain:100,flat:100,rhino:100,bomb:100},audio:false};initializeRound(S);
  startMarket(S,true);
