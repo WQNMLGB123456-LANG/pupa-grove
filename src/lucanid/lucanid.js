@@ -34,7 +34,7 @@ const lucanid17=(()=>{
   gold:[[0,1,0,1],[.163,1.155,-.009,.958],[.381,1.31,-.022,.868],[.57,1.375,-.014,.731],
    [.74,1.391,.011,.653],[.865,1.378,.044,.612],[.946,1.299,.087,.426],[1,1.195,.142,.009]]
  };
- const degree=b=>min(1,max(0,((b.jaw||5)-1)/8));
+ const degree=b=>proportion18.read(b).grade;
  function curve(b,L,bx,R){
   const q=degree(b),sp=b.sp,short=sp==='saw'?.92:sp==='giraffe'?.54:sp==='elk'?.41:sp==='metal'?.68:.2;
   const bent=1-short*max(0,1-q*1.8),lift=.68+q*.49;

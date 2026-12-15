@@ -26,6 +26,7 @@ node tests/sumo3d.cjs
 node tests/contact16.cjs
 node tests/home16.cjs
 node tests/atlas17.cjs
+node tests/macro18.cjs
 ```
 
 每组检查成功会输出 `PASS`。失败时脚本打印出错位置并以非零状态退出。测试不写入仓库文件。
@@ -34,6 +35,7 @@ node tests/atlas17.cjs
 
 | 可选环境变量 | 用途 |
 | --- | --- |
+| `V17_GAME` | 让 `life.cjs` 检查 v17 存档迁移，供 `tools/micrograph.cjs old` 拍摄同机位的旧模型。 |
 | `V16_GAME` | 让 `life.cjs` 检查 v16 存档迁移，供 `tools/atlas.cjs old` 生成原版对照图。 |
 | `V15_GAME` | 让 `life.cjs` 从 v15 网页导出含观察和子代的进度，检查导入和重载。 |
 | `V14_GAME` | 给 `life.cjs` 提供 v14 网页，验证同一套旧档数据导出、导入及重载。 |
@@ -59,6 +61,7 @@ node tests/sumo3d.cjs
 node tests/contact16.cjs
 node tests/home16.cjs
 node tests/atlas17.cjs
+node tests/macro18.cjs
 ```
 
 ## 检查内容
@@ -93,7 +96,7 @@ node tests/atlas17.cjs
 
 `node tests/atlas17.cjs` 检查三种接触变招的轨迹、翻身回正和跌出场地，核对个体擦痕是否落到模型表面、重开是否取消结算、触屏操作和重载是否只记录一次。`contact16.cjs` 另测 312 组不同物种、性别与场地的交锋。
 
-要重做离线图册，先构建当前页面，把环境变量 `V16_GAME` 指向 v16 的离线 HTML，在能运行 WebGL 的 Chromium 上依次执行以下命令。
+要重做 v17 的离线图册，先在 v17 源码中构建该版页面，把环境变量 `V16_GAME` 指向 v16 的离线 HTML，在能运行 WebGL 的 Chromium 上依次执行以下命令。
 
 ```sh
 node tools/atlas.cjs old
@@ -102,3 +105,15 @@ node tools/gallery.cjs
 ```
 
 两次采图使用相同的成年样本、光照和相机方向，并按轮廓调整距离。旧版取雄虫斜视，新版另取雄虫背、侧面和雌虫斜视，共 130 张。图册从三份形态核对文档读取逐种说明，输出到 dist。馆藏和论文图片不参与构建。
+
+## 微观林境
+
+`node tests/macro18.cjs` 核对 26 种甲虫的雌雄和三档体型、六个赛场的起伏、前足借力、实体网格、窄屏触屏操作和存档保护。微距图册另行生成。先构建 v18，将环境变量 `V17_GAME` 指向 v17 的离线 HTML，依次运行下面的命令。
+
+```sh
+node tools/micrograph.cjs new
+node tools/micrograph.cjs old
+node tools/lens.cjs
+```
+
+第一步在 `dist/macro-frames` 中保存 v18 的图像、个体记录和拍摄参数。第二步在 v17 中复用记录和机位。第三步把 26 种甲虫的 286 张游戏渲染图和资料索引嵌入一个可离线打开的 HTML。按「复眼」「甲面」「跗爪」「全身」查看同机位的雄虫对照，按「体型」「雌雄」查看 v18 模型。同机位的四组照片支持滑动对比。体型和雌雄模式按个体轮廓重新取景，金线按本组的体长比例绘制。

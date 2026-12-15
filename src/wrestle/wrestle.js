@@ -45,20 +45,20 @@ const wrestle15=(()=>{
    const drain=recover?landed[1]+.074*abs(sin(rot)):.56*sin(PI*fall)-1.39*ease(fall,.68,1);
    const victory=g.over&&g.won===!n?ease(t,.748,1):0;
    node.position.set(mix(x+g.prev*.0145,land,back),
-    mix(y,.386*r,back)+drain+.07*victory,
+    mix(y,.386*r+(exit?0:foothold18.height(g.venue,land,0)),back)+drain+.07*victory,
     sideways*(1-back)+.38*fall+.176*sin(rot)*flail);
    node.rotation.set(pitch*(1-back)+.33*sin(PI*fall)+.104*victory,
     -s*PI/2+yaw*(1-back)+.41*fall,roll*(1-back)+(recover?rot:-s*rot),'YXZ');
    node.updateMatrixWorld(true);
    const m=node.matrixWorld.elements;
-   const floor=(x,z)=>max(-.76,min(-.145,-(m[13]+m[1]*x+m[9]*z)/max(.2,m[5])));
+   const floor=(x,z)=>foothold18.floor(g.venue,m,x,z);
    const phase=(t*4.1+.5*n+(recover?u*3:0))%1;
    body.update(z,'walk',phase,false);
    body.head.rotation.set(mix(neck,.17*victory,back),bend*(1-back),0);
    for(const [jaw,k] of body.jaws)jaw.rotation.y=-k*mix(gape,.085+.12*victory,back);
    const targets=flail<.12&&back<(exit?.15:1)?contact16.targets(row[n])(s,r):undefined;
    if(targets&&back)for(let j=0;j<6;j++){
-    const f=limbs14.stance(pair[n].b.sp,body.width,j<3?-1:1,j%3),a=targets[j];
+    const f=limbs14.stance(pair[n].b.sp,body.width,j<3?-1:1,j%3,0,body.proportion.leg),a=targets[j];
     a.x=mix(a.x,f.x,back);a.z=mix(a.z,f.z,back);a.y=mix(a.y,floor(a.x,a.z),back)
    }
    const lift=sat((y-.386*r)*1.35)*(1-back);
@@ -96,10 +96,10 @@ const wrestle15=(()=>{
    const open=.043+.04*(1+sin(z*2.9+s));
    const off=front*scale+.363+.035*sin(z*2+s)-shift;
    const level=(.386-.076*sat(brace)+.494*abs(lean)+.008*sin(z*4+s))*scale;
-   node.position.set(mid-s*off,level,slide);
+   node.position.set(mid-s*off,level+foothold18.height(g.venue,mid-s*off,slide),slide);
    node.rotation.set(lean,-s*PI/2+yaw,0,'YXZ');node.updateMatrixWorld(true);
    const m=node.matrixWorld.elements;
-   const floor=(x,z)=>max(-.68,min(-.197,-(m[13]+m[1]*x+m[9]*z)/max(.2,m[5])));
+   const floor=(x,z)=>foothold18.floor(g.venue,m,x,z,-.68,-.197);
    const phase=(z*.51+.5*n)%1;
    body.update(z,'walk',phase,false);body.head.rotation.x+=neck;
    for(const [jaw,k] of body.jaws)jaw.rotation.y-=k*open;

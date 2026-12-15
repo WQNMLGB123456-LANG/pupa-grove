@@ -368,12 +368,14 @@ const ringart15=(()=>{
    return 4.78+.061*sin(a*5+1.2)+.052*sin(9*a)+.035*sin(21*a)+.022*sin(a*34+1)
   }
   function stage(){
-   const bands=[0,.45,.82,.936,.98,1],seg=208;
+   // Subdivide the non-flat portion of the arena to follow the same
+   // height field as the feet. The scored circle and its bevel are unchanged.
+   const bands=[...Array.from({length:39},(_,j)=>.936*j/38),.98,1],seg=208;
    crown.grid(seg,bands.length-1,(u,v,k,j)=>{
     const a=u*tau,t=bands[j],d=(edge(a)-.045)*t,x=cos(a)*d,z=sin(a)*d;
-    const tone=C(0xffffff,j<4?1:j===4?.94:.62);
-    if(j===4&&isWood)tone.multiply(C(0xffd799,1.49));
-    const y=j===5?-.054:j===4?.004:0;
+    const tone=C(0xffffff,j<39?1:j===39?.94:.62);
+    if(j===39&&isWood)tone.multiply(C(0xffd799,1.49));
+    const y=j===40?-.054:j===39?.004:foothold18.height(i,x,z);
     crown.put(x,y,z,tone,.5+x/10.2,.5-z/10.2)
    });
    crown.finish('Playing surface',{map,bumpMap:map,bumpScale:isWood?.123:ice?.026:.076,roughness:rough,metalness:ice?.21:.02});

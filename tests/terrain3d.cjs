@@ -82,7 +82,11 @@ const game=process.env.GAMEPATH||path.join(__dirname,'../dist/蛹·林间杯.htm
     actor.traverse(o=>{if(o.isInstancedMesh)bones.push(o)});
     const fem=named('Femora'),tibia=named('Tibiae'),feel=named('Scape and flagellum');
     check(fem.count===6&&tibia.count===6&&feel.count>=12&&feel.count%2===0,'leg or antenna count');
-    check((named('Pads and swimming blades').count>0)===water,'wrong swimming anatomy');
+    // The shared batch now contains paired tarsal lobes on land species.
+    // Only the diver has two oars, plus two foreleg discs in the male.
+    const nPads=water?(sex==='M'?4:2):sp==='lady'?24:['jewel','frog','rosalia'].includes(sp)?36:0;
+    check(named('Pads and swimming blades').count===nPads,'wrong pad or swimming blade count');
+    check(named('Paired ungues').count===(water?8:12),'wrong terminal claw count');
     if(sp==='rosalia')check(feel.count>=40,'missing longhorn segments');
     if(sp==='herc')check(!!named('thoracic.horns')===(sex==='M'),'horn dimorphism');
     const now=new T.Matrix4();

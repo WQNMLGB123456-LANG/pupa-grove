@@ -153,6 +153,18 @@
     "src/coleoptera/README.md",
     "src/coleoptera/coleoptera.js"
   ],
+  "proportion": [
+    "src/proportion/README.md",
+    "src/proportion/proportion.js"
+  ],
+  "sensory": [
+    "src/sensory/README.md",
+    "src/sensory/sensory.js"
+  ],
+  "surface": [
+    "src/surface/README.md",
+    "src/surface/surface.js"
+  ],
   "chitin": [
     "src/chitin/README.md",
     "src/chitin/chitin.js"
@@ -294,6 +306,10 @@
   "ringart": [
     "src/ringart/README.md",
     "src/ringart/ringart.js"
+  ],
+  "foothold": [
+    "src/foothold/README.md",
+    "src/foothold/foothold.js"
   ],
   "contact": [
     "src/contact/README.md",
@@ -478,6 +494,7 @@
     "tests/ecology.cjs",
     "tests/home16.cjs",
     "tests/life.cjs",
+    "tests/macro18.cjs",
     "tests/morph15.cjs",
     "tests/pedigree.cjs",
     "tests/smoke.cjs",
@@ -515,6 +532,7 @@
     "docs/images/wings.png",
     "docs/三维饲育箱.md",
     "docs/开发指南.md",
+    "docs/微距形态说明.md",
     "docs/成虫寿命参考.md",
     "docs/手机扫码指南.txt",
     "docs/模块索引.md",
@@ -532,6 +550,8 @@
     "tools/check.cjs",
     "tools/gallery.cjs",
     "tools/harmony.cjs",
+    "tools/lens.cjs",
+    "tools/micrograph.cjs",
     "tools/pack.cjs",
     "tools/zip.cjs"
   ]

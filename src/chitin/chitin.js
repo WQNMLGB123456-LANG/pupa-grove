@@ -28,9 +28,11 @@ const chitin14=(()=>{
  const anatomy=sp=>stag.has(sp)?lucanid17:horned.has(sp)?scarab17:coleoptera17;
  function measure(b){
   const [w,h1,h2,t,arch]=anatomy(b.sp).types?.(b.sp)||types[b.sp]||types.rain;
-  const male=b.sex==='M',v=1+((b.variant??3)-3)*.011,hw=(male?h1:h2)*v,tw=t*v,hh=arch*(b.sp==='lady'?.318:.52);
+  const proportion=proportion18.read(b),male=b.sex==='M',v=1+((b.variant??3)-3)*.011;
+  const hw=(male?h1:h2)*v*proportion.head,tw=t*v*proportion.chest,hh=arch*(b.sp==='lady'?.318:.52)*proportion.head;
   const rhino=b.sp==='rhino',deep=horned.has(b.sp),height=arch*(rhino?male?1:1.025:deep?1.163:stag.has(b.sp)?1.055:1.088);
-  return {width:w*v*(male?1:1.022),hw,tw,hh:rhino?.228:hh,arch:height,antenna:[hw*.81,hh*.10,-.272]}
+  return {width:w*v*(male?1:1.022)*proportion.abdomen,hw,tw,hh:rhino?.228*proportion.head:hh,arch:height*proportion.arch,
+   antenna:[hw*.81,hh*.10,-.272],proportion}
  }
  // Visual ageing only. Unstamped catalogue specimens have no life clock.
  // Model rebuilds must neither advance the game nor alter an animal's record.
@@ -49,7 +51,7 @@ const chitin14=(()=>{
  }
  const bell=(a,b,w)=>exp(-(((a-b)/w)**2));
  function create(T,b){
-  const {width:W,hw:H,tw:P,hh,arch:Y,antenna}=measure(b);
+  const {width:W,hw:H,tw:P,hh,arch:Y,antenna,proportion}=measure(b);
   const group=new T.Group(),head=new T.Group();
   group.name='chitin14';head.name='head14';head.position.set(0,.012,-.66);group.add(head);
   const sp=b.sp,male=b.sex==='M',isStag=stag.has(sp),horn=horned.has(sp)&&male,flat=sp==='flat';
@@ -62,7 +64,7 @@ const chitin14=(()=>{
   const tint='#'+(hue[h]||(g.c==='rr'?'b83028':hercules&&!male?'241f1b':hue[sp]||hue.rain));
   const crown=profile.crown||(rhino&&h==='N'?(male?'#311911':'#35231e'):sp==='bomb'?'#e66a19':hercules?'#14100f':['granti','goliath','lady','trident','elk'].includes(sp)?'#252024':sp==='fork'?'#187051':tint);
   const belly=sp==='rain'?'#173b32':sp==='bomb'?'#633319':flat?'#25232a':'#352417';
-  const d=(min(9,max(1,b.jaw||5))-5)/4,jaws=[],sides=[-1,1];
+  const {d}=proportion,jaws=[],sides=[-1,1];
   const dark='#181617',bronze='#674331',cuticle=flat?'#27262b':sp==='rain'?'#232727':sp==='saw'||sp==='elk'?'#5a2417':'#332322';
   let seed=(Math.imul(b.id||0,73939133)^(b.variant||0)*7169)>>>0;
   const identity=seed;
@@ -306,26 +308,14 @@ const chitin14=(()=>{
    const mat=material(metal*(1-.44*fresh),min(1,(base+.082*wear+.12*fresh)/.753),{
     map:texture(c,true),bumpMap:relief,roughnessMap:relief,bumpScale:dynast?(male?.00442:.00481):wing?.00264:.00221
    });
-   // Thin-film hue changes as the viewing angle varies. Keep the original
-   // StandardMaterial lighting model and its shadow/environment support.
-   if(luminous){
-    mat.onBeforeCompile=program=>{
-     program.fragmentShader=program.fragmentShader.replace('#include <opaque_fragment>',`
-      float edge14 = 1.0 - clamp(dot(normal,normalize(vViewPosition)),0.0,1.0);
-      float phase16 = 16.0*sqrt(1.0-.46*edge14*(2.0-edge14));
-      vec3 shift14 = .5+.5*cos(phase16*vec3(.96,1.13,1.35));
-      outgoingLight = outgoingLight*(.68+.64*shift14)+shift14*.052*edge14;
-      #include <opaque_fragment>`)
-    };
-    mat.customProgramCacheKey=()=> 'chitin16.film'
-   }
    api.finish?.({mat,sp,b,h,part,wing,male});
+   surface18.finish({T,mat,sp,b,part,wing,male,h,life,c,r,span,withSeed,rnd});
    return mat
   }
   const ribs=batch(group,'ventral.sclerites',material(.29,.38));
   const rim=batch(group,'elytra.margins',material(.42,.29));
   const hd=batch(head,'head.ridges',material(.36,.32));
-  const hairs=()=>material(.06,.72,{side:T.DoubleSide});
+  const hairs=()=>surface18.finishHair(material(.06,.72,{side:T.DoubleSide}),sp);
   const down=batch(group,'setae',hairs()),beard=batch(head,'facial.setae',hairs());
   const plate=batch(group,'elytra',shell('wing')),thorax=batch(group,'pronotum',shell('thorax'));
   const headMat=shell('head'),face=batch(head,'head',headMat);
@@ -505,7 +495,7 @@ const chitin14=(()=>{
    [.41,.939,.07,.264],[.66,.845,.041,.204],[.82,.609,.015,.141],[.951,.28,.012,.051],[.99,.008,0,.012]];
   rim.grid(36,48,(u,t)=>{
    const [z,w,y,m]=spline(inner,t),a=u*TAU,k=cos(a);
-   const upper=(z<-.18?P:W);
+   const upper=(z<-.18?P:W)*surface18.lining(sp,z,k);
    return [[upper*w*sin(a),y*(Y/.43)+k*(k>0?m*Y/.43:min(m,.2)),z],shade(lining,.45+.32*(1+k))]
   });
   rim.oval([0,.015,-.698],[H*.909,min(.189,hh*.87),.145],shade(crown,.37),26,15);
@@ -628,39 +618,10 @@ const chitin14=(()=>{
     beard.hair([s*H*x,-.025-hh*.819*k,z],[s*.009,-.009-rnd()*.009,-.009-.014*rnd()],amber,.0014)
    }
   }
-  // Each eye sits in a dark socket. Convex facets are independent six-sided
-  // islands laid along the ellipsoid, rather than dots in a flat image.
-  const eye=batch(head,'compound.eyes',material(.21,.125)),omma=batch(head,'ommatidia',material(.28,.144));
-  const palps=[];
+  const sensoria=sensory18.create({T,b,sp,male,H,hh,head,batch,material,hd,beard,shade,mix,cuticle,crown,bronze,antenna,focus,isStag});
   const jawLengths=lucanid17.lengths;
   let reach=isStag&&male?jawLengths[sp]*(1+d*.202):sp==='tiger'?.282:isStag?.173:.088;
   for(const s of sides){
-   const bigEye=sp==='tiger'?1.46:sp==='bomb'||sp==='rosalia'?1.16:focus?1.096:1;
-   const ox=H*(focus?.979:.963),oy=focus?.026:.021,oz=focus?-.168:-.164,rx=.054*bigEye,ry=.062*bigEye,rz=.082*bigEye;
-   hd.oval([s*(ox-.023),oy,oz],[rx*1.154,ry*1.09,rz*1.087],shade(crown,.22),19,12);
-   eye.oval([s*ox,oy,oz],[rx,ry,rz],'#100e12',24,16);
-   for(let j=-7;j<=7;j++)for(let i=-6;i<=6;i++){
-    const u0=(i+(j&1)*.5)*.146,v0=j*.098;
-    if(u0*u0+v0*v0>.803)continue;
-    const p=(u,v,h=0)=>[s*(ox+rx*sqrt(max(0,1-u*u-v*v))+h),oy+u*ry,oz+v*rz];
-    const col=mix('#0a0b0d','#38291c',rnd()*.45);
-    omma.grid(6,1,(f,k)=>{
-     const a=f*TAU,r=k?.068:0;
-     return [p(u0+r*cos(a),v0+.818*r*sin(a),k?.00019:.00088),k?col:shade(col,1.33)]
-    },s<0)
-   }
-   if(isStag||horned.has(sp)){
-    if(focus){
-     for(const k of [-1,1]){
-      const rim=Array.from({length:19},(_,j)=>{
-       const a=PI*j/18;
-       return [s*(ox+rx*.48),oy+k*ry*.92*sin(a),oz+rz*.92*cos(a),.007+.004*sin(a)]
-      });
-      hd.sweep(rim,mix(cuticle,crown,.14),7,24)
-     }
-    }
-    hd.sweep([[s*(ox-.06),.032,oz-.108,.033],[s*(ox+.031),.03,oz-.072,.021],[s*(ox+.062),.022,oz+.012,.01],[s*(ox+.051),.024,oz+.024,.001]],mix(cuticle,crown,.24),9,9,.49)
-   }
    hd.oval([s*antenna[0],antenna[1],antenna[2]],[.043,.042,.048],cuticle);
    const hinge=new T.Group();head.add(hinge);hinge.name='mandible'+s;
    const long=isStag&&male,tiger=sp==='tiger',hook=long||tiger;
@@ -716,20 +677,6 @@ const chitin14=(()=>{
    for(let i=0;i<(long?75:24);i++){
     const [x,y,z,r]=spline(points,.137+rnd()*.59);
     brush.hair([x-s*r*.878,y+r*.277,z],[-s*(.012+rnd()*.028),rnd()*.012,-.011-rnd()*.012],'#c18f56',.0013)
-   }
-   // Paired labial and maxillary palpi, attached under the clypeus.
-   const palp=new T.Group();head.add(palp);palp.position.set(s*.051,-.068,-.332);
-   const lips=batch(palp,'maxilla',material(.22,.4));palps.push([palp,s]);
-   lips.oval([0,-.004,0],[.034,.025,.052],bronze,10,7);
-   for(const step of [0,1]){
-    const a=step?.024:-.022,k=step?1:.67;
-    const pts=[[a*s,0,.01,.019],[(a+.025)*s,-.019,-.054*k,.011],[(a+.028)*s,-.011,-.079*k,.008],[a*s,.008,-.105*k,.004]];
-    lips.sweep(pts,bronze,8,10);
-    lips.oval([(a+.025)*s,-.019,-.054*k],[.012,.012,.012],cuticle,9,5);
-    lips.oval([a*s,.008,-.105*k],[.009,.012,.018],'#9d693d',9,6)
-   }
-   for(let i=0;i<51;i++){
-    const x=.062*rnd();beard.hair([s*x,-.041-rnd()*.036,-.355],[(rnd()-.5)*.009,.005+rnd()*.014,-(.036+rnd()*.044)],'#caa25b',.00121)
    }
   }
   // Cephalic horns follow the head. Thoracic horns stay fixed to the
@@ -805,12 +752,11 @@ const chitin14=(()=>{
     const gape=held?.069:sniff?.125+.063*sin(t*4.09):dig?.127+.082*cos(2*p+.78):quiet?.009+.006*cycle:swim||squeeze?.005:.061+.027*sin(p+.51);
     node.rotation.y=-s*gape*(isStag&&male?1:.67);node.rotation.x=.012*cycle*q
    }
-   for(const [node,s] of palps){
-    node.rotation.x=.112*sin(t*6.15+s*.38)*q;node.rotation.y=s*(quiet?.033:.146)*sin(t*8.34+s*.65)*q
-   }
+   sensoria.update(t,pose,phase,held)
   }
   update();
-  return {group,head,antenna,update,width:W,length:2+reach,jaws,condition:life}
+  return {group,head,antenna,update,width:W,length:2+reach,jaws,condition:life,proportion,
+   eye:v3(...sensoria.eye),patch:v3(...cover(-1,.316,.477))}
  }
  // Historical saves have no impact locations. Only successful contact
  // records from played matches can change the individual surface.

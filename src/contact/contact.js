@@ -21,7 +21,7 @@ const contact16=(()=>{
  function shape(b){
   // Spheres along the principal sections. Head, jaw and thoracic horn move
   // about distinct pivots. Positive u is forward (-Z) and w is anatomical X.
-  const m=chitin14.measure(b),sp=b.sp,M=b.sex==='M',D=(clip(b.jaw||5,1,9)-5)/4;
+  const m=chitin14.measure(b),sp=b.sp,M=b.sex==='M',D=m.proportion.d;
   const parts=[],horn=M&&horns.has(sp);
   const fork=sp==='rhino'&&horn,pincer=horn&&(sp==='herc'||sp==='granti');
   const stag=!!jaws[sp]&&M,armed=stag||sp==='tiger';
@@ -44,7 +44,7 @@ const contact16=(()=>{
    function tine(u,h,w,r){
     const bell=(x,a,d)=>Math.exp(-(((x-a)/d)**2));
     h+=.125*bell(u,1.56,.287)-.061*bell(u,1.927,.112);w*=1.27;
-    add(.87+(u-.87)*(1+.104*D),.117+(h-.117)*(1+.061*D),w,r,'horn')}
+    add(.87+(u-.87)*(1+.104*D),.117+(h-.117)*(1+.061*D),w,r*(1+.054*D),'horn')}
    for(const [u,h,r] of [[.98,.34,.12],[1.14,.42,.1],[1.30,.47,.086],[1.46,.54,.083],[1.62,.64,.095]])tine(u,h,0,r);
    for(const s of [-1,1]){
     tine(1.72,.73,.11*s,.076);tine(1.82,.79,.14*s,.065);
@@ -77,7 +77,7 @@ const contact16=(()=>{
    ix:1/(.171*mass*r*r),iy:1/(.44*mass*r*r),iz:1/(.375*mass*r*r),
    x:-s*(r*a.front+.363),y:r*.386,z:0,vx:0,vy:0,vz:0,
    pitch:0,yaw:0,roll:0,wx:0,wy:0,wz:0,neck:0,bend:0,gape:.08,
-   brace:0,slide:0,peak:0,tilt:0,air:0}
+   brace:0,slide:0,peak:0,tilt:0,air:0,braced:0}
  }
  function orient(a){
   const {s,pitch,yaw,roll}=a,cp=cos(pitch),sp=sin(pitch),cy=s*cos(yaw),sy=s*sin(yaw),cr=cos(roll),sr=sin(roll);
@@ -179,14 +179,16 @@ const contact16=(()=>{
   orient(a);project(a);
   let normal=0,slip=0,fall=0;
   for(const f of a.feet){
-   const foot=limbs14.stance(sp,a.m.width,f.side,f.n,a.brace);
+   f.weight=0;
+   const foot=limbs14.stance(sp,a.m.width,f.side,f.n,a.brace,a.m.proportion.leg);
    const w=foot.x*r,u=-foot.z*r;
    const x=a.x+a.U[0]*u+a.W[0]*w,z=a.z+a.U[2]*u+a.W[2]*w;
    const leg=(.386-.078*a.brace+(lift?.126:.016)*thrust+liftFeet)*r;
    const y=a.y-leg+(a.U[1]-lean)*u*.72+(a.W[1]-sway)*w*.71;
    const vz=a.vy+a.wz*(x-a.x)-a.wx*(z-a.z);
-   const load=clip(G-480*y/r-9.7*vz,0,3.7*G)*mass/6;
-   const targetY=max(0,y-.048*r);
+   const floor=foothold18.height(ground,a.offset+x,z);
+   const load=clip(G-480*(y-floor)/r-9.7*vz,0,3.7*G)*mass/6;
+   const targetY=max(floor,y-.048*r);
    const drift=f.contact?hypot(x-f.x,z-f.z):0;
    // A claw stays planted in world space through stance. Unload alternating
    // tripods when there is no reach left. Swinging feet exert no force.
@@ -195,10 +197,10 @@ const contact16=(()=>{
    }else if(!f.phase&&drift>(.208+.045*((f.n+Number(f.side>0))%2))*r){
     f.phase=1;f.startX=f.x;f.startZ=f.z
    }
-   if(!f.phase&&load>0)f.y=0;
+   if(!f.phase&&load>0)f.y=foothold18.height(ground,a.offset+f.x,f.z);
    if(f.phase){
     const u=clip(f.phase/12);
-    f.y=.095*r*sin(Math.PI*u);f.x=lerp(f.startX,x,ease(u,0,1));f.z=lerp(f.startZ,z,ease(u,0,1));
+    f.y=floor+.095*r*sin(Math.PI*u);f.x=lerp(f.startX,x,ease(u,0,1));f.z=lerp(f.startZ,z,ease(u,0,1));
     f.phase=u>=1?0:f.phase+1
    }
    f.contact=load>0;
@@ -216,15 +218,21 @@ const contact16=(()=>{
     f.x-=walk*fx/max(.01,friction*q);f.z-=walk*fz/max(.01,friction*q)
    }
    normal+=weight;
-   force(a,f.x,0,f.z,fx,weight,fz)
+   f.y=foothold18.height(ground,f.x+a.offset,f.z);
+   f.weight=weight;f.shearX=fx;f.shearZ=fz;
+   force(a,f.x,f.y,f.z,fx,weight,fz)
   }
   const planted=clip(normal/(mass*G));
   a.slide+=slip;a.air=fall/6;
   a.fx-=drag*a.vx*mass*planted;a.fz-=drag*a.vz*mass*planted;
   // Body clearance and passive angular damping remain active if feet fold.
   let lowest=0,point=null;
-  for(const p of a.parts)if(p.y-p.radius<lowest){lowest=p.y-p.radius;point=p}
-  if(point)force(a,point.x,0,point.z,0,min(145,max(0,-lowest*1540-24*point.vy))*mass,0);
+  for(const p of a.parts){
+   if(p.y-p.radius>lowest+.05)continue;
+   const gap=p.y-p.radius-foothold18.height(ground,a.offset+p.x,p.z);
+   if(gap<lowest){lowest=gap;point=p}
+  }
+  if(point)force(a,point.x,point.y-point.radius-lowest,point.z,0,min(145,max(0,-lowest*1540-24*point.vy))*mass,0);
   a.tx-=a.wx*(1.65+10*planted)/a.ix;
   a.ty-=a.wy*(1.88+2*planted)/a.iy;
   a.tz-=a.wz*(1.54+9*planted)/a.iz;
@@ -317,18 +325,21 @@ const contact16=(()=>{
  function pose(a){
   return [a.x,a.y,a.z,a.pitch,a.yaw,a.roll,a.neck,a.bend,a.gape,a.brace,a.drive,a.air,...a.feet.flatMap(f=>[f.x,f.y,f.z])]
  }
- function solve({a,b,i,j,left,right,k=i,l=j,venue=0,stance=auto(a,i,k),rival=auto(b,j,l),aim=0,follow=-1}){
+ function solve({a,b,i,j,left,right,k=i,l=j,venue=0,stance=auto(a,i,k),rival=auto(b,j,l),aim=0,follow=-1,offset=0}){
   const A=body(a,1,i,k,left,stance,aim),B=body(b,-1,j,l,right,rival,0);
-  A.follow=follow;
+  A.follow=follow;A.offset=B.offset=offset;
+  for(const m of [A,B])m.y+=foothold18.height(venue,m.x+offset,0);
   const out={frames:[],follow,hit:null,high:0,depth:0,impulse:0,vertical:0,stance,rival,venue,lock:null};
   for(let n=0;n<=192;n++){
    const t=n*dt;
    step(A,t,venue,out.hit);step(B,t,venue,out.hit);
    collide(A,B,t,out);
+   foothold18.brace(A,B,out.hit,t,force,dt);
+   foothold18.brace(B,A,out.hit,t,force,dt);
    if(n%3===0)out.frames.push([pose(A),pose(B)]);
    integrate(A);integrate(B)
   }
-  const stats=m=>({peak:m.peak,tilt:m.tilt,slip:m.slide,mass:m.mass,spin:m.spin});
+  const stats=m=>({peak:m.peak,tilt:m.tilt,slip:m.slide,mass:m.mass,spin:m.spin,braced:m.braced,restOn:m.restOn});
   out.stats=[stats(A),stats(B)];
   const travel=out.hit===null?0:(A.x+B.x-out.origin[0]-out.origin[1])*.5;
   const unseat=m=>min(1,m.peak*1.21+m.tilt*.51);

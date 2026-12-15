@@ -108,7 +108,7 @@ function duelRingBuild(){
  function prepare(g,bonus){
   const {a,b,turn:n,choice:i,actual:j}=g;
   const l=evaluate(a,i,kind(b,j),bonus,-g.pos,n,g.venue,g.sky),r=evaluate(b,j,kind(a,i),rand(4)*4,g.pos,n,g.venue,g.sky);
-  const params={a:a.b,b:b.b,i,j,k:l.k,l:r.k,left:l.score,right:r.score,venue:g.venue,
+  const params={a:a.b,b:b.b,i,j,k:l.k,l:r.k,left:l.score,right:r.score,venue:g.venue,offset:g.pos*.0145,
    stance:g.stance,aim:clamp((g.trial.flick?.report?.yaw||0)*Math.PI/180,-.6,.6)};
   return {params,l,r,physics:contact16.solve(params)}
  }
@@ -117,6 +117,10 @@ function duelRingBuild(){
   const win=physics.margin===0?Math.random()<.5:physics.margin>0;
   const [w,y,wm,ym,ws,ys,direction]=win?[a,b,i,j,l,r,1]:[b,a,j,i,r,l,-1];
   const extra=[];
+  const support={horn:'头角',chest:'前胸',jaw:'大颚',shell:'甲壳',head:'头部'};
+  physics.stats.forEach((v,i)=>{
+   if(v.braced>.03)extra.push((i?'对手':'我方')+'前足借力于'+(i?'我方':'对手')+(support[v.restOn]||'甲壳'))
+  });
   if(physics.follow>=0)extra.push('接触后'+contact16.followups[physics.follow][0]);
   if(a.b.talent==='健壮'&&a.stam-bill(a,i)<100)l.entries.push('健壮回耐');
   if(b.b.talent==='健壮'&&b.stam-bill(b,j)<100)r.entries.push('健壮回耐');
@@ -213,7 +217,9 @@ function duelRingBuild(){
    c.remaining=1750;
    ringSound('impact',0);
    const label={jaw:'大颚',horn:'头角',head:'头部',chest:'胸角',shell:'甲壳'};
-   $('clinch17').hidden=false;
+   const prompt=$('clinch17');prompt.hidden=false;
+   const rect=prompt.getBoundingClientRect();
+   if(rect.bottom>innerHeight-8||rect.top<0)prompt.scrollIntoView({block:'center',behavior:'instant'});
    $('contact17').textContent=label[p.parts[0]]+' 抵住对方'+label[p.parts[1]];
    $('duelMsg').textContent='选择接触后的动作，或保持原招';
   }else c.remaining-=delta;
@@ -248,7 +254,7 @@ function duelRingBuild(){
  }
  function recap(h){
   const p=h.physics;
-  const note=[...h.notes.flat(),...h.extra.filter(a=>/^(挑角多推|满力追推)/.test(a))].join(' · ');
+  const note=[...h.notes.flat(),...h.extra.filter(a=>/^(挑角多推|满力追推|我方前足|对手前足)/.test(a))].join(' · ');
   return `<b class="duel-${h.win?'good':'bad'}">${h.win?'我方':'对手'}${h.amount?'推进 '+h.amount+' 格':'被挡住了'}</b>　${contact16.label(p)} · ${h.trial} +${h.bonus}${note?'　✦ '+esc(note):''}`
  }
  function choose(cup){
@@ -304,7 +310,9 @@ function duelRingBuild(){
   function frame(now){
    if(!camera.connected||!live()){camera.stop();return}
    if(d.clash){
-    clinch(now);camera.paint(now);d.painted=now;
+    const frozen=d.clash.clock>=d.clash.stop;
+    clinch(now);
+    if(!frozen||!d.clash){camera.paint(now);d.painted=now}
     frameId=requestAnimationFrame(frame);return
    }
    if(d.lock&&now-d.launch>=1280*(d.history[0].physics.hit??2)&&!d.impact){d.impact=true;ringSound('impact',d.history[0].notes.flat().length)}

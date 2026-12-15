@@ -1,5 +1,5 @@
 'use strict';
-// Optional V11_GAME, V12_GAME, V13_GAME, V14_GAME, V15_GAME and V16_GAME exercise each older page's own export path.
+// Optional V11_GAME, V12_GAME, V13_GAME, V14_GAME, V15_GAME, V16_GAME and V17_GAME exercise each older page's own export path.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -164,7 +164,7 @@ async function fromV12(browser) {
 async function familySave(browser, version) {
   const old = await enter(browser, process.env['V'+version+'_GAME']);
   const key = 'v'+version;
-  const oldVersion = await old.evaluate(() => typeof lucanid17 !== 'undefined' ? 17 : typeof contact16 !== 'undefined' ? 16 : typeof sumo15 !== 'undefined' ? 15 :
+  const oldVersion = await old.evaluate(() => typeof proportion18 !== 'undefined' ? 18 : typeof lucanid17 !== 'undefined' ? 17 : typeof contact16 !== 'undefined' ? 16 : typeof sumo15 !== 'undefined' ? 15 :
     typeof vivarium14 !== 'undefined' ? 14 : typeof ecology13 !== 'undefined' ? 13 : 0);
   assert.equal(oldVersion,version,'网页版本应为 '+key);
   await old.click('.hit7[data-no="1"]');
@@ -210,7 +210,7 @@ async function familySave(browser, version) {
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
   try {
-    for(const v of [16,15,14,13])if(process.env['V'+v+'_GAME'])await familySave(browser,v);
+    for(const v of [17,16,15,14,13])if(process.env['V'+v+'_GAME'])await familySave(browser,v);
     if (process.env.V12_GAME) await fromV12(browser);
     const old = process.env.V11_GAME ? await oldSave(browser) : null;
     const p = await enter(browser, game);

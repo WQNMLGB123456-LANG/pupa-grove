@@ -25,6 +25,82 @@ const grove14=(()=>{
    const centre=water?1:smooth(hypot(x,z-2)/1.85);
    return (n-.012)*centre+rim*(.11+.11*sin(1.36*z+1.92*x)+.06*cos(x*4+z*3))
   }
+  // Only the load-bearing triangles are indexed: soil, the climbing limb
+  // and the inside of the hollow. Vertical rays through the bore must never
+  // pick the roof. A slanting local -Y ray on a branch can cross several bins.
+  const cells=new Map(),bin=x=>floor(x*3);
+  function register(pos,a,b,c){
+   const x=pos[a],y=pos[a+1],z=pos[a+2];
+   const bx=pos[b]-x,by=pos[b+1]-y,bz=pos[b+2]-z;
+   const cx=pos[c]-x,cy=pos[c+1]-y,cz=pos[c+2]-z;
+   const det=bx*cz-bz*cx;
+   if(abs(det)<1e-9)return;
+   const m=cz/det,n=-cx/det,r=-bz/det,s=bx/det;
+   const face={x,y,z,m,n,r,s,sx:by*m+cy*r,sz:by*n+cy*s,stamp:-1};
+   for(let i=bin(min(x,pos[b],pos[c]));i<=bin(max(x,pos[b],pos[c]));i++)
+    for(let j=bin(min(z,pos[b+2],pos[c+2]));j<=bin(max(z,pos[b+2],pos[c+2]));j++){
+     const k=i+j*128;
+     if(!cells.has(k))cells.set(k,[]);
+     cells.get(k).push(face)
+    }
+  }
+  const unit=V(),lastBase=V(),lastForward=V(),footFrame={toWorld:new T.Matrix4(),toLocal:new T.Matrix4(),clock:0};
+  let sample=0,reference;
+  function contactHeight(x,z){
+   const e=footFrame.toWorld.elements;
+   const ox=e[12]+e[0]*x+e[8]*z,oy=e[13]+e[1]*x+e[9]*z,oz=e[14]+e[2]*x+e[10]*z;
+   const dx=e[4],dy=e[5],dz=e[6],id=++sample;
+   const u=bin(ox-dx),v=bin(ox),w=bin(oz-dz),h=bin(oz);
+   let top=-1;
+   for(let j=min(w,h);j<=max(w,h);j++)for(let i=min(u,v);i<=max(u,v);i++){
+    const list=cells.get(j*128+i);if(!list)continue;
+    for(let k=0;k<list.length;k++){
+     const t=list[k];if(t.stamp===id)continue;
+     t.stamp=id;
+     const slope=dy-dx*t.sx-dz*t.sz;
+     if(abs(slope)<.03)continue;
+     const a=ox-t.x,b=oz-t.z;
+     const y=(t.y-oy+a*t.sx+b*t.sz)/slope;
+     if(y<=top||y>0)continue;
+     const X=a+dx*y,Z=b+dz*y;
+     const f=t.m*X+t.n*Z,g=t.r*X+t.s*Z;
+     if(f>=-1e-6&&g>=-1e-6&&f+g<=1.000001)top=y
+    }
+   }
+   // Out-of-reach ledges use the path's curved reference while the leg
+   // searches for its next foothold. Keep the knee clear of the body.
+   return top===-1?reference(x,z):min(-.07,top)
+  }
+  function footing(p){
+   reference=p.ground;
+   if(water||p.earth||p.buried){sense.frame=null;return p.ground}
+   // A turn in place covers little ground at the thorax but sweeps a
+   // substantial arc at the claws. Increase cadence and aim into the bend.
+   const f=footFrame,dt=p.clock-f.clock;
+   if(!sense.frame||dt<0||dt>.24){
+    f.turn=0;f.extra=0;f.stride=null
+   }else if(dt>0){
+    const turn=Math.asin(min(1,max(-1,lastForward.z*p.fwd.x-lastForward.x*p.fwd.z)));
+    const beat=(p.phase-f.phase+1)%1,extra=1.36*abs(turn);
+    f.extra=(f.extra+extra)%1;
+    f.turn=turn/max(.001,beat+extra);
+    f.stride=lastBase.distanceTo(p.base)/(p.scale*max(.001,beat+extra))
+   }
+   f.phase=p.phase;lastBase.copy(p.base);lastForward.copy(p.fwd);
+   footFrame.toWorld.compose(p.position,p.rotation,unit.setScalar(p.scale));
+   footFrame.toLocal.copy(footFrame.toWorld).invert();
+   f.branch=p.branch;
+   if(p.branch){
+    const e=f.toWorld.elements;
+    f.acrossX=e[0]*branchRight.x+e[2]*branchRight.z;
+    f.acrossZ=e[8]*branchRight.x+e[10]*branchRight.z;
+    const arc=p.arc||0;
+    f.grip=smooth(arc/.14);
+    f.width=.758*(1.18-.27*arc+.045*sin(arc*10))
+   }
+   footFrame.clock=p.clock;sense.frame=footFrame;
+   return contactHeight
+  }
   // A handful of indexed batches replaces thousands of separate plants,
   // chips and stones. The palette is linear in the vertex buffers.
   function batch(){
@@ -37,12 +113,15 @@ const grove14=(()=>{
     const k=(1-.35*smooth((r-5)/3.2))*sun;
     pos.push(p.x,p.y,p.z);col.push(c.r*k,c.g*k,c.b*k);uv.push(u,v);return pos.length/3-1
    }
-   function grid(w,h,sample,reverse=false){
+   function grid(w,h,sample,reverse=false,support=false){
     const start=pos.length/3;
     for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
      sample(i/w,j/h,i,j);
      if(i&&j){
       const d=start+j*(w+1)+i,a=d-w-2,b=a+1,c=d-1;
+      if(support){
+       register(pos,3*a,3*b,3*c);register(pos,3*b,3*c,3*d)
+      }
       if(reverse)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d)
      }
     }
@@ -152,7 +231,7 @@ const grove14=(()=>{
    const shade=water?1:(.18+.82*smooth((toLog-.28)/2.24))*(.31+.69*smooth(toFoot/2.38));
    const tone=(1-.25*smooth((r-5.45)/2.6))*shade*(1+.05*cos(x*2-z));
    ground.add(V(x,height(x,z),z),C(water?0xd3f9ff:0xffffff,tone),x/10+.3,z/10+.5)
-  },true);
+  },true,!water);
   ground.bake('土壤表层',earth,.10,false);
   sides.grid(112,9,(u,v)=>{
    const a=u*TAU,r=radius-.08*v+.035*sin(a*28+v*8)*sin(v*PI);
@@ -179,7 +258,7 @@ const grove14=(()=>{
     const d=v?s:r;
     const p=(v?b:a).clone().addScaledVector(x,d*sin(u*TAU)).addScaledVector(y,d*cos(u*TAU));
     dst.add(p,v?tintB:tintA,u,v)
-   },true)
+   },true,dst===bark)
   }
   // The climbing line is the surface, not the shaft of the branch. Both
   // cylinders have axial bark fissures and individually broken end grain.
@@ -203,12 +282,12 @@ const grove14=(()=>{
    bark.grid(n,25,(u,v)=>{
     const a=u*TAU,p=surface(u,v),k=.69+.13*sin(a)+.11*cos(a*19+v*7)+.07*sin(a*7+v*3);
     bark.add(p,C(open?0xbab2a1:0xffffff,k),u*(open?2:1.5),v*(open?.9:1.48))
-   });
+   },false,!open);
    if(open)bark.grid(n,13,(u,v)=>{
     // Interior wood absorbs light progressively, while both ends stay open.
     const tone=.09+.39*pow(abs(2*v-1),3);
     bark.add(surface(u,v,true),C(0xffdfc4,tone),u*1.6,v)
-   },true);
+   },true,true);
    for(const end of [0,1]){
     if(!open&&!end)continue;
     cuts.grid(n,5,(u,v)=>{
@@ -465,12 +544,12 @@ const grove14=(()=>{
    att.needsUpdate=true
   }
   // The rig gives us two points on each articulated antenna in head space
-  // and one claw per foot in body space. Keep them out of saved animal data.
+  // and each pair of claw tips in body space. Keep them out of saved animal data.
   const pair=()=>[V(),V()];
-  const sense={tips:pair(),shaft:pair(),touch:[0,0],feet:Array.from({length:6},()=>V()),landed:0};
+  const sense={frame:null,tips:pair(),shaft:pair(),touch:[0,0],feet:Array.from({length:6},()=>V()),landed:0};
   let planted=0,clock=-1;
   function reset(){
-   planted=0;clock=-1;sense.landed=0;sense.touch.fill(0);
+   planted=0;clock=-1;sense.frame=null;sense.landed=0;sense.touch.fill(0);
    // Switching terrestrial specimens preserves disturbed leaves but the new
    // route starts its own clock. Don't carry a cooldown across that boundary.
    for(const q of loose)q.blocked=0
@@ -485,7 +564,7 @@ const grove14=(()=>{
    let active=0;
    for(let n=0;n<6;n++){
     const q=sense.feet[n];
-    if(q.y<p.ground(q.x,q.z)+.039)active|=1<<n;
+    if(q.y<(sense.frame?contactHeight:p.ground)(q.x,q.z)+.039)active|=1<<n;
     world(q)
    }
    if(dt>0&&!p.buried&&p.amount>.23)sense.landed=active&~planted;
@@ -567,7 +646,7 @@ const grove14=(()=>{
    }
    if(dirty)leaves.instanceMatrix.needsUpdate=true
   }
-  return {group,update,height,branch,hollow,sense,interact,reset}
+  return {group,update,height,branch,hollow,sense,footing,interact,reset}
  }
  return {create}
 })();

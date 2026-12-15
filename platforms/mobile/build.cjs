@@ -12,10 +12,10 @@ function change(from,to){
  out=out.slice(0,p)+to+out.slice(p+from.length)
 }
 change('width=device-width,initial-scale=1','width=device-width,initial-scale=1,viewport-fit=cover');
-change(out.match(/<title>[^<]*<\/title>/)?.[0]||'<title>',`<title>蛹 · 林间杯 v17 RC1 甲虫图鉴</title><meta name="theme-color" content="#102c22"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" type="image/png" href="data:image/png;base64,${icon}">`);
+change(out.match(/<title>[^<]*<\/title>/)?.[0]||'<title>',`<title>蛹 · 林间杯 v18 RC1 微观林境</title><meta name="theme-color" content="#102c22"><meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" type="image/png" href="data:image/png;base64,${icon}">`);
 change('</style>',load('mobile.css')+'\n</style>');
 change('<body>',`<body>
-<div id="palmLoad"><img alt="" src="data:image/png;base64,${icon}"><b>蛹 · 林间杯 v17 RC1 甲虫图鉴</b><i></i><span id="palmProgress">正在装入饲育室与甲虫图鉴…</span></div>
+<div id="palmLoad"><img alt="" src="data:image/png;base64,${icon}"><b>蛹 · 林间杯 v18 RC1 微观林境</b><i></i><span id="palmProgress">正在装入饲育室与甲虫图鉴…</span></div>
 <script>setTimeout(function(){var hint=document.getElementById('palmProgress');if(hint)hint.textContent=location.protocol==='http:'?'仍在载入，请保持同一 Wi-Fi。若长时间无反应，请使用系统浏览器打开。':'仍在载入，请用支持本地 HTML 的浏览器打开。'},14000)</script>`);
 const section='<h3>第一次来，可以试试这几件事</h3>';
 change(section,'${palm.intro()}'+section);
@@ -26,6 +26,6 @@ change('reservoir11.start(()=>{'+init+'});',palm+'\nreservoir11.start(()=>{'+ini
 if(!out.includes('window.palm =')||!out.includes('const reservoir11='))throw Error('Incomplete mobile boot');
 for(const item of out.matchAll(/<script>([\s\S]*?)<\/script>/gi))new Function(item[1]);
 fs.mkdirSync(dest,{recursive:true});
-const file=path.join(dest,'蛹·林间杯-v17-rc1-手机离线网页.html');
+const file=path.join(dest,'蛹·林间杯-v18-rc1-手机离线网页.html');
 fs.writeFileSync(file,out,'utf8');
 console.log('Built mobile HTML',file,Buffer.byteLength(out));

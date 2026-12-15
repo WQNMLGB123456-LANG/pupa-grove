@@ -117,7 +117,7 @@ const sumo15=(()=>{
     const {engage,jolt,z,t,mid,flight}=p;
     for(const a of pair){
      const s=a.shadow,r=a.scale,lift=max(0,a.node.position.y-.386*r);
-     s.position.set(a.node.position.x,.009,a.node.position.z);s.material.opacity=.79*min(1,max(0,(4.85-Math.abs(a.node.position.x))*1.76))/(1+2.7*lift);
+     s.position.set(a.node.position.x,.009+foothold18.height(venue,a.node.position.x,a.node.position.z),a.node.position.z);s.material.opacity=.79*min(1,max(0,(4.85-Math.abs(a.node.position.x))*1.76))/(1+2.7*lift);
      s.scale.set(r*(2.76+lift),r*(1.51+lift),1);s.rotation.z=a.node.rotation.y+a.side*PI/2
     }
     land.update(z);fx(p,pair,d);

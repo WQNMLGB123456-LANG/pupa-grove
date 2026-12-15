@@ -6,7 +6,7 @@ const orbit14=(()=>{
   const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),axis=(a,r)=>Q().setFromAxisAngle(a,r);
   const xAxis=v(1,0,0),yAxis=v(0,1,0),zAxis=v(0,0,1);
   const cam=new T.PerspectiveCamera(35,1,.025,110);
-  let insect=null,framing='normal',held=false,follow=false,distance=14.8,yaw=-.18,tilt=.60,zoom=1;
+  let insect=null,modelLength=2,framing='normal',held=false,follow=false,distance=14.8,yaw=-.18,tilt=.60,zoom=1;
   const focus=v(0,1.0,1.03),target=focus.clone(),pos=focus.clone();
   const current=Q(),goal=Q(),centre=v(),centreNow=v();
   let scaleNow=1,offsetX=0,offsetY=0,dNow=distance,yNow=yaw,pNow=tilt,instant=true;
@@ -49,17 +49,32 @@ const orbit14=(()=>{
     centre.set(0,close?(fork&&long?.317:.165):.066,close?(long?-.554:-.646):0);
     zoom=close?(long?1.61:1.68):1.028
    }
-   if(snap){current.copy(goal);centreNow.copy(centre);scaleNow=zoom;fitNow=0}
+   // The lens turns about a point on the specimen, not the centre of
+   // the bounding box. The pose can then be inspected from either side.
+   const detail={
+    eye:[-1,.094,insect?.sp==='gold'?-.61:-.27,insect?.sp==='tiger'?.61:.46],
+    texture:[-.64,1,.325,1.03],
+    foot:[-1,.61,-.78,.525]
+   }[which];
+   if(detail){
+    const [a,b,c,span]=detail;
+    goal.setFromRotationMatrix(new T.Matrix4().lookAt(v(a,b,c),v(),yAxis)).invert();
+    const angle=Math.atan(Math.tan(cam.fov*pi/360)*Math.min(cam.aspect,1.18));
+    const height=2*(modelLength*.57+.16)/Math.sin(angle)*Math.tan(cam.fov*pi/360);
+    zoom=limit(height*Math.min(cam.aspect,1)/span,1.8,11.2)
+   }
+   if(snap){current.copy(goal);centreNow.copy(centre);scaleNow=zoom;fitNow=0;instant=true}
   }
   function begin(flag){
-   if(flag)preset('normal',true);
+   if(flag)preset('normal',true);else{zoom=1;centre.set(0,0,0);offsetX=offsetY=0}
    held=flag;pointers.clear();initial=null;gesture=false;canvas.classList.remove('drag14')
   }
   function magnify(f){
-   if(held)zoom=limit(zoom*f,.51,4.2);
+   if(held)zoom=limit(zoom*f,.51,13);
    else distance=limit(distance/f,3.35,35)
   }
   function spin(dx,dy){
+   if(held&&zoom>3){const precision=Math.sqrt(2.5/zoom);dx*=precision;dy*=precision}
    const gain=pi/Math.max(230,Math.min(canvas.clientHeight,canvas.clientWidth));
    if(held){
     const d=axis(yAxis,dx*gain).multiply(axis(xAxis,dy*gain));
@@ -130,7 +145,7 @@ const orbit14=(()=>{
     spin(k==='ArrowLeft'?-38:k==='ArrowRight'?38:0,k==='ArrowUp'?38:k==='ArrowDown'?-38:0)
    }else if(k==='='||k==='+')magnify(1.23);
    else if(k==='-')magnify(1/1.23);
-   else if(k==='0')reset();
+   else if(k==='0')act('reset');
    else if(k===' '||k==='Enter')act('hold');
    else return;
    e.preventDefault();e.stopPropagation()
@@ -164,7 +179,7 @@ const orbit14=(()=>{
    return {rotation:orientation,position:v(height*offsetX,height*offsetY,-dist).applyMatrix4(cam.matrixWorld).sub(pivot)}
   }
   preset('normal',true);
-  return {cam,begin,frame,reset,preset,specimen(b){insect=b},track,magnify,heldTransform,get follows(){return follow},get zoom(){return scaleNow},get distance(){return dNow}}
+  return {cam,begin,frame,reset,preset,specimen(b,length){insect=b;modelLength=length},anchor(point,origin){centre.copy(point).sub(origin)},track,magnify,heldTransform,get follows(){return follow},get zoom(){return scaleNow},get distance(){return dNow}}
  }
  return {attach}
 })();

@@ -365,6 +365,43 @@
     ]
   },
   {
+    "id": "proportion",
+    "title": "成虫体型与角颚发育",
+    "group": "饲育室与观察",
+    "folder": "src/proportion",
+    "description": "按物种、性别、记录体长和颚型计算相对比例，供建模、六足和接触判定共用。",
+    "related": [
+      "species",
+      "chitin",
+      "limbs",
+      "contact"
+    ]
+  },
+  {
+    "id": "sensory",
+    "title": "复眼与口器",
+    "group": "饲育室与观察",
+    "folder": "src/sensory",
+    "description": "按物种生成小眼、眼缘、刚毛和分节口须，驱动头部微小动作。",
+    "related": [
+      "chitin",
+      "species",
+      "limbs"
+    ]
+  },
+  {
+    "id": "surface",
+    "title": "甲面纹理与光泽",
+    "group": "饲育室与观察",
+    "folder": "src/surface",
+    "description": "根据甲壳部位、物种和羽化状态表现蜡层、结构色与绒面反射。",
+    "related": [
+      "chitin",
+      "optics",
+      "species"
+    ]
+  },
+  {
     "id": "chitin",
     "title": "三维鞘翅与头胸",
     "group": "饲育室与观察",
@@ -377,7 +414,10 @@
       "lucanid",
       "coleoptera",
       "limbs",
-      "horn"
+      "horn",
+      "proportion",
+      "sensory",
+      "surface"
     ]
   },
   {
@@ -738,6 +778,19 @@
     ]
   },
   {
+    "id": "foothold",
+    "title": "擂台足端支撑",
+    "group": "战斗与赛事",
+    "folder": "src/foothold",
+    "description": "根据场地起伏和对手的运动接触面调整前足负重、支点与反作用力。",
+    "related": [
+      "limbs",
+      "contact",
+      "ringart",
+      "wrestle"
+    ]
+  },
+  {
     "id": "contact",
     "title": "接触与抓地物理",
     "group": "战斗与赛事",
@@ -747,7 +800,8 @@
       "arena",
       "wrestle",
       "chitin",
-      "limbs"
+      "limbs",
+      "foothold"
     ]
   },
   {

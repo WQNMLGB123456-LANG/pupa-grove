@@ -2,7 +2,7 @@
 const vivarium14=(()=>{
  let session=null;
  const options=['自然光','冷白光','暖金光'];
- const pickers={normal:'全身',head:'头部',back:'背甲',side:'侧面',belly:'腹面'};
+ const pickers={normal:'全身',head:'头部',back:'背甲',side:'侧面',belly:'腹面',eye:'复眼',texture:'甲面',foot:'跗爪'};
  const texts={climb:'交替攀住树皮，从地面爬上斜枝。',dig:'拨开松土，潜入腐殖层后又重新出土。',hollow:'收足探入朽木，循着微光重现。',patrol:'沿着树根在林间地表巡行。',swim:'看见后足蹬水时的滑行。',weed:'穿行在溪底水草间。',surface:'腹端靠近水面，补充鞘翅下的空气。'};
  const btn=(key,name,cls='')=>`<button type="button" class="${cls}" data-v14="${key}">${name}</button>`;
  const rootEl=()=>document.getElementById('vi14');
@@ -31,7 +31,7 @@ const vivarium14=(()=>{
     <div class="location14"><i></i><b id="map14"></b><span id="origin14"></span></div>
     <select id="select14" aria-label="我的成虫与物种演示">${items.length?'<optgroup label="我的成虫">'+items.map(b=>option(b.id,b.name+' · '+spec(b).name)).join('')+'</optgroup>':''}
     <optgroup label="图鉴演示 · 不写入进度">${Object.keys(SP).map(k=>option('sp-'+k,'演示 · '+SP[k].name)).join('')}</optgroup></select>
-    ${btn('sex','切换雌雄')}
+    ${btn('build','中型') }${btn('sex','切换雌雄')}
    </div>
    <div id="lens14">
     <canvas id="world14" tabindex="0" role="application" aria-label="三维饲育箱。拖动旋转，滚轮或双指缩放，点甲虫或按空格拿起，方向键旋转，加减键缩放。"></canvas>
@@ -84,7 +84,7 @@ const vivarium14=(()=>{
  function drop(g){
   if(!g)return;g.removeFromParent();optics14.discard(g)
  }
- function swap(v,choice){
+ function swap(v,choice,keepView=false){
   const {b,key,demo}=choice,T=v.T;
   const changed=v.water!==(b.sp==='diver');
   if(changed){
@@ -100,14 +100,17 @@ const vivarium14=(()=>{
   v.r.actor.add(body.group,v.legs.group);
   v.land.reset();
   v.sim=track14.create(T,b,v.land);v.p=v.sim.step(0);
-  v.select=choice;v.sig='';v.dirty=true;v.active='normal';v.reading=false;v.last=0;
-  v.origin=V(0,0,-(body.length-2)*.5);v.o.specimen(b);
-  if(!v.held){v.o.reset();v.run=true}else v.o.preset('normal',true);
+  v.select=choice;v.sig='';v.dirty=true;if(!keepView)v.active='normal';v.reading=false;v.last=0;
+  v.origin=V(0,0,-(body.length-2)*.5);v.o.specimen(b,body.length);
+  if(!v.held){v.o.reset();v.run=true}else v.o.preset(v.active,true);
   $('select14').value=key;
   $('name14').textContent=demo?spec(b).name+' '+sex(b):b.name+' '+sex(b);
   $('label14').textContent=(demo?spec(b).latin:spec(b).name)+' · '+b.mm+' mm'+(pedigree13.label(b)?' · '+pedigree13.label(b):'');
   $('origin14').textContent=demo?'图鉴演示':'在养个体';
   $('directions14').innerHTML=terrain13.available(b).map(k=>btn('go-'+k,terrain13.modes[k])).join('');
+  const form=control(v,'build');form.hidden=!demo;
+  form.title='切换同种成虫的演示体型，不影响存档';
+  form.textContent=proportion18.examples[choice.size??1][0]+' ⇄';
   control(v,'sex').hidden=!demo;control(v,'book').hidden=demo;control(v,'save').hidden=demo;
   sync(v)
  }
@@ -135,8 +138,10 @@ const vivarium14=(()=>{
   const {b,key,demo}=v.select;
   if(k==='pick'){if(hit(v,e))hold(v,true);return}
   if(k==='hold')hold(v,!v.held);
-  else if(k==='sex'&&demo){
-   b.sex=b.sex==='M'?'F':'M';b.mm=spec(b).base[+(b.sex==='F')];swap(v,v.select)
+  else if((k==='sex'||k==='build')&&demo){
+   const size=k==='build'?((v.select.size??1)+1)%3:v.select.size??1;
+   const sample=k==='sex'?{...b,sex:b.sex==='M'?'F':'M'}:b;
+   swap(v,{...v.select,b:proportion18.demo(sample,size),size},true)
   }else if(k==='follow')v.o.track(!v.o.follows);
   else if(k==='reset'){v.active='normal';v.o.reset()}
   else if(k==='plus'||k==='minus')v.o.magnify(k==='plus'?1.26:1/1.26);
@@ -189,7 +194,10 @@ const vivarium14=(()=>{
    button.classList.toggle('next14',k==='go-'+p.queue);
    if(k.startsWith('go-'))button.textContent=(Object.hasOwn(b.eco13||{},k.slice(3))?'✓ ':'')+terrain13.modes[k.slice(3)]
   }
-  $('guide14').textContent=held?({normal:'拖动翻面，双指同向拖动或按住 Shift 拖动看细节。放回后它会接着刚才的动作。',back:spec(b).back,head:spec(b).face,side:'侧面可以看到前胸的弧度、分节的腿与跗爪。',belly:'从腹面看三对足的着生位置和腹部的分节。'}[v.active]||spec(b).habit):
+  $('guide14').textContent=held?({normal:'拖动翻面，双指同向拖动或按住 Shift 拖动看细节。放回后它会接着刚才的动作。',back:spec(b).back,head:spec(b).face,side:'侧面可以看到前胸的弧度、分节的腿与跗爪。',belly:'从腹面看三对足的着生位置和腹部的分节。',
+    eye:'转动到侧前方看小眼和活动的口须。按住 Shift 拖动，或双指同向拖动来平移。',
+    texture:'轻轻转动甲壳，让光扫过表面。可以切换光色，观察纹路和磨痕。',
+    foot:'镜头跟随左前足，转动观察跗节和末端双爪。点暂停可定格。'}[v.active]||spec(b).habit):
    p.queue?'正返回安全落脚点，下一站 · '+terrain13.modes[p.queue]:terrain13.habitat(b)[6]
  }
  function render(v,dt){
@@ -203,6 +211,18 @@ const vivarium14=(()=>{
   else if(prev&&!h&&!v.held)v.time=v.preTime;
   const age=v.time;
   const actor=v.r.actor;
+  // Track the new pose even on the first frame after a size or sex change.
+  const lifted=h>.35,pose=lifted?'rest':p.pose;
+  v.body.update(age,pose,p.phase,lifted);
+  const sense=!h&&!v.held?v.land.sense:null;
+  v.legs.update(age,p.pose,p.phase,lifted,sense?v.land.footing(p):p.ground,p.amount,h,undefined,v.held&&v.active==='eye'?{inspectEye:true}:sense);
+  if(v.held){
+   if(v.active==='eye'){
+    const q=v.body.eye.clone().applyQuaternion(v.body.head.quaternion).add(v.body.head.position);
+    v.o.anchor(q,v.origin)
+   }else if(v.active==='texture')v.o.anchor(v.body.patch,v.origin);
+   else if(v.active==='foot')v.o.anchor(v.legs.focusFoot,v.origin)
+  }
   v.o.frame(dt,p.position,h);
   actor.position.copy(p.position);actor.quaternion.copy(p.rotation);actor.scale.setScalar(p.scale);
   if(h>0){
@@ -211,10 +231,6 @@ const vivarium14=(()=>{
    actor.position.y+=Math.sin(Math.PI*h)*1.32;
    actor.quaternion.slerp(hand.rotation,h);actor.scale.setScalar(p.scale+(1-p.scale)*h)
   }
-  const lifted=h>.35,pose=lifted?'rest':p.pose;
-  v.body.update(age,pose,p.phase,lifted);
-  const sense=!h&&!v.held?v.land.sense:null;
-  v.legs.update(age,p.pose,p.phase,lifted,p.ground,p.amount,h,undefined,sense);
   v.land.update(p.clock);
   if(sense)v.land.interact(p,v.body.head,v.r.low);
   v.particles(p,sense,v.r.low);

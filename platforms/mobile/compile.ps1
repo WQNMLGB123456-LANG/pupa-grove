@@ -2,8 +2,8 @@
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $dest = Join-Path $root 'dist'
 $stage = Join-Path $dest '.build/mobile'
-$html = Join-Path $dest '蛹·林间杯-v17-rc1-手机离线网页.html'
-$fileName = '蛹·林间杯-v17-rc1-手机扫码试玩.exe'
+$html = Join-Path $dest '蛹·林间杯-v18-rc1-手机离线网页.html'
+$fileName = '蛹·林间杯-v18-rc1-手机扫码试玩.exe'
 
 & node (Join-Path $PSScriptRoot 'build.cjs')
 if ($LASTEXITCODE -ne 0) { throw 'Mobile page build failed' }
@@ -29,7 +29,7 @@ try {
     # Read back the page and icon without opening a window or listening on a port.
     $out = Join-Path $stage $fileName
     $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($out))
-    if ($assembly.GetName().Version.ToString() -ne '17.0.0.0') { throw 'Wrong QR version' }
+    if ($assembly.GetName().Version.ToString() -ne '18.0.0.0') { throw 'Wrong QR version' }
     $payload = @{ Mobile=$html; Icon=(Join-Path $PSScriptRoot 'icon.png') }
     foreach ($pair in $payload.GetEnumerator()) {
         $raw = $assembly.GetManifestResourceStream($pair.Key)
