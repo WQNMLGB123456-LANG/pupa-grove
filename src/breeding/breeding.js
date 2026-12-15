@@ -26,6 +26,7 @@ function breeding(id,partner,mode=0){
  <div class="muted">家纹　${a.line===b.line?lineLabel(a)+' 100%':lineLabel(a)+' 50%　'+lineLabel(b)+' 50%'}</div></div>
  <div class="forecast"><h3>花色与体型</h3>${rows(geneKeys.map((k,i)=>[['体色','光泽','金纹','底色','花纹'][i],genView(a,b,k)]))}
  <small>子代平均体型潜力 ${(potential(a.genes)+potential(b.genes))/2}/12。实际体长还受食材、温度和成长经历影响。</small></div></div>
+ ${pedigree13.preview(a,b,mode)}
  ${hatch10.preview(a,b,mode)}
  <div class="muted">${inbred?'<span class="warn">亲本有近亲关系。 </span>':''}双亲各消耗 10 活力，母虫休息 4 天。空位 ${space()} 个。</div>
  ${free<5?button('扩建饲育房','space11.open("pair",()=>breeding('+a.id+','+b.id+','+mode+'))'):''}${button(!free?'饲育架已满':!compatible(a,b)?'亲本需要休息':!funds(cost)?'虫币不足，请选择自然配对':`配对开产房 · ${free>2?`2～${free}`:free} 枚卵`+(cost?' · '+cost+' 虫币':''),`breed(${a.id},${b.id},${mode})`,'main',!free||!compatible(a,b)||!funds(cost))}`,'wide')

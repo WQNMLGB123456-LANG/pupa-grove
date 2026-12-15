@@ -18,6 +18,7 @@ function profile(id){
  }
  let v=spec(b),mate=S.list.find(x=>compatible(b,x)),alive=!!get(id);
  modal(`NO. ${pad(b.id)}　${esc(b.name)}`,`<div class="item">${pic(b,93)}<div class="grow"><h3>${v.name} ${sex(b)}</h3><i>${v.latin}</i><span>${label(b)} ${adult(b)?' · '+b.mm+' mm · '+individual(b):''}</span>${adult(b)?`<b>${morph(b)}　${rank(b)>=2?`<span class="chip rare">${rarity(b)}</span>`:''}</b>`:''}</div></div>
+ <div class="bar">${button("家族图谱",`pedigree13.open(${id})`)}${alive?button("相处记忆",`bond13.open(${id})`):""}${alive&&adult(b)?button("生态饲育箱",`ecology13.open(${id})`,"main"):""}</div>
  ${combat10.panel(b)}${heritage.meter(b)}<div class="bar">${button("展示个体卡",`specimenDeck.open(${id})`,"au")}${button("生命履历",`memories12.open(${id})`,"main")}${alive?button("成长影像",`broodFilm.open(${id})`)+button("同窝对照",`nursery.open(${id})`):""}</div>${!alive?`<div class="observe">${esc(b.left)} · ${esc(b.why)}</div>`:''}
  ${alive?`<div class="bar">${adult(b)?button(b.burst8?'已退出繁育':'配对预览',`breeding(${id})`,'main',b.burst8)+button('参加相扑',`arena(${id})`)+button('比大小',`measure(${id})`):grub(b)?button('称重',`weigh(${id})`):''}${button('看饲养箱',`focusBug(${id})`)}</div>`:''}
  ${b.crowns?`<div class="recap">★ 林间杯冠军　累计夺冠 ${Number(b.crowns)} 次</div>`:''}${adult(b)?effectCard(b):''}<div class="bar">${button('血统家谱',`ancestry(${id})`)}${adult(b)?button('查看融合配方',`talentBox(${id})`):''}${alive&&adult(b)?button('股票 · '+S.price[b.sp],`stocks('${b.sp}')`)+button('出售 · '+price(b),`offer(${id})`)+button('送拍',`auction10.open(${id})`,'au'):''}</div>

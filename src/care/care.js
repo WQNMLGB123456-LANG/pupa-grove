@@ -6,7 +6,7 @@ function careFor(kind){
  if(kind==='feed'){b.food=100;b.energy=clamp(b.energy+4);msg=adult(b)?spec(b).food==='虫食'?'补了虫食。它朝食碟爬去。':spec(b).food==='叶食'?'补了几片鲜叶，它正朝食碟移动。':'换上了新果冻，它正朝食碟爬去。':`补足了${foodName(b)}。它开始慢慢取食。`}
  if(kind==='mist'){b.hum=clamp(b.hum+14);msg=`沿箱壁喷雾，湿度升到 ${b.hum}%。${wet(b)>0?'水汽有点重，通通风吧。':wet(b)<0?'还偏干，可以再补一次。':'水珠挂在箱壁上。'}`}
  if(kind==='air'){b.hum=clamp(b.hum-12);msg=`敞开通风口，湿度降到 ${b.hum}%。`}
- log(b,msg);closeBox();effect(kind);if(kind==='feed'&&adult(b))living12.react(b,'feed');render();
+ log(b,msg);closeBox();effect(kind);if(kind==='feed'&&adult(b))living12.react(b,'feed');else bond13.meet(b,kind==='air'?'vent':kind);render();
  $('observation').textContent=msg;
  if(kind==='feed'&&adult(b))$('doing').textContent='靠近食碟';
  const stamp=since;
@@ -83,7 +83,7 @@ function renameNow(){
 }
 function emerge(){
  const b=cur();if(b?.stage!=='ready')return;
- b.stage='adult';(b.history7??={}).adult=S.time;b.sexed=true;b.mm=sizeOf(b);b.energy=clamp(Math.max(b.energy,66));b.age=0;b.food=72;
+ b.stage='adult';pedigree13.ensure(b,S);(b.history7??={}).adult=S.time;b.sexed=true;b.mm=sizeOf(b);b.energy=clamp(Math.max(b.energy,66));b.age=0;b.food=72;
  hatch10.stage(b);
  heritage.start(b);const fresh=discover(b);if(b.gen){S.league.fledged++;if(b.line&&(hueKey(b)!=='N'||patternKey(b)!=='N'||elite.includes(b.talent)))S.league.exotic++}
  log(b,`${rarity(b)} · 羽化成 ${b.mm} mm 的${spec(b).name} ${sex(b)}，${morph(b)}。`);effect('');render();

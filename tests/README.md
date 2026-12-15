@@ -16,6 +16,9 @@ npx playwright install chromium
 ```sh
 node tests/smoke.cjs
 node tests/life.cjs
+node tests/ecology.cjs
+node tests/bond.cjs
+node tests/pedigree.cjs
 ```
 
 每组检查成功会输出 `PASS`。失败时脚本打印出错位置并以非零状态退出。测试不写入仓库文件。
@@ -24,6 +27,7 @@ node tests/life.cjs
 
 | 可选环境变量 | 用途 |
 | --- | --- |
+| `V12_GAME` | 给 `life.cjs` 提供 v12 网页，以实际导出、导入和重载检查行为日期和手记。 |
 | `V11_GAME` | 给 `life.cjs` 指定 v11 单文件网页，自动打开旧版导出 JSON，再导入目标网页。留空则检查新开局。 |
 | `GAMEPATH` | 要测试的本地游戏网页路径。相对路径从运行命令的目录解析。 |
 | `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` | 已有 Chromium 可执行文件的路径。留空则使用 Playwright 配套的 Chromium。 |
@@ -34,9 +38,16 @@ node tests/life.cjs
 $env:GAMEPATH = 'dist/候选版本.html'
 node tests/smoke.cjs
 node tests/life.cjs
+node tests/ecology.cjs
+node tests/bond.cjs
+node tests/pedigree.cjs
 ```
 
 ## 检查内容
+
+- `ecology.cjs` 覆盖 26 个物种、95 条可选路线、遮挡和换气连续性、演示隔离以及观察记录回读。
+- `bond.cjs` 检查相处次数、熟悉节点、静候取消和受扰后恢复。
+- `pedigree.cjs` 检查 81 种亲本基因组合及各自 16 种等概率传递结果，也检查翅纹、家谱、目标和真实配对。
 
 | 函数 | 检查点 |
 | --- | --- |

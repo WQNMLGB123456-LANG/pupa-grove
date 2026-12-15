@@ -63,6 +63,7 @@ const studio=(()=>{
   if(showroom)el.onclick=e=>{if(e.target===$('roomCanvas')||e.target===el)exhibit()};else el.onclick=null;
   const ready=b?.stage==='ready'?b:S.list.find(q=>q.stage==='ready'),young=b&&!adult(b)&&b.stage!=='ready'?b:S.list.find(q=>!adult(q)&&q.stage!=='ready')||ready||b;
   box.innerHTML=`<div class="room-brief7"><button class="info7" onclick="journal()">${icon('book')}<span>${esc(warning||S.events[0]?.msg||v.note)}</span></button>
+   <button class="ecoEntry13" onclick="ecology13.open()">生态饲育箱</button>
   <button onclick="heritage.book()">${icon('clock')}寿命手册</button>
   ${young?`<button onclick="broodFilm.open(${young.id})">${icon('play')}成长影像</button>`:''}
   ${ready?`<button class="ac7" onclick="focusBug(${ready.id});broodFilm.emerge(${ready.id})">${esc(ready.name)} · 守候羽化</button>`:'<button class="ac7" onclick="breeding()">新一窝 · 配对</button>'}</div>`;

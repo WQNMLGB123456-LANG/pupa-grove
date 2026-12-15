@@ -107,8 +107,14 @@ const beetlePlate=(()=>{
   const leg=B||sp==='fork'?fire:R||J?colors(forest):D||S||diving?russet:sp==='metal'||frog||sp==='gold'?skin:swift?colors(skins.metal):red?colors(oxblood):left;
   const iridescent=R&&h==='N',ink='#0e0d0b',m=phase*PI/5,walk=pose==='walk',lash=pose==='strike',block=pose==='guard';
   const sniff=pose==='sniff',rest=pose==='rest',groom=pose==='groom',alert=pose==='alert',eat=pose==='eat';
+  const climb=pose==='climb',dig=pose==='dig',squeeze=pose==='squeeze',swim=pose==='swim';
+  const moving=climb||dig||squeeze||swim;
   const mix=(a,z,t)=>a+(z-a)*t,unit=x=>max(0,min(1,x));
-  const bite=.5+.5*cos(m*2-.4),startle=.5+.5*cos(m),tucked=rest?1:eat?.28:0;
+  const bite=.5+.5*cos(m*2-.4),startle=.5+.5*cos(m),tucked=rest?1:squeeze?.79:swim?.52:eat?.28:0;
+  const smooth=t=>{const p=unit(t);return p*p*(3-2*p)};
+  // The broad hind paddles push together, then turn edgewise on the recovery.
+  const power=swim?smooth((phase-.6)/3.9)*(1-smooth((phase-5.6)/4.4)):0;
+  const feather=swim?sin(PI*unit((phase-5)/4.9))**2:0;
   // The two forelegs clean one feeler at a time. Keep a short overlap at handoff.
   const stroke=s=>groom?unit((.34+s*cos(m))*.94):0;
   const contacts=[null,null];
@@ -198,7 +204,7 @@ const beetlePlate=(()=>{
   }
   function palps(s){
    // Tiny palps and the pair of brushes nested under the labrum.
-   const nibble=eat?bite:0;
+   const nibble=eat?bite:dig?.49*bite:squeeze?.25*startle:0;
    bg();tr(0,y+.82-nibble*1.72+(rest?.81:0));sc(hw/14,1+.19*nibble);
    const wave=eat?sin(m*2+s*.5)*.36+.10:rest?-.19:sin(m+s)*.17;
    c.rotate(wave);
@@ -227,7 +233,7 @@ const beetlePlate=(()=>{
     for(let j=1;j<=11;j++){
      const h=j/11;
      const sway=sniff?.22*sin(m+s*1.38-h*1.54):alert?-.125*startle:
-       rest?.41:reach*.25+curl*.028;
+       rest?.41:squeeze?.48+.13*s*cos(m-h):dig?.30+.12*sin(m+s):climb?.12*sin(m+s*1.2-h*1.45):reach*.25+curl*.028;
      tx+=9.1*cos(h*2.05+.02+sway);
      ty+=g*11.3*sin(h*2.1-.74+sway);
      xmax=max(xmax,tx);ymin=min(ymin,ty);
@@ -255,6 +261,11 @@ const beetlePlate=(()=>{
    ty+=curl+(sniff?3.6*fan:0);
    tx=mix(tx,hw+5,tucked*.88);
    ty=mix(ty,y+9,tucked);
+   if(squeeze||dig||swim){
+    const probe=squeeze?(1-s*cos(m))*.5:0;
+    tx=mix(tx,hw+(swim?8:6)+probe*3,.83);
+    ty=mix(ty,y+(swim?9:dig?3:5)-probe*11.4,.92)
+   }else if(climb){tx+=fan*1.8;ty-=2.4}
    tx=mix(tx,fly?21:min(31,hw+15),reach);
    ty=max(fly||diving?4.4:6.3,mix(ty,y-2+sin(m*s)*1.4,reach));
    contacts[+(s>0)]={x:tx,y:ty};
@@ -268,14 +279,28 @@ const beetlePlate=(()=>{
     if(frog)oval(px-.1,py-.21,.4,.23,'#d1ecf8');x=px;yy=py
    }return true
   }
-  function oar(ax,ay,gait){
-   const x=35+gait*3-10*tucked,y=min(84,ay+22+gait*4-4*tucked);
-   shank(10,ay,ax,ay+8,6.3,0,1);
-   shank(ax,ay+8,x,y,5.5,3,1);
-   bg();tr(x,y);c.rotate(gait*.21+.25*tucked);
+  function oar(ax,ay,gait,s){
+   let x=35+gait*3-10*tucked,y=min(84,ay+22+gait*4-4*tucked);
+   let kneeY=ay+8,angle=gait*.21+.25*tucked;
+   if(swim){
+    // Distal motion lags the knee. Narrow the fan of swimming hairs during
+    // recovery and unfold the paddle as it reaches outside the shell again.
+    const lead=sin(m+.21*s);
+    ax=27.8-5.9*power-2.1*feather;
+    kneeY=ay+.9+11.4*power+1.3*lead;
+    x=38.2-6.4*power-7.9*feather+.42*lead;
+    y=ay+9.1+21.1*power-2.3*feather;
+    angle=-.235+.748*power+.135*feather-.081*lead
+   }
+   shank(10,ay,ax,kneeY,6.3,0,1);
+   shank(ax,kneeY,x,y,5.5,3,1);
+   bg();tr(x,y);c.rotate(angle);
+   if(swim)sc(1-.53*feather,1);
    for(let j=0;j<19;j++){
     const yy=j*1.1;
-    line('M'+(.25*yy)+' '+yy+'l'+(5-abs(yy*.33-3.5))+' 3','#d3ac63bf',.3)
+    const fin=swim?1+.29*sin(PI*power)-.67*feather:1;
+    line('M'+(.25*yy)+' '+yy+'l'+(5-abs(yy*.33-3.5))*fin+' 3','#d3ac63bf',.3);
+    if(swim)line('M'+(.20*yy)+' '+yy+'l'+(-fin*(3.2+sin(j*.28)*1.84))+' 2.7','#e9bc75c9',.25)
    }
    art('M-2.5 1Q-3 14 7.9 25Q7 6 2 0Z',lin(-1,8,5,8,leg[0],leg[3],leg[2],leg[0]),ink,.7);
    for(let i=0;i<4;i++)line('M'+(i*1.65-1)+' '+(i*4.5+5)+'l'+(5-i)+' -1.5','#dda851',.59);
@@ -373,6 +398,15 @@ const beetlePlate=(()=>{
     ex=max(hw+4,min(47,ex));
     ey=max(stag||big?5.45:4.8,ey)
    }
+   if(moving){
+    const probe=squeeze?(1-s*cos(m))*.5:0;
+    if(climb){ex-=.85;ey-=1.95+1.2*wave}
+    else{
+     ex=hw+(dig?8.3:6.1)+1.65*wave-probe;
+     ey=y+(swim?6.1:dig?1.7:3.2)+wave*1.4-probe*12.6
+    }
+    ey=max(stag||big?5.7:4.9,ey)
+   }
    contacts[+(s>0)]={x:ex-1.14,y:ey+1.6};
    const d='M'+(ax-3)+' '+ay+'Q'+(ex-2)+' '+(ay+1)+' '+(ex-1.4)+' '+(ey+5)+'L'+ex+' '+ey;
    line(d,ink,1.13);line(d,leg[2],.59);
@@ -464,13 +498,17 @@ const beetlePlate=(()=>{
     // Alternating tripods: front and rear pull together, opposite middle joins.
     // Six frames of contact, then four to lift, recover and set the tarsus down.
     const step=((m/(2*PI)+(s>0?.5:0)+n*.5+offset*.015)+1)%1;
-    const swing=unit((step-.6)/.4),lift=walk?sin(PI*swing)**2:0;
-    const stride=walk?(step<.6?step/.3-1:cos(PI*swing)):0;
+    // A digging hind leg reaches its thrust two frames after the ipsilateral rake.
+    const local=dig&&backleg?(step+.8)%1:step;
+    const support=climb?.64:squeeze?.69:dig?.48:.6;
+    const swing=unit((local-support)/(1-support));
+    const lift=walk||moving?sin(PI*swing)**2:0;
+    const stride=walk||moving?(local<support?2*local/support-1:cos(PI*swing)):0;
     const idle=sin(m+(s>0?PI:0)+PI*n+offset*.2)*(rest?.003:.036);
     const gait=idle+offset*.68,rise=(rest?0:max(0,cos(m+n*PI))*.057)+sin(n*4.1+s+(Number(b.id)||3));
     const oy=sy+th*(front?.38:backleg?1.31:.92);
-    if(diving&&backleg){oar(26,oy,gait+stride*.89);continue}
-    if(frog&&backleg){fatFemur(23,oy,gait+stride*.98,s);continue}
+    if(diving&&backleg){oar(26,oy,gait+stride*.89,s);continue}
+    if(frog&&backleg){fatFemur(23-(climb?2:0),oy,gait+stride*(squeeze?.66:.98),s);continue}
     const ox=fly?22:swift?23:longhorn?18:min(28,w+(J?2:thin?6:3));
     let b1x=ox+(front?3:backleg?0:-.6)+rise*1.4;
     let b1y=oy+(front?-7.9:backleg?6.7:-1.1)+gait*1.95+s*1.12;
@@ -485,7 +523,7 @@ const beetlePlate=(()=>{
     b2y=min(98.1,max(12.2,b2y+offset*1.8));b2x=min(40,b2x+offset*1.72+(front?1.56:0));
     const wipe=front?stroke(s):0;
     let toe=(front?-1.42:backleg?1.22:.57)+offset*.37;
-    if(walk||rest||wipe||alert||eat||sniff){
+    if(walk||rest||wipe||alert||eat||sniff||moving){
      let x=b2x,y2=b2y;
      if(walk){
       const span=swift?5.3:fly?2.8:big?3.8:4.4;
@@ -494,6 +532,40 @@ const beetlePlate=(()=>{
       y2+=span*stride;
       x-=lift*(front?3.1:backleg?3.4:4.6);
       toe+=lift*(front?.34:backleg?-.43:.43)
+     }else if(climb){
+      // Claws bear inward against the branch. Front feet reach up before
+      // closing their grip; the hind pair extends and releases behind.
+      const radius=fly?27:big?26.3:thin?21.6:24.3;
+      x=mix(x,radius+(front?2.7:backleg?.4:2)+offset,.72)+lift*(front?4.4:3.6);
+      y2+=stride*(fly?5.3:6.3)+(front?-3.7:backleg?1.1:0);
+      toe=front?-2.27+lift*.78:backleg?2.03-lift*.67:1.85-lift*.98;
+     }else if(dig){
+      // Brace on the middle legs, rake beneath the head, then throw the
+      // substrate outward. Serrated forelegs engage the heaviest stroke.
+      const scrape=smooth(local/.43)*(1-smooth((local-.49)/.49));
+      if(front){
+       const amp=big?1.1:stag?.99:thin?.87:.96;
+       x=mix(x,hw+8.5,.78)+(scrape*14-lift*4.2)*amp;
+       y2=oy-(big?24.4:21.9)+(scrape*15.8-2.8+lift*2.1)*amp;
+       toe=-2.04+scrape*1.48+lift*.25;
+      }else if(backleg){
+       x-=3.3-scrape*4.1+3*lift;
+       y2+=scrape*11.6-5.1;
+       toe=.83+.89*scrape
+      }else{
+       x+=1.1-lift*2.3;y2+=stride*2.5;toe+=.24
+      }
+     }else if(squeeze){
+      // Probe the gap one side at a time, keeping the other side folded.
+      const reach=front?.5-.5*s*cos(m):0;
+      x=mix(x,max(hw+3.4,w+1.4)+(backleg?.2:2.6),.9)-lift*1.6;
+      y2=oy+(y2-oy)*.86+stride*3.45-reach*5.2;
+      toe=front?-1.95+reach*.52:backleg?1.92:1.62-lift*.37
+     }else if(swim){
+      // The small legs steer. Only the broader hind pair gives a full stroke.
+      x=8+(x-8)*(backleg?.88:.73)-lift*2.35;
+      y2+=stride*(backleg?7.2:3.3)+(front?6.8:0);
+      toe=front?-1.59+stride*.29:backleg?1.4+stride*.33:1.13+stride*.26
      }else if(rest){
       x=8+(x-8)*.61;
       y2=oy+(y2-oy)*.68;
@@ -520,8 +592,8 @@ const beetlePlate=(()=>{
      x=max(12,min(40.5,x));y2=max(10,min(98.1,y2));
      const [kx,ky]=knee(oy,b1x,b1y,b2x,b2y,x,y2,lift);
      // Foreshortening when a leg is raised or tucked under the thorax.
-     const amount=rest?.44:walk?.63:alert?.44:wipe?.72*wipe:.52;
-     b1x=mix(b1x,kx,amount)-(rest?5:0);b1y=mix(b1y,ky,amount);
+     const amount=rest?.44:walk?.63:alert?.44:wipe?.72*wipe:climb?.7:dig?.62:squeeze?.51:swim?.63:.52;
+     b1x=mix(b1x,kx,amount)-(rest?5:squeeze?4.4:swim?3.1:0);b1y=mix(b1y,ky,amount);
      b2x=x;b2y=y2
     }
     shank(8,oy,b1x,b1y,(thin?3.1:G?6.2:5.25),0,s);
@@ -530,7 +602,8 @@ const beetlePlate=(()=>{
     if(diving&&front&&M){oval(b2x,b2y,4.3,4.5,'#150f14');oval(b2x,b2y,3.76,3.75,lin(b2x-4,b2y,b2x+4,b2y,leg[1],leg[4],leg[2]));}
     let a=toe,ex=b2x,ey=b2y;
     for(let j=0;j<5;j++){
-     const L=(5-j)*.18+(thin?1.56:1.42),dir=a+(front?.115:backleg?-.128:-.147)*j+gait*.13;
+     const curl=climb?(1-lift)*(front?-.12:.135):squeeze?(front?.041:.074):0;
+     const L=(5-j)*.18+(thin?1.56:1.42),dir=a+((front?.115:backleg?-.128:-.147)+curl)*j+gait*.13;
      let xx=ex+cos(dir)*L,yy=ey+sin(dir)*L;
      yy=min(107.1,max(4.9,yy));xx=min(50.5,xx);
      const joint=atan2(yy-ey,xx-ex),r=(thin?.57:.74)*(1-j*.066);
@@ -547,7 +620,8 @@ const beetlePlate=(()=>{
      back();oval(ex,ey,r*.65,r*.66,leg[1]);oval(ex-.07,ey-r*.36,r*.41,r*.19,leg[4]);
      ex=xx;ey=yy
     }
-    bg();tr(ex,ey);c.rotate(a+(front?.52:backleg?-.58:-.76)+gait*.13);
+    const grip=climb?(front?-.87:.87)*(1-lift):0;
+    bg();tr(ex,ey);c.rotate(a+(front?.52:backleg?-.58:-.76)+gait*.13+grip);
     sc(thin?.78:1,thin?.83:1);
     oval(0,0,.65,.68,'#100b09');
     for(const side of [-1,1]){
@@ -746,6 +820,7 @@ const beetlePlate=(()=>{
     oval(6,36,1.88,2.16,'#ffda61')
    }
    if(b.talent==='鎏金')line(d,lin(0,0,0,50,'#ac6308','#ffe554','#f59b0c','#fff09d','#e3ac2e'),2.88);
+   if(typeof pedigree13!=='undefined')pedigree13.paint(c,b);
    // Parallel grooves, with staggered punctures and scattered granular pits.
    const lines=fly||longhorn||sp==='bright'||felt?0:J?10:B?9:H?5:G?10:S?8:7;
    for(let j=0;j<lines;j++){
@@ -860,7 +935,7 @@ const beetlePlate=(()=>{
   function jaws(s){
    if(stag||swift||B||big||eat)palps(s);
    bg();tr(0,y+4);sc(hw/14,1);
-   const gap=alert?(stag?.255:.20)+.10*startle:
+   const gap=squeeze?-.022+.013*sin(m):dig?.022+.078*bite:swim?-.018:alert?(stag?.255:.20)+.10*startle:
     eat?(stag&&M?-.034+.102*bite:-.047+.18*bite):rest?-.034:
     groom?.015+.05*stroke(s):lash?.18:block?-.044:sin(m)*.014+s*.008;
    tr(8,0);c.rotate(gap);tr(-8,0);

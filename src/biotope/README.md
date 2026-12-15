@@ -1,0 +1,24 @@
+# 生态箱光影
+
+绘制躯体投影、树洞遮挡、刨土颗粒与水下波纹。
+
+## 维护文件
+
+ - [biotope.js](./biotope.js)
+
+## 关联功能
+
+[林下与溪潭](../../assets/eco-art/) · [成虫结构与关节](../../src/adult/) · [栖地与行动路线](../../src/terrain/)
+
+## 更新与测试
+
+将分包解压到同版本项目的根目录，保留内部路径。修改后在根目录运行以下命令。
+
+```sh
+node tools/build.cjs
+node tools/pack.cjs biotope
+```
+
+生成的独立分包在 `dist/packages/biotope.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
+
+[全部模块](../../docs/模块索引.md) · 本地候选版 v13.0.0-rc.1

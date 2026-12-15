@@ -38,7 +38,7 @@ const memories12=(()=>{
   // Keep older milestones when everyday observations or many matches fill the journal.
   a.push(e);
   while(a.length>limit){
-   const lasting=v=>v.kind==='note'||/^(首次观察|完成观察簿|林间杯夺冠|暮年繁育)/.test(v.title);
+   const lasting=v=>v.kind==='note'||/^(首次观察|完成观察簿|栖地观察|相伴 · |林间杯夺冠|暮年繁育)/.test(v.title);
    let i=a.findIndex(v=>v.kind==='observe'&&v.title!=='换了新名字'&&!lasting(v));
    if(i<0)i=a.findIndex(v=>!lasting(v));
    if(i<0)i=a.findIndex(v=>v.kind!=='note');

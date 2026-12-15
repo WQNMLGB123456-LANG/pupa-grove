@@ -26,6 +26,9 @@ const observation12=(()=>{
   el.innerHTML=`<div class="watchCard12">
     <div class="watchLabel12"><button id="traits12" onclick="observation12.book(${b.id})"><i></i><b>${esc(b.name)}</b><span>${d.name} · ${d.habit}</span>${glyph('arrow')}</button>
     <button class="journal12" onclick="memories12.open(${b.id})">${icon('book')}生命履历</button></div>
+    <nav class="lifePane13"><button id="ecology13Entry" onclick="ecology13.open(${b.id})">${icon('zoom')}生态饲育箱</button>
+    <button id="bond13Entry" onclick="bond13.open(${b.id})">相处 · ${esc(bond13.label(b))}</button>
+    <button id="family13" onclick="pedigree13.open(${b.id})">${esc(pedigree13.label(b)||'家族图谱')}</button></nav>
     <div class="watchControls12">${[['air','送轻风'],['shade','遮一遮'],['scent','送食香']].map(([type,label])=>`<button type="button" id="cue12-${type}" data-cue12="${type}" onclick="observation12.respond('${type}')">${glyph(type)}${label}</button>`).join('')}
     <button id="mark12" onclick="observation12.mark()" type="button"></button></div>
     <div class="stamps12"><button id="book12" onclick="observation12.book(${b.id})" title="查看个体观察簿"></button><span id="trace12"></span></div>
@@ -42,6 +45,8 @@ const observation12=(()=>{
   const found=known(b,p.stance),text=p.title,desc=p.reason;
   if($('doing').textContent!==text)$('doing').textContent=text;
   if(!(fx==='mist'&&seconds()-since<3.2)&&$('observation').textContent!==desc)$('observation').textContent=desc;
+  const tag=$('bond13Entry'),txt='相处 · '+bond13.label(b);
+  if(tag&&tag.textContent!==txt)tag.textContent=txt;
   const sig=p.stance+(found?1:0);
   if(btn.dataset.act!==sig){
    btn.dataset.act=sig;btn.classList.toggle('done12',found);
@@ -66,7 +71,7 @@ const observation12=(()=>{
   const b=cur();if(!b||!adult(b)||studio.room()||$('modal').open)return;
   const p=living12.current(b),key=p.stance;
   if(known(b,key))return book(b.id);
-  b.observed12[key]=S.time;
+  b.observed12[key]=S.time;bond13.meet(b,'observe');
   const count=progress(b);
   const action=p.walk&&p.title==='靠近食碟'?'沿着垫材向食碟靠近。':hints[key];
   const cause={air:'送来轻风后',shade:'遮光后',tap:'树皮响起后',scent:'闻到食香后',feed:'添食后'}[p.cue?.type];

@@ -1,0 +1,56 @@
+.family13,.familyForecast13{--trace:#adba9d;--fir:#29564a;--leaf:#eff3e8;--bronze:#845624;color:#304d43;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.familyForecast13,.fQuest13{background:linear-gradient(112deg,#fbfaf2,#f2f5eb);border:1px solid #cdd7c2;border-radius:15px;padding:14px;margin:12px 0}
+.fHead13,.fPair13{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:6px}
+.fHead13 b{font-size:16px;color:var(--fir);letter-spacing:.045em}
+.fHead13 span{background:#e1ecda;border-radius:20px;padding:3px 10px;color:#365c40;font-weight:650}
+.fPair13{justify-content:flex-start;margin-top:10px}
+.fPair13 button,.fTabs13 button,.fMates13 button{font-size:13px;padding:7px 11px;min-height:36px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.fChances13,.fTabs13,.fMates13,.fBranch13,.fGrand13{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fChances13{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
+.fChances13>div{border:1px solid #dce0d4;background:#fffef9;padding:9px 6px;border-radius:10px;display:flex;align-items:center;gap:6px;font-size:13px}
+.fChances13>div.aim13{background:#fffbef;border-color:#c19c59;color:var(--bronze)}
+.fChances13 b{margin-left:auto;font-variant-numeric:tabular-nums}
+.sw13{width:17px;height:23px;flex-shrink:0;border-radius:60% 50% 60% 35%;transform:rotate(12deg);box-shadow:inset 1px 2px 3px #fff6,inset -2px -2px 2px #0b292c88;background:linear-gradient(115deg,#243a33,#678665,#182e26)}
+.sw13.v1{background:linear-gradient(105deg,#205469 18%,#affaff 47%,#67baca 55%,#21455a 66%)}
+.sw13.v2,.sw13.v3{background:radial-gradient(circle at 30% 47%,#ffe3a0 11%,transparent 15%),radial-gradient(circle at 65% 70%,#f4b255 8%,transparent 12%),radial-gradient(circle at 63% 21%,#f4b255 7%,transparent 12%),#5f3631}
+.sw13.v3{background:radial-gradient(circle at 35% 40%,#edfffa 10%,transparent 14%),radial-gradient(circle at 63% 72%,#b6fffc 8%,transparent 13%),linear-gradient(105deg,#303962 20%,#95eeed 49%,#2f476b 66%)}
+.fGenes13 p,.fQuest13 p,.fRules13 p{margin:7px 0;line-height:1.55;font-size:13px}
+.fBranch13{gap:14px;margin:18px 0 0;position:relative}
+.fGrand13,.fStem13,.fCenter13,.fBranch13>div{position:relative}
+.fGrand13,.fStem13{padding-bottom:13px}
+.fGrand13:after,.fBranch13:after{content:"";position:absolute;bottom:0;left:calc(25% - 2px);right:calc(25% - 2px);height:13px;border:solid var(--trace);border-width:0 1px 1px;border-radius:0 0 6px 6px}
+.fBranch13:after{left:calc(25% - 3.5px);right:calc(25% - 3.5px)}
+.fStem13,.fCenter13{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:13px}
+.fStem13:before,.fCenter13:before{content:"";position:absolute;top:0;left:50%;height:13px;border-left:1px solid var(--trace)}
+.fNode13{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--leaf);border:1px solid #d0dac7;padding:5px 6px;border-radius:12px;min-width:0;font-size:13px;font-weight:500;color:var(--fir);text-align:left;white-space:normal}
+.fStem13>.fNode13{min-width:60%}
+.fNode13.blank13{font-size:12px;min-height:60px;color:#73806d;background:#f8f9f3;border:1px dashed #c2cbb9;text-align:center}
+.fNode13.chosen13:disabled{background:#e3eddb;border:1px solid #9cb589;opacity:1;cursor:default;color:var(--fir)}
+.fNode13 span,.fBranch13>div{min-width:0}
+.fNode13 b,.fNode13 small,.fMates13 small{display:block;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.6}
+.fNode13 small,.fMates13 small{font-size:12px}
+.fCenter13 strong{color:var(--bronze);font-size:17px;letter-spacing:.06em}
+.fRare13{background:#fff4d3;border-radius:9px;text-align:center;padding:6px;color:#805c22}
+.fKids13 label{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0}
+.fKids13 select{width:58%;max-width:310px}
+.fTabs13{grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0 8px}
+.fTabs13 button,.fMates13 button{border:1px solid #c2d0b6;border-radius:9px;background:#fffef9;font-weight:600;color:var(--fir)}
+.fTabs13 button:hover,.fMates13 button:hover,.fNode13:enabled:hover{border-color:var(--fir);box-shadow:0 2px 8px #38592222}
+.fTabs13 button[aria-pressed=true]{background:var(--fir);color:white;border-color:var(--fir)}
+.fMates13{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:5px}
+.fMates13 button{text-align:left;background:#fffef9}
+.fRules13 summary{cursor:pointer;color:var(--fir);font-weight:700;padding:7px 0}
+@media(max-width:760px){
+ .fChances13,.fTabs13{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .fMates13{grid-template-columns:1fr}
+ .fMates13 button{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+ .fBranch13{gap:6px}.fGrand13{gap:4px}.fGrand13:after{left:calc(25% - 1px);right:calc(25% - 1px)}.fBranch13:after{left:calc(25% - 1.5px);right:calc(25% - 1.5px)}
+ .fBranch13 .fNode13,.fNode13.chosen13{flex-direction:column;gap:0;text-align:center;padding:5px 2px;max-width:100%}
+ .fNode13 span{max-width:100%}.fBranch13 canvas{width:40px!important;height:40px!important}
+ .fQuest13,.familyForecast13{padding:9px}.fCenter13{gap:8px}
+ .fCenter13 .fNode13{max-width:46%;min-width:40%}
+ .fGrand13 small,.fGrand13 b{font-size:11px}
+ .fHead13 b{font-size:15px}.fChances13>div{font-size:12px;gap:3px;padding:6px 3px}.sw13{width:13px;height:18px}
+ .fPair13 button,.fTabs13 button{padding:7px;font-size:12px}
+}
+@media(max-width:370px){.fChances13>div{display:grid;grid-template-columns:16px 1fr}.fChances13 b{grid-column:2;margin-left:0}.fCenter13 canvas{width:66px!important;height:66px!important}}

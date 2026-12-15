@@ -13,7 +13,7 @@ class Launcher {
             // A temporary maintenance copy allows Windows to release the installed executable.
             if(args.Length==1&&args[0]=="/uninstall"){
                 if(!h.Valid||!Home.Same(h.Local(Home.App),Application.ExecutablePath))throw new IOException("未找到已安装的游戏。");
-                if(MessageBox.Show("卸载《蛹 · 林间杯》？\n\n将移除游戏文件和快捷方式。浏览器存档及已导出的记录会保留。建议先导出存档并关闭游戏窗口。",Home.Title,
+                if(MessageBox.Show("卸载《"+Home.Title+"》？\n\n将移除游戏文件和快捷方式。浏览器存档及已导出的记录会保留。建议先导出存档并关闭游戏窗口。",Home.Title,
                   MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return 0;
                 string dir=Path.Combine(Path.GetTempPath(),"PupaGrove-"+Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(dir);
@@ -31,7 +31,7 @@ class Launcher {
                     using(var parent=Process.GetProcessById(pid))if(!parent.WaitForExit(10000))throw new IOException("请先关闭游戏，再尝试卸载。");
                 }catch(ArgumentException){}
                 h.Remove();
-                MessageBox.Show("已卸载《蛹 · 林间杯》。浏览器存档与已导出的文件均已保留。",Home.Title,MessageBoxButtons.OK,MessageBoxIcon.Information);
+                MessageBox.Show("已卸载《"+Home.Title+"》。浏览器存档与已导出的文件均已保留。",Home.Title,MessageBoxButtons.OK,MessageBoxIcon.Information);
                 return 0;
             }
             return 1;

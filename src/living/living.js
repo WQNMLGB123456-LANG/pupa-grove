@@ -59,6 +59,9 @@ const living12=(()=>{
     title:quiet?'原地歇息':r?'抬头戒备':timid?'退到一旁':'循声探查',
     reason:quiet?'足还收着，只有一根触角动了动。':r?'两只前足撑开，朝响动的方向昂起头。':timid?'响声让它停了一下，接着往相反的方向走。':'它转向树皮上传来响声的地方，试着用触角探路。'}
   }
+  bond13.meet(b,type);
+  act=bond13.adapt(b,type,act);
+  if(act.stance==='rest')target=undefined;
   route(b,s,act,type,target);
   if(type==='tap'&&b.quirk==='好斗')s.final=atan2(point.x-s.x,s.y-point.y);
   s.cue={type,x:point?.x??s.x,y:point?.y??s.y};

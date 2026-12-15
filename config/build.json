@@ -5,7 +5,9 @@
     "assets/forest-art/栖息地二.png",
     "assets/room-art/晨光饲育室.png",
     "assets/wing-art/饲育分室.png",
-    "assets/case-art/林木生态箱.png"
+    "assets/case-art/林木生态箱.png",
+    "assets/eco-art/林下树洞.png",
+    "assets/eco-art/溪潭.png"
   ],
   "js": [
     [
@@ -97,7 +99,12 @@
     "src/habits/habits.js",
     "src/living/living.js",
     "src/observation/observation.js",
-    "src/memories/memories.js"
+    "src/memories/memories.js",
+    "src/terrain/terrain.js",
+    "src/biotope/biotope.js",
+    "src/ecology/ecology.js",
+    "src/bond/bond.js",
+    "src/pedigree/pedigree.js"
   ],
   "css": [
     "src/shell/upgrade.css",
@@ -132,6 +139,9 @@
     "src/rooms/space11.css",
     "src/pair/pair11.css",
     "src/observation/observation.css",
-    "src/memories/memories.css"
+    "src/memories/memories.css",
+    "src/ecology/ecology.css",
+    "src/bond/bond.css",
+    "src/pedigree/pedigree.css"
   ]
 }

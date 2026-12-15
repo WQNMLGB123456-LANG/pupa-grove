@@ -1,0 +1,66 @@
+/* Terrarium viewing controls stay outside the picture, except the location pins. */
+.lifePane13{display:grid;grid-template-columns:1.13fr 1.22fr 1fr;border-top:1px solid #a5be8952;border-bottom:1px solid #a5be8952;padding:6px 0;align-items:stretch}
+.lifePane13 button{font-size:14px;min-width:0;min-height:31px;gap:4px;color:#e6dfb6}
+.lifePane13 button+button{border-left:1px solid #e9d49933}
+.lifePane13 #ecology13Entry,.room-brief7 .ecoEntry13{color:#ffe29b;font-weight:bold}
+.room-brief7 .ecoEntry13{border:1px solid #d5bc777a;background:#294936}
+#modal:has(#ecoPage13){width:min(96vw,max(760px,calc(182dvh - 676px)),1170px);max-height:96dvh}
+#modalbody:has(#ecoPage13){max-height:96dvh;background:#10241e;border:1px solid #bbbd848c;border-radius:15px;color:#f8eed0}
+#modalbody:has(#ecoPage13) .dhead{background:#112b22;border-bottom:1px solid #d5d69835;color:#f4dc9f;padding:11px 19px}
+#modalbody:has(#ecoPage13) .dhead button{color:#f4deb8}
+#modalbody:has(#ecoPage13) .dbody{padding:0}
+#ecoPage13{min-width:0;color:#f9efd8;background:linear-gradient(130deg,#1e4031,#10281f 75%);font-size:14px}
+.eco13 .ecoBar13,.ecoBar13>div,.ecoRow13,.ecoSpeed13,.ecoFoot13,.ecoLinks13,.ecoLens13 button,.eco13 .ecoLinks13 button{display:flex;align-items:center}
+.ecoBar13,.ecoRow13,.ecoFoot13{justify-content:space-between;gap:12px}
+.ecoBar13{padding:8px 18px;background:#0d211b}
+.ecoBar13>div{gap:10px;color:#ecc981;white-space:nowrap;letter-spacing:.06em}
+.ecoBar13 i{width:7px;height:7px;background:#adeda9;box-shadow:0 0 8px #b0f6bb80;border-radius:50%}
+.ecoBar13 small,.ecoLinks13 small{color:#b7cab4}
+.eco13 .ecoBar13 select{font-size:14px;padding:4px 10px;min-width:0;max-width:58%;height:34px;background:#254235;color:#f6ebd1;border:1px solid #c8d09957;border-radius:6px}
+.ecoLens13{position:relative;isolation:isolate}
+.ecoLens13 canvas{display:block;width:100%;aspect-ratio:2;cursor:crosshair;height:auto}
+.ecoLens13 .ecoLive13,.ecoLens13 #ecoZoom13{position:absolute;top:12px;color:#ffedc9;border:1px solid #e2c98573;background:#0d1c16db;border-radius:7px;font-size:14px;line-height:1.4;padding:7px 12px;text-shadow:0 1px 2px #0006}
+.ecoLens13 .ecoLive13{left:14px;pointer-events:none}
+.ecoLens13 #ecoZoom13{right:14px;gap:6px}
+#ecoPage13 svg{width:17px;height:17px}
+.ecoPins13 button[data-point]{position:absolute;transform:translate(-50%,-50%);width:47px;height:47px;justify-content:center;background:none;padding:0}
+.ecoPins13 i{width:19px;height:19px;background:#1526187a;border:1px solid #ffefbf;box-shadow:0 0 0 4px #ffefbf2e,0 0 12px #040c0a9c;border-radius:50%;display:grid;place-items:center}
+.ecoPins13 i:after{content:'';width:6px;height:6px;border-radius:50%;background:#ffe39c}
+.ecoPins13 button:hover i{background:#ddab45}
+.eco13 [hidden]{display:none!important}
+.ecoBase13{padding:13px 20px 12px;display:grid;gap:8px}
+.ecoBio13{min-width:0;overflow-wrap:anywhere}
+.ecoBio13 b{font-size:19px;color:#ffdc93;margin-right:9px}
+.ecoBio13 span,#ecoPage13 p{color:#ccdbc5}
+#ecoPage13 p{margin:0;line-height:1.6;font-size:14px}
+.ecoSpeed13{gap:5px}
+.ecoRoutes13{display:flex;gap:8px}
+.ecoRoutes13 button,.ecoSpeed13 button,.ecoFoot13 button{background:#e1f4d20b;border:1px solid #e3e3b457;border-radius:7px;min-height:35px;color:#f0e8cd;padding:4px 10px}
+.ecoSpeed13 button{white-space:nowrap;min-width:55px}
+.ecoRoutes13 button{flex:1;min-height:43px;font-size:15px}
+.ecoRoutes13 .on13 {border-color:#a5d497;background:#41694e;color:#f9f8e6}
+.ecoRoutes13 .queue13{border:1px dashed #dfc38d;color:#ffde93}
+.ecoFoot13{margin-top:1px;color:#d2dcbf;font-size:13px}
+.ecoFoot13 button{background:linear-gradient(#ffe5ac,#e4b76f);color:#302410;white-space:nowrap;font-size:14px;font-weight:700;min-width:110px}
+.ecoFoot13 button:disabled{background:#253d31;color:#c6d5be;opacity:.83}
+.ecoLinks13{border-top:1px solid #e5d39a36;padding-top:6px;gap:20px;color:#eed196}
+.ecoLinks13 button{gap:5px;font-size:13px;color:#eed196;min-height:28px}
+.ecoLinks13 button:last-child{margin-left:auto;white-space:nowrap}
+.eco13 button:not(:disabled):hover{border-color:#ffdf9d;filter:brightness(1.16)}
+@media(max-width:650px){
+ #modalbody:has(#ecoPage13) .dhead{padding:8px 12px}
+ .ecoBar13{padding:8px 10px;gap:6px}.ecoBar13 small{display:none}.ecoBar13>div{gap:6px;font-size:12px}
+ .eco13 .ecoBar13 select{font-size:12px;padding-inline:4px;max-width:64%}
+ .ecoBase13{padding:11px;gap:10px}.ecoBio13 b{font-size:16px}.ecoBio13 span,#ecoPage13 p,.ecoFoot13{font-size:12px}
+ .ecoSpeed13 button{padding:4px;min-width:40px;font-size:12px}
+ .ecoRoutes13{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ecoRoutes13 button{padding:2px;min-height:40px;font-size:13px}
+ .ecoRoutes13 button:last-child:nth-child(odd){grid-column:1/-1}
+ .ecoFoot13 button{min-width:79px;font-size:13px;min-height:39px}.ecoFoot13{line-height:1.5}
+ .ecoLens13 .ecoLive13,.ecoLens13 #ecoZoom13{top:6px;padding:4px 7px;font-size:11px;line-height:1.45}
+ .ecoLens13 .ecoLive13{left:6px}.ecoLens13 #ecoZoom13{right:6px;gap:3px}
+ .ecoLinks13{gap:11px}.ecoLinks13 button{font-size:12px}
+ .ecoPins13 i{width:13px;height:13px}.ecoPins13 i:after{width:4px;height:4px}
+ .lifePane13 button{font-size:12px;line-height:1.3}.lifePane13 #ecology13Entry svg{display:none}
+}
+@media(max-width:380px){.ecoLinks13{gap:6px}.ecoLinks13 svg{display:none}.lifePane13 button{font-size:11px}.ecoLinks13 small{font-size:10px}.ecoBio13 span{display:block}}
+@media(max-height:600px) and (orientation:landscape){.ecoLens13{width:min(100%,127dvh);margin:auto}.ecoBase13{gap:5px;padding-top:5px}.ecoBase13 p,.ecoLinks13{display:none}}

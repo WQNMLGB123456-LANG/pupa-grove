@@ -58,6 +58,11 @@
     "src/genetics/genes.js",
     "src/genetics/inherit.js"
   ],
+  "pedigree": [
+    "src/pedigree/README.md",
+    "src/pedigree/pedigree.css",
+    "src/pedigree/pedigree.js"
+  ],
   "breeding": [
     "src/breeding/README.md",
     "src/breeding/breeding.js"
@@ -119,6 +124,19 @@
     "src/living/README.md",
     "src/living/living.js"
   ],
+  "terrain": [
+    "src/terrain/README.md",
+    "src/terrain/terrain.js"
+  ],
+  "biotope": [
+    "src/biotope/README.md",
+    "src/biotope/biotope.js"
+  ],
+  "ecology": [
+    "src/ecology/README.md",
+    "src/ecology/ecology.css",
+    "src/ecology/ecology.js"
+  ],
   "observation": [
     "src/observation/README.md",
     "src/observation/observation.css",
@@ -154,6 +172,11 @@
   "profile": [
     "src/profile/README.md",
     "src/profile/profile.js"
+  ],
+  "bond": [
+    "src/bond/README.md",
+    "src/bond/bond.css",
+    "src/bond/bond.js"
   ],
   "memories": [
     "src/memories/README.md",
@@ -332,6 +355,11 @@
     "assets/case-art/README.md",
     "assets/case-art/林木生态箱.png"
   ],
+  "eco-art": [
+    "assets/eco-art/README.md",
+    "assets/eco-art/林下树洞.png",
+    "assets/eco-art/溪潭.png"
+  ],
   "windows": [
     "platforms/windows/Beetle.cs",
     "platforms/windows/Launcher.cs",
@@ -377,7 +405,10 @@
   ],
   "tests": [
     "tests/README.md",
+    "tests/bond.cjs",
+    "tests/ecology.cjs",
     "tests/life.cjs",
+    "tests/pedigree.cjs",
     "tests/smoke.cjs"
   ],
   "tooling": [
@@ -397,11 +428,15 @@
     "docs/images/room.png",
     "docs/images/v12-book.png",
     "docs/images/v12-life.png",
+    "docs/images/v13-bond.png",
+    "docs/images/v13-family.png",
+    "docs/images/v13-forest.png",
     "docs/images/wings.png",
     "docs/开发指南.md",
     "docs/成虫寿命参考.md",
     "docs/手机扫码指南.txt",
     "docs/模块索引.md",
+    "docs/生态箱美术与习性.md",
     "docs/试玩说明.txt",
     "package.json",
     "tools/build.cjs",

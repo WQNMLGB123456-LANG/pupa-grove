@@ -2,13 +2,13 @@ window.palm = (() => {
  const lan=location.protocol==='http:'&&/^\/[a-f0-9]{24}\/$/.test(location.pathname);
  function intro(){
    return `<section id="palm">
-    <div class="palmHead"><b>蛹 · 林间杯 v12 RC1 · 手机版</b><span>${storageOK?reservoir11.status():'请手动备份'}</span></div>
+    <div class="palmHead"><b>蛹 · 林间杯 v13 RC1 · 手机版</b><span>${storageOK?reservoir11.status():'请手动备份'}</span></div>
     <small>${lan?'本页已载入游戏。当前页面可继续玩，重新打开时请在电脑上运行扫码工具。手机和电脑各自存档，换浏览器或网址前请导出。':'本机独立存档。移动文件、清理应用数据或换浏览器前请先备份。'}</small>
     <div class="palmGrid">
      <button class="btn main" id="phoneSave" onclick="exportSave()">导出存档</button>
      <button class="btn" id="phoneLoad" onclick="document.getElementById('upload').click()">导入存档</button>
      <button class="btn" id="phoneText" onclick="palm.backup()">复制或粘贴存档</button>
-     ${lan?'<a class="btn" href="./file" download="Pupa-Mobile.html">下载离线网页</a>':document.fullscreenEnabled?'<button class="btn" onclick="palm.screen()">切换全屏</button>':''}
+     ${lan?'<a class="btn" href="./file" download="Pupa-Mobile-v13-rc1.html">下载离线网页</a>':document.fullscreenEnabled?'<button class="btn" onclick="palm.screen()">切换全屏</button>':''}
     </div>
     ${lan?'<small>离线网页需在支持本地 HTML 的浏览器中打开。当前网址和下载的文件各自存档。</small>':''}
     <button class="btn" onclick="closeBox()">继续饲育</button>

@@ -86,7 +86,7 @@ async function observe(p) {
   for (const width of [1366, 390, 320]) {
     await p.setViewportSize({ width, height: 844 });
     await p.waitForSelector('#mark12');
-    await layout(p, '.deck,.observePane12,.watchControls12,.stamps12,.watchLabel12');
+    await layout(p, '.deck,.observePane12,.watchControls12,.stamps12,.watchLabel12,.lifePane13');
   }
   for (const cue of ['air','shade','scent']) {
     await p.tap('#cue12-' + cue);
@@ -128,9 +128,41 @@ async function observe(p) {
   await layout(p, '#roomStage');
   console.log('PASS  窄屏触控、三种刺激、逐步到达食碟、记录幂等、履历与存档回读');
 }
+// A genuine v12 export must retain pre-existing discoveries and personal notes.
+async function fromV12(browser) {
+  const old = await enter(browser, process.env.V12_GAME);
+  await old.click('.hit7[data-no="1"]');
+  await old.click('#mark12');
+  await old.evaluate(() => {
+    const b=get(1);
+    if (b.bond13 || !Object.keys(b.observed12).length) throw Error('V12_GAME 应指向 v12');
+    memories12.record(b,'note','试验迁移前留下的一则手记',{title:'静观'});
+    save();
+  });
+  await old.click(settings);
+  const [dl]=await Promise.all([old.waitForEvent('download'),old.getByRole('button',{name:'导出存档',exact:true}).first().click()]);
+  const buffer=fs.readFileSync(await dl.path());
+  await dl.delete();await old.close();
+  const data=JSON.parse(buffer).data,first=data.list.find(b=>b.id===1);
+  assert.ok(first.memories12.some(e=>e.text.includes('试验迁移')));
+  const p=await enter(browser,game);
+  await p.click(settings);
+  await p.setInputFiles('#upload',{name:'v12.json',mimeType:'application/json',buffer});
+  await p.getByRole('button',{name:'确认导入',exact:true}).click();
+  await pause(p);
+  await p.reload();await pause(p);
+  const list=await p.evaluate(()=>S.list);
+  assert.deepEqual(list.map(identity),data.list.map(identity));
+  const b=list.find(x=>x.id===1);
+  for(const prop of ['observed12','habits12','memories12'])assert.deepEqual(b[prop],first[prop]);
+  assert.ok(list.every(b=>b.bond13.days===0&&b.family13&&b.genes.veil13&&Object.keys(b.eco13).length===0));
+  await p.close();
+  console.log('PASS  v12 已有观察、手记、习惯与存档重载');
+}
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
   try {
+    if (process.env.V12_GAME) await fromV12(browser);
     const old = process.env.V11_GAME ? await oldSave(browser) : null;
     const p = await enter(browser, game);
     if (old) await migration(p, old);

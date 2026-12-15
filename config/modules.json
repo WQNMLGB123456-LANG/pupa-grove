@@ -126,6 +126,18 @@
     ]
   },
   {
+    "id": "pedigree",
+    "title": "血统与返祖",
+    "group": "物种与繁育",
+    "folder": "src/pedigree",
+    "description": "隐性遗传、家族图谱、表现型、配对预测和长期培育。",
+    "related": [
+      "genetics",
+      "breeding",
+      "adult"
+    ]
+  },
+  {
     "id": "breeding",
     "title": "配对与繁育方案",
     "group": "物种与繁育",
@@ -267,6 +279,41 @@
     "group": "饲育室与观察"
   },
   {
+    "id": "terrain",
+    "title": "栖地与行动路线",
+    "group": "饲育室与观察",
+    "folder": "src/terrain",
+    "description": "26 种成虫的 栖地参数、曲线步进、攀附与潜行。",
+    "related": [
+      "habits",
+      "adult"
+    ]
+  },
+  {
+    "id": "biotope",
+    "title": "生态箱光影",
+    "group": "饲育室与观察",
+    "folder": "src/biotope",
+    "description": "绘制躯体投影、树洞遮挡、刨土颗粒与水下波纹。",
+    "related": [
+      "eco-art",
+      "adult",
+      "terrain"
+    ]
+  },
+  {
+    "id": "ecology",
+    "title": "生态饲育箱",
+    "group": "饲育室与观察",
+    "folder": "src/ecology",
+    "description": "选择观察地点、切换个体、跟踪行动和收集生态记录。",
+    "related": [
+      "terrain",
+      "biotope",
+      "bond"
+    ]
+  },
+  {
     "id": "observation",
     "title": "互动观察与记录",
     "folder": "src/observation",
@@ -354,6 +401,18 @@
     "related": [
       "guide",
       "deck"
+    ]
+  },
+  {
+    "id": "bond",
+    "title": "熟悉与互动记忆",
+    "group": "饲育室与观察",
+    "folder": "src/bond",
+    "description": "每日相处、熟悉程度、个体偏好和受扰反应。",
+    "related": [
+      "habits",
+      "living",
+      "memories"
     ]
   },
   {
@@ -768,6 +827,16 @@
     "description": "微距生态箱图集，编号 4。",
     "related": [
       "macro"
+    ]
+  },
+  {
+    "id": "eco-art",
+    "title": "林下与溪潭",
+    "group": "美术素材",
+    "folder": "assets/eco-art",
+    "description": "生态饲育箱的林下树洞与溪潭场景，编号 5 和 6。",
+    "related": [
+      "biotope"
     ]
   },
   {
