@@ -72,6 +72,7 @@ const grove14=(()=>{
    return top===-1?reference(x,z):min(-.07,top)
   }
   function footing(p){
+   sense.motion=p;
    reference=p.ground;
    if(water||p.earth||p.buried){sense.frame=null;return p.ground}
    // A turn in place covers little ground at the thorax but sweeps a
@@ -342,9 +343,45 @@ const grove14=(()=>{
    cuts.bake('年轮与断枝',ringsMap(),.065);
    fungi.bake('层生木菌')
   }
+  // A feeding station sits clear of the return paths. Change the visible
+  // portion when the specimen changes without creating new textures.
+  const dish=V(-3.28,0,5.09);dish.y=height(dish.x,dish.z)+.026;
+  const cup=batch(),gel=batch(),leaf=batch(),protein=batch();
+  const lip=[[.012,-.094],[.45,-.095],[.532,-.044],[.558,.045],[.539,.082],[.49,.091],[.47,.067],[.433,.022],[.012,.019]];
+  cup.grid(48,lip.length-1,(u,v,i,j)=>{
+   const a=u*TAU,[r,h]=lip[j],flute=.009*sin(21*a)*r;
+   cup.add(V(dish.x+(r+flute)*cos(a),dish.y+h,dish.z+(r+flute)*sin(a)),
+    C([0x563b28,0x6d503e,0xac7948,0x936038,0xebc58f,0xffdda2,0xc89460,0x714930,0x422a20][j],.95+.08*cos(8*a)))
+  });
+  cup.bake('食碟 · 木缘');
+  gel.grid(36,10,(u,v)=>{
+   const a=u*TAU,r=.451*cos(v*1.56);
+   gel.add(V(dish.x+r*cos(a),dish.y+.031+sin(v*1.56)*(.159+.018*sin(4*a)*r),dish.z+r*sin(a)),
+    C(0xff9b27,.84+.47*v+.12*sin(5*a)*r))
+  });
+  const preserve=gel.bake('食碟 · 果冻');preserve.material.roughness=.145;
+  for(let n=0;n<3;n++){
+   const a=n*1.43+.17;
+   leaf.grid(8,13,(u,v)=>{
+    const x=.46*(2*v-1),z=(2*u-1)*.223*pow(sin(PI*v),.65);
+    const y=.083+.035*n+.041*sin(PI*v)+abs(z)*.32+.009*cos(v*37+abs(z)*16);
+    leaf.add(V(dish.x+x*cos(a)-z*sin(a),dish.y+y,dish.z+x*sin(a)+z*cos(a)),
+      C(u===.5?0xcbda69:n===1?0x77bb38:0x64a034,.86+.21*cos(v*24+abs(z)*10)))
+   });
+   for(let j=0;j<12;j++){
+    const k=(j/11-.5)*.47,x=k+.15*n-.12,z=.135*cos(j*.43)+.124*n-.166;
+    lump(protein,V(dish.x+x,dish.y+.121+.056*n,dish.z+z),.048,.046,.067,C(j===11?0x843713:0xd99048,.94+.12*(j%3)),7)
+   }
+  }
+  const greens=leaf.bake('食碟 · 鲜叶'),prey=protein.bake('食碟 · 虫食');
+  function provision(type,full){
+   greens.visible=full&&type==='叶食';prey.visible=full&&type==='虫食';
+   preserve.visible=full&&!greens.visible&&!prey.visible
+  }
+  provision(water?'虫食':'果冻',true);
   // Keep the central approach, burrowing patch and hollow free of big obstacles.
   function allowed(x,z,r=.1){
-   if(hypot(x,z)>8.03-r)return false;
+   if(hypot(x,z)>8.03-r||hypot(x-dish.x,z-dish.z)<.86+r)return false;
    if(water)return true;
    if(x<-1.78+r&&x>-5.5-r&&z<-.73+r&&z>-5.65-r)return false;
    if(hypot(x-3.5,z-3.3)<2.05+r||hypot(x,z-2)<1.45+r)return false;
@@ -549,7 +586,7 @@ const grove14=(()=>{
   const sense={frame:null,tips:pair(),shaft:pair(),touch:[0,0],feet:Array.from({length:6},()=>V()),landed:0};
   let planted=0,clock=-1;
   function reset(){
-   planted=0;clock=-1;sense.frame=null;sense.landed=0;sense.touch.fill(0);
+   planted=0;clock=-1;sense.frame=null;sense.motion=null;sense.landed=0;sense.touch.fill(0);
    // Switching terrestrial specimens preserves disturbed leaves but the new
    // route starts its own clock. Don't carry a cooldown across that boundary.
    for(const q of loose)q.blocked=0
@@ -646,7 +683,7 @@ const grove14=(()=>{
    }
    if(dirty)leaves.instanceMatrix.needsUpdate=true
   }
-  return {group,update,height,branch,hollow,sense,footing,interact,reset}
+  return {group,update,height,branch,hollow,sense,footing,interact,reset,dish,provision}
  }
  return {create}
 })();

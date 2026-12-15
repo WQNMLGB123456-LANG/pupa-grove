@@ -107,6 +107,7 @@
     "src/pedigree/pedigree.js",
     "src/grove/grove.js",
     "src/horn/horn.js",
+    "src/patina/patina.js",
     "src/proportion/proportion.js",
     "src/scarab/scarab.js",
     "src/lucanid/lucanid.js",
@@ -123,7 +124,8 @@
     "src/ringart/ringart.js",
     "src/contact/contact.js",
     "src/wrestle/wrestle.js",
-    "src/sumo/sumo.js"
+    "src/sumo/sumo.js",
+    "src/keepsake/keepsake.js"
   ],
   "css": [
     "src/shell/upgrade.css",
@@ -163,6 +165,7 @@
     "src/bond/bond.css",
     "src/pedigree/pedigree.css",
     "src/vivarium/vivarium.css",
-    "src/sumo/sumo.css"
+    "src/sumo/sumo.css",
+    "src/keepsake/keepsake.css"
   ]
 }

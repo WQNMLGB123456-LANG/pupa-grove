@@ -9,7 +9,7 @@
 
 ## 关联功能
 
-[个体详情与血统](../../src/profile/) · [个体卡片与卡册](../../src/deck/) · [存档与设置](../../src/saves/)
+[个体详情与血统](../../src/profile/) · [个体卡片与卡册](../../src/deck/) · [存档与设置](../../src/saves/) · [成长相册与手拍](../../src/keepsake/)
 
 ## 更新与测试
 
@@ -22,4 +22,4 @@ node tools/pack.cjs memories
 
 生成的独立分包在 `dist/packages/memories.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · 本地候选版 v18.0.0-rc.1
+[全部模块](../../docs/模块索引.md) · 本地候选版 v19.0.0-rc.1

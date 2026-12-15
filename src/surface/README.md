@@ -8,7 +8,7 @@
 
 ## 关联功能
 
-[三维鞘翅与头胸](../../src/chitin/) · [三维光影](../../src/optics/) · [物种名录与基础数值](../../src/species/)
+[三维鞘翅与头胸](../../src/chitin/) · [三维光影](../../src/optics/) · [物种名录与基础数值](../../src/species/) · [成虫期体色与磨损](../../src/patina/)
 
 ## 更新与测试
 
@@ -21,4 +21,4 @@ node tools/pack.cjs surface
 
 生成的独立分包在 `dist/packages/surface.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · 本地候选版 v18.0.0-rc.1
+[全部模块](../../docs/模块索引.md) · 本地候选版 v19.0.0-rc.1

@@ -16,7 +16,7 @@ const vivarium14=(()=>{
  function choose(key){
   const all=S.list.filter(adult);
   if(typeof key==='string'&&key.startsWith('sp-')&&Object.hasOwn(SP,key.slice(3))){
-   return {b:ecology13.specimen(key.slice(3),all[0]),key,demo:true}
+   return {b:patina19.demo(ecology13.specimen(key.slice(3),all[0]),1),key,demo:true,phase19:1}
   }
   const b=all.find(x=>x.id===Number(key))||all.find(x=>x.id===S.focus)||all[0];
   return b?{b,key:String(b.id),demo:false}:choose('sp-rain')
@@ -38,10 +38,10 @@ const vivarium14=(()=>{
     <div class="state14"><b id="doing14"></b><small id="caption14"></small></div>
     <div class="cam14">${btn('plus','＋')}${btn('minus','−')}${btn('reset','复位')}${btn('light',options[0])}</div>
     <div id="corner14"><span>3D</span><i></i><span id="mag14"></span></div>
-    <div class="float14">${btn('follow','跟拍')}${btn('snap',icon('camera')+'照片')}</div>
+    <div class="float14">${btn('follow','跟拍')}${btn('keep','留影')}${btn('snap',icon('camera')+'照片')}</div>
    </div>
    <div class="paper14">
-    <div class="name14"><div><b id="name14"></b><small id="label14"></small></div>${btn('hold','拿起观察','gold14')}</div>
+    <div class="name14"><div><b id="name14"></b><small id="label14"></small></div><div class="actions19">${btn('phase','成熟 ⇄')}${btn('reel','相册')}${btn('hold','拿起观察','gold14')}</div></div>
     <div id="directions14"></div>
     <div id="views14">${Object.entries(pickers).map(([k,n])=>btn(k,n)).join('')}</div>
     <div id="guide14"></div>
@@ -107,10 +107,14 @@ const vivarium14=(()=>{
   $('name14').textContent=demo?spec(b).name+' '+sex(b):b.name+' '+sex(b);
   $('label14').textContent=(demo?spec(b).latin:spec(b).name)+' · '+b.mm+' mm'+(pedigree13.label(b)?' · '+pedigree13.label(b):'');
   $('origin14').textContent=demo?'图鉴演示':'在养个体';
-  $('directions14').innerHTML=terrain13.available(b).map(k=>btn('go-'+k,terrain13.modes[k])).join('');
+  $('directions14').innerHTML=terrain13.available(b).map(k=>btn('go-'+k,terrain13.modes[k])).join('')+btn('tap','轻敲')+btn('food','寻食');
   const form=control(v,'build');form.hidden=!demo;
   form.title='切换同种成虫的演示体型，不影响存档';
   form.textContent=proportion18.examples[choice.size??1][0]+' ⇄';
+  control(v,'phase').hidden=!demo;control(v,'phase').textContent=patina19.titles[choice.phase19??1]+' ⇄';
+  control(v,'phase').title='切换初羽、成熟、久战、暮年演示';
+  control(v,'reel').hidden=demo;control(v,'keep').hidden=demo;
+  if(!demo)$('label14').textContent+=' · '+patina19.read(b).title;
   control(v,'sex').hidden=!demo;control(v,'book').hidden=demo;control(v,'save').hidden=demo;
   sync(v)
  }
@@ -149,7 +153,17 @@ const vivarium14=(()=>{
   else if(k==='run')v.run=!v.run;
   else if(k==='rate')v.rate=v.rate===1?2:v.rate===2?.5:1;
   else if(k==='quality'){v.r.quality(!v.r.low);resize(v)}
-  else if(k==='snap'){
+  else if(k==='phase'&&demo){
+   const phase19=((v.select.phase19??1)+1)%4;
+   swap(v,{...v.select,b:patina19.demo(b,phase19),phase19},true)
+  }else if(k==='reel'&&!demo){stop();keepsake19.open(b.id,'box');return}
+  else if(k==='keep'&&!demo){
+   if(keepsake19.readCount(b)>=3){stop();keepsake19.open(b.id,'box');return}
+   keepsake19.snap(b,v.canvas,v.held?v.active:'wild');v.sig=''
+  }else if(!v.held&&(k==='tap'||k==='food')){
+   if(k==='tap')v.sim.startle();else v.sim.forage();
+   v.run=true;v.p=v.sim.step(0)
+  }else if(k==='snap'){
    const a=document.createElement('a');a.href=v.canvas.toDataURL('image/png');
    a.download='林间杯-'+spec(b).name+(v.held?'-近观':'-生态箱')+'.png';a.click()
   }else if(k==='flat'){stop();ecology13.open(key);return}
@@ -170,7 +184,7 @@ const vivarium14=(()=>{
   const seen=Object.hasOwn(b.eco13||{},p.mode),hidden=p.buried,held=v.held;
   const mag=held?o.zoom:14.4/o.distance;
   if($('mag14')){const m=mag.toFixed(1)+'×';if($('mag14').textContent!==m)$('mag14').textContent=m}
-  const sig=[v.run,v.rate,v.active,p.mode,p.label,p.queue,p.record,hidden,seen,v.held,v.r.tone,v.r.low,o.follows].join('|');
+  const sig=[v.run,v.rate,v.active,p.mode,p.label,p.action,p.forageQueued,p.foraging,p.queue,p.record,hidden,seen,v.held,v.r.tone,v.r.low,o.follows].join('|');
   if(sig===v.sig)return;v.sig=sig;
   v.el.classList.toggle('held14',held);
   $('map14').textContent=held?'掌中近观':v.water?'林间溪潭':'林下朽木';
@@ -183,6 +197,10 @@ const vivarium14=(()=>{
   control(v,'light').textContent=options[v.r.tone];
   control(v,'follow').textContent=o.follows?'全景':'跟拍';
   control(v,'follow').hidden=held;
+  control(v,'tap').disabled=hidden;
+  control(v,'keep').disabled=hidden;
+  control(v,'keep').textContent=keepsake19.readCount(b)>=3?'相册已满':'留影';
+  control(v,'keep').title='收入成长相册 · 已拍 '+keepsake19.readCount(b)+' / 3';
   control(v,'quality').textContent=v.r.low?'省电':'精细';
   control(v,'quality').title=v.r.low?'切换到精细画质':'切换到省电画质';
   control(v,'save').disabled=seen||hidden||!p.record;
@@ -190,7 +208,7 @@ const vivarium14=(()=>{
   control(v,'save').textContent=seen?'已记录':'记入履历';
   for(const button of v.el.querySelectorAll('#directions14 button,#views14 button')){
    const k=button.dataset.v14;
-   button.setAttribute('aria-pressed',String(k===(held?v.active:'go-'+p.mode)));
+   button.setAttribute('aria-pressed',String(k==='tap'?p.action==='startle':k==='food'?!!(p.foraging||p.forageQueued):k===(held?v.active:'go-'+p.mode)));
    button.classList.toggle('next14',k==='go-'+p.queue);
    if(k.startsWith('go-'))button.textContent=(Object.hasOwn(b.eco13||{},k.slice(3))?'✓ ':'')+terrain13.modes[k.slice(3)]
   }
@@ -198,6 +216,7 @@ const vivarium14=(()=>{
     eye:'转动到侧前方看小眼和活动的口须。按住 Shift 拖动，或双指同向拖动来平移。',
     texture:'轻轻转动甲壳，让光扫过表面。可以切换光色，观察纹路和磨痕。',
     foot:'镜头跟随左前足，转动观察跗节和末端双爪。点暂停可定格。'}[v.active]||spec(b).habit):
+   p.forageQueued?'回到安全的落脚点后前往食碟。':p.foraging?'观察触角和口器的动作。寻食演示不改变食量。':
    p.queue?'正返回安全落脚点，下一站 · '+terrain13.modes[p.queue]:terrain13.habitat(b)[6]
  }
  function render(v,dt){

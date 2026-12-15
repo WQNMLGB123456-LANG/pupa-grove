@@ -19,7 +19,7 @@ function stepHalf(){
    b.risk=ok?0:b.risk+1;
    if(!ok&&b.risk===2){log(b,`${care(b)}，活力正在下降。`);milestones.push(b)}
    if(adult(b)){
-     b.age+=.5;
+     b.age+=.5;keepsake19.step(b);
      if(b.age>=heritage.span(b)){
        log(b,'羽化后第 '+b.age+' 天自然离世。个体卡和日记已留存。');remove(b,'自然离世');milestones.push(b)
      }

@@ -93,7 +93,7 @@ const portrait16=(()=>{
   if(bug!==b)azimuth=0;
   bug=b;signature=sig;panel.dataset.no=b.id;
   panel.querySelector('.title16 b').textContent=b.name+' '+sex(b);
-  panel.querySelector('.title16 span').textContent='NO. '+pad(b.id);
+  panel.querySelector('.title16 span').textContent=patina19.read(b).title+' · '+pad(b.id);
   panel.querySelector('.detail16').textContent=spec(b).name+' · '+b.mm+' mm';
   panel.querySelector('.label16 i').textContent=spec(b).latin;
   caption();

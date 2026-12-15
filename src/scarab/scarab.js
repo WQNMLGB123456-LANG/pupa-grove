@@ -138,6 +138,15 @@ const scarab17=(()=>{
    p[1]+=taper*((flower?.045:sp==='elephant'?.014:.029)*bump-(flower?.016:.007)*fold+.007*edge);
    p[2]+=.029*bell(v,.135,.111)*bell(u,0,.14);
    p[1]+=(.005*sin(27*u+sin(6*v))+.0021*cos(41*u+sin(14*v)))*taper*bell(u,.36,.31);
+   // Narrow rolled shoulder, dimple behind the humeral angle and a
+   // low flared shelf along the outer edge of the forewing.
+   if(sp==='herc'||sp==='rhino'||sp==='atlas'){
+    const shoulder=bell(v,.237,.123),lip=bell(u,.704,.037);
+    const ridge=bell(u,.501,.116)-.81*bell(u,.421,.052);
+    const flange=sp==='atlas'?.016:sp==='herc'?.011:.007;
+    p[0]+=s*taper*(.016*shoulder*bell(u,.562,.152)+flange*lip);
+    p[1]+=taper*(.021*shoulder*ridge-.007*bell(u,.666,.018)+.008*lip)
+   }
    if(flower)p[0]+=s*.019*bell(v,.224,.087)*bell(u,.663,.143)
   }else{
    const a=abs(u-.5);
@@ -151,12 +160,31 @@ const scarab17=(()=>{
     p[0]*=1-bell(v,.218,.203)*(male&&corner?.049:dynastes?.136:.098);
     p[2]+=bell(v,.822,.146)*(.037*bell(a,0,.102)-.019*bell(a,.185,.091));
     p[1]+=.019*bell(v,.61,.295)*bell(a,.227,.06)
+    if(male&&sp==='atlas'){
+     // Paired horns grow from the outer shoulders. Sink the central
+     // saddle, then continue each sloping base back to its rear buttress.
+     const angle=.199-.126*v;
+     const rise=bell(a,angle,.067)*bell(v,.319,.256);
+     p[1]+=.083*rise-.039*bell(a,0,.082)*bell(v,.285,.229);
+     p[0]*=1+.037*rise;
+     p[2]-=.072*rise
+    }
+    if(male&&sp==='herc'){
+     const ridge=bell(v,.356,.256)*bell(a,0,.094);
+     p[1]+=.059*ridge-.018*bell(a,.133,.051)*bell(v,.396,.276);
+     p[2]-=.081*ridge
+    }
    }
    if(part==='head'){
     p[1]+=(flower?.018:.01)*bell(a,.153,.046)*bell(v,.298,.232);
     if(!male&&sp==='rhino')p[1]+=.017*bell(v,.326,.073)*(bell(a,0,.034)+bell(a,.112,.033))
    }else if(sp==='rhino'){
     if(!male)p[1]-=.066*bell(v,.306,.122)*bell(a,0,.092);
+    else{
+     const base=bell(v,.265,.208)*bell(a,.054,.075);
+     p[1]+=.055*base-.018*bell(a,.126,.029)*bell(v,.311,.206);
+     p[2]-=.068*base
+    }
     p[1]-=.008*bell(a,.234,.029)*bell(v,.524,.254)
    }else if(flower){
     p[2]+=.027*bell(v,.912,.134)*(bell(a,.127,.062)-bell(a,.245,.064));

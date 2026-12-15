@@ -121,20 +121,25 @@ const sumo15=(()=>{
      s.scale.set(r*(2.76+lift),r*(1.51+lift),1);s.rotation.z=a.node.rotation.y+a.side*PI/2
     }
     land.update(z);fx(p,pair,d);
-    const macro=angle===3,chase=angle===0,high=angle===2,focus=macro&&p.site?engage:0,finish=p.finish||0;
-    const yaw=high?.04:chase?.146+.122*engage*p.dir+.043*sin(z*.46):.013;
-    const pitch=high?1.104:macro?.183:chase?.273-.099*engage:.112;
+    const macro=angle===3,chase=angle===0,high=angle===2,finish=p.finish||0;
+    // Preserve the two fixed survey angles. During a lock the default
+    // camera eases closer, then pulls out before the landing or ring-out.
+    const point=p.centre||p.site,close=chase&&p.loom?p.loom*(d.review?.835:.398):0;
+    const focus=macro&&point?engage:close;
+    const yaw=high?.04:chase?.146+.122*engage*p.dir+.043*sin(z*.46)-close*.263*p.dir:.013;
+    const pitch=high?1.104:macro?.183:chase?.273-.099*engage+.138*close:.112;
     const shake=chase?jolt*.043:0;
     const tall=pair[1-p.win].type==='scoop';
     const base=mid*(.746+.121*engage)+shake*sin(183*t);
-    const targetX=base+focus*((p.site?.x??base)-base)+finish*1.81*p.dir;
+    const targetX=base+focus*((point?.x??base)-base)+finish*1.81*p.dir;
     const raised=focus*min(1,max(...pair.map(a=>a.node.rotation.x),0));
-    const targetY=.615*raised+(high?.29:.57)+flight*(high?.161:tall?.71:.49)+shake*cos(t*171)+focus*((p.site?.y??.57)-.57)*.72;
-    const width=max(7.91,2*(max(...pair.map(a=>a.scale*(a.front+1.34)))+.58))-(chase?1.41*engage:0)-4.54*focus;
+    const targetY=.615*raised+(high?.29:.57)+flight*(high?.161:tall?.71:.49)+shake*cos(t*171)+focus*((point?.y??.57)-.57)*.72;
+    const targetZ=focus*(point?.z||0);
+    const width=max(7.91,2*(max(...pair.map(a=>a.scale*(a.front+1.34)))+.58))-(chase?1.41*engage*(1-focus):0)-4.54*focus;
     const dist=10;
-    cam.position.set(targetX+dist*sin(yaw)*cos(pitch),targetY+dist*sin(pitch),dist*cos(pitch)*cos(yaw));
+    cam.position.set(targetX+dist*sin(yaw)*cos(pitch),targetY+dist*sin(pitch),targetZ+dist*cos(pitch)*cos(yaw));
     cam.aspect=ratio;cam.fov=2*Math.atan(max(high?4.55:2.85-1.37*focus+.52*raised+flight*(tall?1.32:.435),width/ratio)/(2*dist))*180/PI;cam.updateProjectionMatrix();
-    cam.lookAt(targetX,targetY,0);gl.render(scene,cam);
+    cam.lookAt(targetX,targetY,targetZ);gl.render(scene,cam);
     const current=performance.now();
     // Lower the cost if consecutive live animation frames miss their budget.
     if(!g.demo&&lastFrame&&current-lastFrame>71&&++count>=4&&!low){
@@ -150,6 +155,7 @@ const sumo15=(()=>{
   const id=board.id,box=board.parentElement,modal=$('modal');
   const change=$('switch15'),angle=$('angle15'),venue=$('seeVenue15'),review=$('review15');
   const playback=$('playback16'),seek=$('seek16'),pause=$('pause16'),touch=$('touch16');
+  const moment=$('moment19'),phase=$('phase19');
   let view=null,ctx=null,cam=0,dead=false,stamp=0,shown=-1,again=null,raf=0;
   function discard(){
    board.removeEventListener('webglcontextlost',lost);
@@ -191,7 +197,12 @@ const sumo15=(()=>{
     if(again){
      // A slow GPU should still show the catch and release. Never drive the
      // replay from the live match clock or let a background tab skip it.
-     if(!document.hidden&&!again.paused)again.cursor+=min(112,max(0,now-again.seen)*.5);
+     const p=g.history[0].physics,elapsed=again.cursor/1280;
+     // Slow the closest contact on the playback clock exclusively.
+     // Direct seeking still addresses the original animation time.
+     const key=p.hit!=null&&elapsed>=p.hit-.034&&elapsed<=contact16.moment(p)+.088;
+     again.rate=key?.25:.55;
+     if(!document.hidden&&!again.paused)again.cursor+=min(key?49:112,max(0,now-again.seen)*again.rate);
      again.seen=max(again.seen,now);
      if(again.cursor>(g.history[0].duration||1280))again=null
     }
@@ -202,7 +213,19 @@ const sumo15=(()=>{
      if(again.paused!==again.wasPaused){
       pause.textContent=again.paused?'继续':'暂停';again.wasPaused=again.paused
      }
-     touch.disabled=p.hit===null
+     touch.disabled=moment.disabled=p.hit===null;
+     const u=again.cursor/1280,grip=p.grapple;
+     const during=grip&&u>=grip.start&&u<grip.end;
+     const title=u>=.7375?(g.history[0].landing?.exit?'离场':'落地复位'):
+      p.hit===null?'错身':u<p.hit?'接近':during?(grip.side===1?'我方':'对手')+grip.name:
+      grip&&u>=grip.end?'松脱':contact16.label(p);
+     const feet=i=>{
+      const s=p.stats[i];
+      if(u<s.lost||s.lost==null||u>=.7375)return '';
+      return (i?'对手':'我方')+(u>=s.planted?'重新抓地':'失足')
+     };
+     const state=[title,feet(0),feet(1)].filter(Boolean).join(' · ');
+     phase.textContent=(again.paused?'定格':again.rate+'×')+'　'+state;
     }
     review.textContent=again?'退出回看':'慢放回看'
    }
@@ -245,13 +268,14 @@ const sumo15=(()=>{
     if(!again)return;
     again.paused=!again.paused;again.seen=performance.now();paint(again.seen,true)
    };
-   touch.onclick=()=>freeze(g.history[0].physics.hit*1280)
+   touch.onclick=()=>freeze(g.history[0].physics.hit*1280);
+   moment.onclick=()=>freeze(contact16.moment(g.history[0].physics)*1280)
   }
   if(review)review.onclick=()=>{
    if(again){again=null;paint(stamp,true);return}
    if(!g.history.length||g.lock||!g.over&&g.trial.step)return;
    const start=performance.now();
-   again={...g,demo:true,trial:g.lastTrial||g.trial,lock:true,launch:0,seen:start,cursor:0};paint(start,true)
+   again={...g,demo:true,review:true,trial:g.lastTrial||g.trial,lock:true,launch:0,seen:start,cursor:0};paint(start,true)
   };
   setup(flat);
   return last={paint,stop,get connected(){return box.isConnected&&!dead}}

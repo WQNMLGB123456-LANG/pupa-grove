@@ -2,7 +2,7 @@
 // blend the roots and extract a single indexed surface with surface nets.
 const horn15=(()=>{
  const {max,min,sqrt,ceil,floor}=Math;
- function solid(T,lines,root,name,step,{wear=0,fresh=0,d:variant=0}={}){
+ function solid(T,lines,root,name,step,{wear=0,fresh=0,seed=0,d:variant=0}={}){
   const pad=.059;
   const lo=[Infinity,Infinity,Infinity],hi=lo.map(q=>-q);
   for(const line of lines)for(const a of line)for(let i=0;i<3;i++){
@@ -93,7 +93,8 @@ const horn15=(()=>{
    }
    const c=h/Math.hypot(h,x,1e-6),cos3=c*(4*c*c-3);
    const fade=smooth(along,.084,.31)*(1-smooth(along,.59,.806));
-   const lobe=fade*(fork?.118:.079)*cos3;
+   const flare=1-smooth(along,.12,.34);
+   const lobe=fade*(fork?.124:.092)*cos3+flare*(fork?.049:.148);
    p[i]+=x*(lobe+.097*fade);
    const d=h*(lobe-.08*fade);
    p[i+1]+=ny*d;p[i+2]+=nz*d;
@@ -108,9 +109,15 @@ const horn15=(()=>{
    const high=smooth(along,.646,1);
    // Fine lengthwise striae break up the specular stripe on the shaft.
    const comb=Math.cos(27*Math.atan2(h,x)+1.65*Math.sin(along*6.2));
-   const glow=fade*(.4+.6*cos3)*.084*comb;
-   const shade=wine.clone().lerp(umber,.153*(1+cos3)*fade+.192*high)
-    .lerp(buff,.15*high*wear+.25*fresh);
+   const glow=fade*(.4+.6*cos3)*.121*comb;
+   // Polish follows the outside of each tine. Keep the closed branch
+   // topology intact at low jaw grades and soften only the extreme ends.
+   const tip=fork?.87+(-z+.66-.87)/(1+.104*variant):-z;
+   const burnish=smooth(tip,fork?1.724:.901,fork?1.886:1.026);
+   const polish=wear*burnish*(.26+.085*Math.sin(18*x+21*y+(seed%47))+.022*comb);
+   p[i+2]+=burnish*burnish*wear*(fork?.0046:.0027);
+   const shade=wine.clone().lerp(umber,.153*(1+cos3)*fade+.192*high+.218*flare)
+    .lerp(buff,.063*high*wear+.24*fresh+polish);
    colors.push(shade.r*(1+glow),shade.g*(1+glow),shade.b*(1+glow))
   }
   const g=new T.BufferGeometry();

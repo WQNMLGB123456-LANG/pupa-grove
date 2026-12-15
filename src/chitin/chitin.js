@@ -37,11 +37,7 @@ const chitin14=(()=>{
  // Visual ageing only. Unstamped catalogue specimens have no life clock.
  // Model rebuilds must neither advance the game nor alter an animal's record.
  function condition(b){
-  const age=b.life8>0?min(1,max(0,(b.age||0)/b.life8)):0;
-  const bouts=max(0,(b.wins||0)+(b.loss||0));
-  const wear=min(1,.49*age**1.45+.61*(1-exp(-bouts/7)));
-  const fresh=b.life8>0?max(0,1-(b.age||0)/(b.sp==='rain'?7:3))**2:0;
-  return {age,bouts,wear,fresh}
+  return {...patina19.read(b),bouts:max(0,(b.wins||0)+(b.loss||0))}
  }
  // Smoothly interpolate a sequence of transverse section measurements.
  function spline(a,t){
@@ -57,7 +53,7 @@ const chitin14=(()=>{
   const sp=b.sp,male=b.sex==='M',isStag=stag.has(sp),horn=horned.has(sp)&&male,flat=sp==='flat';
   const rhino=sp==='rhino',dynast=horned.has(sp),hercules=sp==='herc',rain=sp==='rain';
   const api=anatomy(sp),profile=api.profiles?.(b)||{};
-  const focus=rhino||rain||flat||hercules,life=condition(b),{fresh,wear,bouts}=life;
+  const focus=rhino||rain||flat||hercules,life=condition(b),{fresh,wear,old,scars:rub}=life;
   const g=b.genes||{},h=b.genes&&typeof hueKey==='function'?hueKey(b):'N',pat=b.genes&&typeof patternKey==='function'?patternKey(b):'N';
   const rainbow=sp==='rain'&&h==='N',velvet=sp==='elephant'||sp==='miyama';
   const luminous=rainbow||['bright','gold','rose','jewel','frog','tiger','metal'].includes(sp)||'UBIZ'.includes(h);
@@ -68,6 +64,7 @@ const chitin14=(()=>{
   const dark='#181617',bronze='#674331',cuticle=flat?'#27262b':sp==='rain'?'#232727':sp==='saw'||sp==='elk'?'#5a2417':'#332322';
   let seed=(Math.imul(b.id||0,73939133)^(b.variant||0)*7169)>>>0;
   const identity=seed;
+  const azimuth=(life.seed%1021)*TAU/1021;
   function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   // Isolated streams keep the same punctures and scars on an older animal.
   function withSeed(key,paint){
@@ -109,7 +106,7 @@ const chitin14=(()=>{
      return [[p[0]+r[0]*k*sin(a),p[1]+r[1]*k*cos(a),p[2]+r[2]*z],c]
     })
    }
-   function sweep(path,c,n=9,m=0,squash=1){
+   function sweep(path,c,n=9,m=0,squash=1,section){
     m=m||max(4,3*(path.length-1));let line,side,up,axis,ring;
     const tangent=t=>{const p=spline(path,t-.001),q=spline(path,t+.001);return v3(q[0]-p[0],q[1]-p[1],q[2]-p[2]).normalize()};
     grid(n,m,(u,v,i)=>{
@@ -118,15 +115,30 @@ const chitin14=(()=>{
       if(!axis)axis=abs(line.y)<.92?v3(0,1,0):v3(0,0,1);
       side=v3().crossVectors(axis,line).normalize();up=v3().crossVectors(line,side).normalize();axis=up;
      }
-     const a=u*TAU,r=max(.00016,ring[3]),x=cos(a)*r,y=sin(a)*r*squash;
+     const a=u*TAU,r=max(.00016,ring[3])*(section?section(a,v):1),x=cos(a)*r,y=sin(a)*r*squash;
      const p=[ring[0]+side.x*x+up.x*y,ring[1]+side.y*x+up.y*y,ring[2]+side.z*x+up.z*y];
      return [p,typeof c==='function'?c(u,v):c]
     },true)
    }
    function hair(p,delta,c,w=.00125){
-    const i=pos.length/3,x=delta[2],z=-delta[0],k=w/max(.000001,sqrt(x*x+z*z));
-    vertex([p[0]-x*k,p[1],p[2]-z*k],shade(c,.38));vertex([p[0]+x*k,p[1],p[2]+z*k],c);
-    vertex(p.map((v,i)=>v+delta[i]),shade(c,1.26));idx.push(i,i+1,i+2)
+    // Guard hairs bend in neighbouring tufts. The random terms are tied
+    // to their follicles so thinning a patch cannot reshuffle other hairs.
+    const [a,b,z]=p,swirl=sin(a*21+z*15+azimuth)+.56*sin(b*41-z*28);
+    const hash=sin(a*4311+b*7712+z*2851+azimuth)*3134,noise=hash-Math.floor(hash);
+    const bare=wear*min(1,max(0,.46+.36*swirl+.41*abs(a)+.14*old));
+    if(noise<.71*bare)return;
+    const wav=.44*swirl+.26*sin(hash);
+    const length=(.91+.255*cos(hash*4)+.42*noise**6)*(1-bare*.65);
+    const [dx,dy,dz]=delta;
+    const x=length*(dx+wav*dz),y=length*(dy+.116*dz*cos(hash)),v=length*(dz-wav*dx);
+    const i=pos.length/3,k=w*(.57+.68*noise)/max(.000001,sqrt(x*x+v*v));
+    const tint=shade(c,(.72+.28*noise+.14*sin(swirl))*(1-.21*old));
+    const X=v*k,Z=-x*k;
+    vertex([a-X,b,z-Z],shade(tint,.38));vertex([a+X,b,z+Z],shade(tint,.75));
+    const q=.52,line=.44+.48*noise;
+    const U=a+x*q-v*.071*wav,V=b+y*q+dy*.16,W=z+v*q+x*.071*wav;
+    vertex([U-X*.55,V,W-Z*.55],shade(tint,line));vertex([U+X*.55,V,W+Z*.55],tint);
+    vertex([a+x,b+y,z+v],shade(tint,1.27));idx.push(i,i+1,i+2,i+1,i+3,i+2,i+2,i+3,i+4)
    }
    batches.push(()=>{
     if(!idx.length)return;
@@ -269,11 +281,22 @@ const chitin14=(()=>{
    withSeed(27*key,()=>{
     const coarse=!male&&(hercules||rhino),count=focus?(wing?8660:3690):wing?4380:1610;
     const scale=coarse?1.32:focus?(wing?.88:.71):1;
+    const roundPits=sp==='lady'||sp==='bright'||sp==='diver';
     for(let j=0;j<count;j++){
-     const x=span*rnd(),y=50*rnd(),w=(.023+.079*rnd()**2)*scale,t=wing?w*1.18:w*4.43;
-     oval(c,x,y+t*.31,w,t,'#ffeba521');oval(c,x,y,w,t,'#0b090d54');
-     if(j%4===0)oval(r,x,y+.21*t,w*1.42,t*1.37,'#c98c00');
-     oval(r,x,y,w,t,'#32f200')
+     const x=span*rnd(),y=50*rnd(),v=rnd();
+     const lane=wing?x%20+.51*sin(.2*y):x-10;
+     const field=.48*sin(.72*x+azimuth+.36*y)+.32*cos(.9*y+.8*x)+.2*sin(lane*6.31);
+     // Irregular fields of pits. The glossier ladybird and swimmer have
+     // fine pores, the dorsal margins of rougher shells show broad cups.
+     const fine=roundPits?.59:velvet?.54:wing?.91:.73;
+     const w=(.018+.093*v**2)*scale*fine*(.94+.51*field+.17*abs(lane)/10);
+     const t=w*(wing?1.28+.34*field:4.56+1.45*field);
+     if(v>.81){
+      oval(c,x,y+t*.31,w*1.11,t*1.19,'#f6e2c029');
+      oval(r,x,y+.22*t,w*1.39,t*1.34,'#c3a500')
+     }
+     oval(c,x,y,w,t,v>.84?'#0b090d71':'#0b090d41');
+     oval(r,x,y,w,t,v>.84?'#1cfb00':'#55db00')
     }
     if(focus||!velvet)for(let j=0;j<(focus?1650:600);j++){
      const x=rnd()*span,y=rnd()*50,t=.17+2.5*rnd(),k=(rnd()-.5)*(wing?.31:.96);
@@ -281,20 +304,23 @@ const chitin14=(()=>{
     }
    });
    withSeed(18*key,()=>{
-    if(fresh>0){
-     c.save();c.fillStyle=rain?'#efe1be':'#cdac76';
-     c.globalAlpha=(wing?.71:.26)*fresh;c.fillRect(0,0,span,50);c.restore()
-    }
     // Each new scuff is appended to a stable list of glancing marks.
     for(let j=0;j<Math.floor(wear*(wing?68:23));j++){
      const x=wing?.49+(j%2)*20+13.82*rnd():3+14*rnd(),y=4+41*rnd();
      const dx=(rnd()-.5)*(wing?3.6:1.34),dy=(.55+2.1*rnd())*(wing?1:3.3);
-     const w=.023+.048*rnd();
+     const w=(.018+.035*rnd())*(1+.26*old+.44*rub);
      for(let i=0;i<2;i++){
       const k=i?.27+.47*rnd():1;
-      const dir='M'+(x+i*.076)+' '+(y+i*dy*.258)+'q'+dx*.28+' '+dy*.36+' '+dx*k+' '+dy*k;
-      line(c,dir,i?'#e3c59a35':'#b99b7572',i?w*.54:w);
-      line(r,dir,i?'#79da00':'#42fb00',w*1.23)
+      // A shallow wheel-shaped trail with tapered ends and a torn lip.
+      const arc=.16*sin(3.1*j+azimuth);
+      for(const ctx of [c,r]){
+       ctx.beginPath();ctx.moveTo(x+i*.067,y+i*dy*.19);
+       ctx.quadraticCurveTo(x+dx*.37+arc+w,y+dy*.47,x+dx*k,y+dy*k);
+       ctx.quadraticCurveTo(x+dx*.37+arc-w,y+dy*.47,x+i*.067,y+i*dy*.19);
+       ctx.closePath();
+       ctx.fillStyle=ctx===c?(i?'#f4e2bf53':'#d1b69686'):(i?'#b5ae00':'#42fb00');
+       ctx.fill()
+      }
      }
     }
    });
@@ -313,7 +339,7 @@ const chitin14=(()=>{
    return mat
   }
   const ribs=batch(group,'ventral.sclerites',material(.29,.38));
-  const rim=batch(group,'elytra.margins',material(.42,.29));
+  const rim=batch(group,'elytra.margins',material(.37,.34+.13*wear));
   const hd=batch(head,'head.ridges',material(.36,.32));
   const hairs=()=>surface18.finishHair(material(.06,.72,{side:T.DoubleSide}),sp);
   const down=batch(group,'setae',hairs()),beard=batch(head,'facial.setae',hairs());
@@ -499,6 +525,63 @@ const chitin14=(()=>{
    return [[upper*w*sin(a),y*(Y/.43)+k*(k>0?m*Y/.43:min(m,.2)),z],shade(lining,.45+.32*(1+k))]
   });
   rim.oval([0,.015,-.698],[H*.909,min(.189,hh*.87),.145],shade(crown,.37),26,15);
+  // A narrow accordion of soft cuticle between the cheeks and pronotum.
+  // Keep the leading row on the head and the last row on the shoulders.
+  // Compression is local to the folds and never moves the rigid plates.
+  function collarMembrane(){
+   const hinge=new T.Group();hinge.name='cervical.fold';group.add(hinge);
+   const skin=batch(hinge,'neck.membrane',material(.073,.614,{side:T.DoubleSide}));
+   const rows=16,columns=28,origin=v3(),offset=v3(),anchor=head.position;
+   const phase=azimuth*.24,vein=mix('#211a17','#765339',.04+.231*fresh);
+   skin.grid(columns,rows,(u,t)=>{
+    const a=u*TAU,k=cos(a),l=sin(a),lip=.5+.5*cos(t*TAU*4+.28*sin(a*3));
+    const f=t*t*(3-2*t),pleat=lip*.009*sin(PI*t);
+    const w=H*(.846-.052*sin(PI*t))*(1-f)+min(P*.663,H*1.11)*f;
+    const x=l*(w+pleat),y=.004+k*((k>0?.64:.81)*hh*(1-f)+.143*f+pleat);
+    const z=-.815+.207*t+.018*k+.007*sin(a*4+phase);
+    return [[x,y,z],shade(vein,.19+.57*lip+.055*cos(8*a+phase))]
+   });
+   let rest;
+   const last=new T.Quaternion();
+   return ()=>{
+    const mesh=hinge.children[0];if(!mesh)return;
+    const pos=mesh.geometry.attributes.position;
+    if(!rest){rest=pos.array.slice();pos.setUsage(T.DynamicDrawUsage)}
+    if(last.angleTo(head.quaternion)<.001)return;
+    last.copy(head.quaternion);
+    for(let row=0;row<rows;row++){
+     const v=1-row/rows,weight=v*v*(3-2*v);
+     for(let j=0;j<=columns;j++){
+      const i=row*(columns+1)+j;
+      origin.fromArray(rest,i*3);
+      offset.copy(origin).sub(anchor).applyQuaternion(last).add(anchor);
+      origin.lerp(offset,weight);
+      pos.setXYZ(i,origin.x,origin.y,origin.z)
+     }
+    }
+    pos.needsUpdate=true
+   }
+  }
+  const flexNeck=collarMembrane();
+  // Folded lateral membranes link the thorax to the abdomen. Shorter
+  // bellows below each sternite remain recessed beneath its curved lip.
+  const membrane=mix(belly,'#a26740',.18+.168*fresh);
+  for(const s of sides){
+   ribs.grid(17,20,(u,t)=>{
+    const angle=PI*(.053+.383*u),k=cos(angle),l=sin(angle);
+    const fold=.5+.5*cos(4*TAU*t+.41*sin(4*angle));
+    const radius=P*.859*(1-t)+W*.875*t+.015*fold-.014*sin(t*PI);
+    return [[s*k*radius,-.006-l*(.171+.04*t+.012*fold),-.277+.191*t+.038*l*l],
+     shade(membrane,.28+.72*fold)]
+   },s<0);
+   for(let j=5;j<=9;j++)ribs.grid(10,8,(u,v)=>{
+    const a=.5+s*(.19+.295*u);
+    const point=under(j,a,.028*(v-.5)),t=sin(PI*v);
+    point[1]+=.003-.008*t;
+    point[2]+=(v-.5)*.016;
+    return [point,shade(membrane,.28+.461*t)]
+   },s>0)
+  }
   // Nest the scutellum between the elytral roots. Follow the same dorsal
   // profile as the two covers so the plate remains visible on a deep thorax.
   const scutum=(u,v)=>{
@@ -644,11 +727,12 @@ const chitin14=(()=>{
    if(!hook)for(let i=1;i<ctl.length;i++){ctl[i][1]-=.021*i/6;ctl[i][0]*=.845}
    const mandible={b,sp,s,L,R,bx,tip,arc,ctl,jaw,brush,rnd,shade,mix,cuticle,spline};
    if(long)api.jaw?.(mandible);
-   const points=ctl.map(([x,y,z,r])=>[x*s,y,z,r]);
+   const points=ctl.map(([x,y,z,r],j)=>[x*s,y,z,j===ctl.length-1?r+R*.053*wear:r]);
    const keratin=api.keratin?.(b,cuticle,h)??(rain?mix(cuticle,crown,.32):flat?'#181615':cuticle);
    jaw.sweep(points,(u,v)=>{
     const strip=.5+.5*cos(5*TAU*u),tip=v**4*(.117+wear*.27),base=rainbow?mix(keratin,'#923626',.366*strip):keratin;
-    return mix(base,'#9a623b',.009+tip+(flat?.018:.052)*strip)
+    const polished=tip*(1+(.78*old+.37*rub)*(.7+.3*cos(3*TAU*u+azimuth)));
+    return mix(mix(base,'#a06b3f',.19*fresh),'#ad7851',.009+polished+(flat?.018:.052)*strip)
    },focus?26:20,focus?46:34,flat?.664:.762);
    for(const offset of [-.53,.42]){
     const ridge=Array.from({length:14},(_,i)=>{
@@ -685,11 +769,26 @@ const chitin14=(()=>{
    const bodyHorn=rhino?null:batch(group,'thoracic.horns',material(.261,.239+.068*wear,{bumpMap:headMat.bumpMap,bumpScale:.00056}));
    const K=1+d*.153,base=sp==='fork'?'#9e4220':hercules?'#151110':'#241d1c';
    function spine(part,points){
-    const p=points.map(([x,y,z,r])=>{
+    const p=points.map(([x,y,z,r],j)=>{
      const Z=z< -1?-1+(z+1)*K:z;
+     if(j===points.length-1&&r<.005)r+=wear*.0037;
      reach=max(reach,-1-Z);return [x,y-(part===hd?.012:0),Z+(part===hd?.66:0),r]
     });
-    part.sweep(p,(u,v)=>mix(base,'#714a2f',.022+.084*pow(cos(u*PI*3),8)+(.151+.223*wear)*v**7),hercules?28:16,max(9,6*(p.length-1)),.866)
+    const stem=mix(base,'#b77339',.18*fresh),long=points.length>=5;
+    const atlas=sp==='atlas',thoracic=part===bodyHorn;
+    const shoulder=mix(atlas?'#373d27':hercules?'#181615':base,'#c48444',fresh*.14);
+    const keel=long&&(atlas||hercules)?(a,v)=>{
+     const root=bell(v,.165,.18),blade=bell(v,.65,.34);
+     const crest=pow(max(0,sin(a)),8);
+     return 1+root*((thoracic?.24:.12)+.053*cos(4*a))+
+      .077*blade*cos(3*a+.04*sin(8*v))+crest*(thoracic?.087:.054)*sin(PI*v)
+    }:null;
+    part.sweep(p,(u,v)=>{
+     const edge=.5+.5*cos(TAU*3*u+.41*sin(8*v)),strip=.5+.5*cos(18*TAU*u+1.6*v);
+     const polish=(.099+.38*wear+.23*old)*v**(7-2*wear);
+     const tone=mix(keel?mix(shoulder,stem,min(1,v*2.38)):stem,'#895731',.012+.061*edge**3+.016*strip+polish*(.71+.29*edge));
+     return keel?shade(tone,.86+.19*strip+.12*edge):tone
+    },long?36:16,max(9,6*(p.length-1)),.866,keel)
    }
    if(sp==='rhino'){
     // A thick upswept shaft, two broad diverging branches and four short
@@ -752,7 +851,7 @@ const chitin14=(()=>{
     const gape=held?.069:sniff?.125+.063*sin(t*4.09):dig?.127+.082*cos(2*p+.78):quiet?.009+.006*cycle:swim||squeeze?.005:.061+.027*sin(p+.51);
     node.rotation.y=-s*gape*(isStag&&male?1:.67);node.rotation.x=.012*cycle*q
    }
-   sensoria.update(t,pose,phase,held)
+   flexNeck();sensoria.update(t,pose,phase,held)
   }
   update();
   return {group,head,antenna,update,width:W,length:2+reach,jaws,condition:life,proportion,

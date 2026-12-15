@@ -138,6 +138,7 @@ const memories12=(()=>{
      </div>
      <dl><div><dt>相扑</dt><dd>${esc(score)}</dd></div><div><dt>冠军</dt><dd>${Number(b.crowns)||0} 次</dd></div><div><dt>在册子代</dt><dd>${kids.length} 只</dd></div></dl>
     </div>
+    ${keepsake19.link(b,'memory')}
     <div class="mbLinks12"><button id="memCard12">${icon('deck')}个体卡</button><button id="memProfile12">${icon('book')}档案</button></div>
     ${parents.length||kids.length?`<section class="mbFamily12">${parents.length?`<strong>亲本</strong><div>${relatives(parents)}</div>`:''}${kids.length?`<strong>子代</strong><div>${relatives(kids.slice(0,4).map(x=>x.id))}${kids.length>4?`<button id="memTree12">全部 ${kids.length} 只 ${icon('right')}</button>`:''}</div>`:''}</section>`:''}
    </aside>

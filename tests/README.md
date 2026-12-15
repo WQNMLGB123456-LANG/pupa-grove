@@ -27,6 +27,7 @@ node tests/contact16.cjs
 node tests/home16.cjs
 node tests/atlas17.cjs
 node tests/macro18.cjs
+node tests/life19.cjs
 ```
 
 每组检查成功会输出 `PASS`。失败时脚本打印出错位置并以非零状态退出。测试不写入仓库文件。
@@ -35,6 +36,7 @@ node tests/macro18.cjs
 
 | 可选环境变量 | 用途 |
 | --- | --- |
+| `V18_GAME` | 让 `life.cjs` 检查 v18 存档迁移，为 `tools/seasons.cjs old` 提供旧版。 |
 | `V17_GAME` | 让 `life.cjs` 检查 v17 存档迁移，供 `tools/micrograph.cjs old` 拍摄同机位的旧模型。 |
 | `V16_GAME` | 让 `life.cjs` 检查 v16 存档迁移，供 `tools/atlas.cjs old` 生成原版对照图。 |
 | `V15_GAME` | 让 `life.cjs` 从 v15 网页导出含观察和子代的进度，检查导入和重载。 |
@@ -62,6 +64,7 @@ node tests/contact16.cjs
 node tests/home16.cjs
 node tests/atlas17.cjs
 node tests/macro18.cjs
+node tests/life19.cjs
 ```
 
 ## 检查内容
@@ -108,7 +111,7 @@ node tools/gallery.cjs
 
 ## 微观林境
 
-`node tests/macro18.cjs` 核对 26 种甲虫的雌雄和三档体型、六个赛场的起伏、前足借力、实体网格、窄屏触屏操作和存档保护。微距图册另行生成。先构建 v18，将环境变量 `V17_GAME` 指向 v17 的离线 HTML，依次运行下面的命令。
+`node tests/macro18.cjs` 核对 26 种甲虫的雌雄和三档体型、六个赛场的起伏、前足借力、实体网格、窄屏触屏操作和存档保护。微距图册另行生成。切换到 v18 的源码并构建 v18，将环境变量 `V17_GAME` 指向 v17 的离线 HTML，依次运行下面的命令。
 
 ```sh
 node tools/micrograph.cjs new
@@ -117,3 +120,17 @@ node tools/lens.cjs
 ```
 
 第一步在 `dist/macro-frames` 中保存 v18 的图像、个体记录和拍摄参数。第二步在 v17 中复用记录和机位。第三步把 26 种甲虫的 286 张游戏渲染图和资料索引嵌入一个可离线打开的 HTML。按「复眼」「甲面」「跗爪」「全身」查看同机位的雄虫对照，按「体型」「雌雄」查看 v18 模型。同机位的四组照片支持滑动对比。体型和雌雄模式按个体轮廓重新取景，金线按本组的体长比例绘制。
+
+## 生命质感
+
+`node tests/life19.cjs` 在独立的 Chromium 环境检查 208 组雌雄和年龄状态、轻敲和空碟反馈、三类角力、首次入册、触摸留影、照片上限、卡片与履历、导入和归档。设置 `PHOTO19` 为已有的临时目录可额外导出界面截图。`tests/life.cjs` 可通过 `V11_GAME` 至 `V18_GAME` 验证各版迁移。
+
+生成独立图册时，先构建 v19，并将 `V18_GAME` 指向 v18 离线游戏文件。依次执行以下命令。
+
+```sh
+node tools/seasons.cjs new
+node tools/seasons.cjs old
+node tools/life-atlas.cjs
+```
+
+新旧模型使用相同成年样本和机位，覆盖 26 个物种。另为 v19 拍摄同一演示雄虫的初羽、久战和暮年状态。合计 364 张游戏渲染图，外部参考链接取自仓库原有三份形态核对文档。

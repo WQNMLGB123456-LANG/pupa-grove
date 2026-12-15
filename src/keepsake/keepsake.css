@@ -1,0 +1,63 @@
+/* Individual photo journal */
+#modalbody .openPhoto19{width:100%;display:flex;align-items:center;gap:8px;border-radius:9px;border:1px solid #ac95586a;background:linear-gradient(105deg,#224435,#152e26);color:#ffe2a7;padding:11px 14px;font-weight:600;font-size:14px;margin:8px 0}
+#modalbody .openPhoto19 span{margin-left:auto;color:#cee1d3;font-size:12px}
+.openPhoto19 svg{width:18px;height:18px}
+#album19{margin:auto;max-width:1060px;color:#f4f2dc;font:15px/1.6 "Microsoft YaHei UI",sans-serif}
+#modal:has(#album19){background:#10241e;border:1px solid #887c4b}
+#modalbody:has(#album19),#modalbody:has(#album19) .dbody{background:#10241e;color:#e3e7d9}
+#modalbody:has(#album19) .dhead button{color:#f1e6ce}
+#modalbody:has(#album19) .dhead{background:#112a22;color:#ebdfbb}
+#modalbody:has(#album19) .dhead h2{color:#ebdfbb}
+#album19 [hidden]{display:none!important}
+#album19 .mast19,.tools19,.tabs19{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#album19 .mast19{justify-content:space-between;padding:0 0 12px;row-gap:1px}
+#album19 .mast19>span{font:italic 19px Georgia,serif;color:#c1cda9}
+#album19 h2,#album19 h3,#album19 h4{margin:0;color:#ffe4af}
+#album19 h2{font:bold 25px/1.45 "SimSun",serif;letter-spacing:.04em}
+#album19 h4{border-bottom:1px solid #c1a97550;padding-bottom:7px;letter-spacing:.08em}
+#album19 h3{font-size:17px;margin:14px 0 2px}
+#album19 small,#info19,#album19 p{color:#b5c9bd;font-size:13px}
+#album19 p{line-height:1.75;margin:10px 0}
+.layout19{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,26%);gap:22px}
+.layout19 article,.layout19 aside{min-width:0}
+.layout19 figure{position:relative;border-radius:11px;overflow:hidden;margin:0 0 12px;aspect-ratio:10/7;background:radial-gradient(ellipse,#28483b,#0c1815);border:1px solid #586f54}
+#print19{width:100%;height:100%;display:block;object-fit:contain}
+#plateTag19{position:absolute;top:10px;left:10px;padding:3px 8px;border-radius:5px;font-size:12px;background:#0b231dc9;color:#f9dd9c;pointer-events:none}
+#load19{position:absolute;inset:46% 0;text-align:center;color:#b9c5af;letter-spacing:3px}
+#album19 button,#return19,#export19{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#183629;color:#f0e5c2;padding:8px 11px;border:1px solid #65836b;border-radius:8px;text-decoration:none;cursor:pointer;font:inherit;font-size:14px;min-height:36px}
+#album19 .tabs19 button{flex:1}
+#album19 button:hover,#album19 button[aria-pressed=true],#export19,#return19:hover{background:#f0cf8d;color:#1d3025;border-color:#e5be78}
+#album19 .shot19{justify-content:flex-start;flex-wrap:nowrap;width:100%;text-align:left;padding:7px}
+#album19 .shot19 span{display:grid;min-width:0}
+#album19 .shot19 i{font:19px Georgia,serif;text-align:center;color:#e6bc79;min-width:38px}
+#album19 .shot19 img{width:46px;height:41px;object-fit:cover;border-radius:4px}
+#album19 .shot19:is(:hover,[aria-pressed=true]) :is(small,i){color:#3c523e}
+.reel19{display:grid;gap:7px;margin:9px 0 14px}
+.tools19{margin-top:15px}
+#confirm19{padding:8px;color:#ffcc9d}
+#vi14 .actions19{display:flex;flex-shrink:0;gap:7px;align-items:center}
+#vi14 :is([data-v14=tap],[data-v14=food],[data-v14=phase],[data-v14=keep]){color:#ffe1a5;border-color:#a68956;background:#3d3625}
+#vi14 :is([data-v14=tap],[data-v14=food])[aria-pressed=true]{background:#f0d799;color:#1a3527}
+#vi14 .name14>div:first-child{min-width:0}
+@media(max-width:720px){
+ .layout19{grid-template-columns:minmax(0,1fr);gap:16px}
+ .reel19{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #album19 .mast19>span{font-size:15px}
+ #album19 button,#export19{font-size:13px;padding:7px}
+ #album19 .shot19{gap:4px;padding:5px}
+ #album19 .shot19 i{font-size:15px;min-width:22px}
+ #album19 .shot19 img{width:29px;height:39px}
+ #album19 small{font-size:11px}
+ #vi14 .actions19{gap:4px}
+ #vi14 .actions19 button{padding:4px 6px;min-width:0;font-size:12px}
+ #vi14 #directions14{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #vi14 #directions14 button{min-height:34px;font-size:12px;padding:4px}
+ #vi14 #directions14 button:last-child{grid-column:auto}
+ #vi14 .float14 button{padding:4px 6px;min-width:0;font-size:12px}
+}
+@media(max-width:370px){#vi14 .float14 button svg{display:none}#vi14 .name14{gap:4px}#vi14 #label14{font-size:10px}}
+
+#album19 .mast19>span{max-width:100%;overflow-wrap:anywhere}
+#modal:has(#album19) .dhead button:hover{background:#315441}
+#modal:has(#album19){width:min(94vw,1060px)}
+@media(max-width:500px){#album19 .mast19{align-items:baseline}#album19 .mast19>span{font-size:14px}#album19 h3{font-size:15px}#album19 .tabs19,#album19 .tools19{gap:5px}}

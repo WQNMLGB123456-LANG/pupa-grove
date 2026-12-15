@@ -8,7 +8,7 @@
 
 ## 关联功能
 
-[三维鞘翅与头胸](../../src/chitin/) · [接触与抓地物理](../../src/contact/) · [立体活动路径](../../src/track/) · [三维角力动作](../../src/wrestle/)
+[三维鞘翅与头胸](../../src/chitin/) · [接触与抓地物理](../../src/contact/) · [立体活动路径](../../src/track/) · [三维角力动作](../../src/wrestle/) · [成虫期体色与磨损](../../src/patina/)
 
 ## 更新与测试
 
@@ -21,4 +21,4 @@ node tools/pack.cjs limbs
 
 生成的独立分包在 `dist/packages/limbs.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · 本地候选版 v18.0.0-rc.1
+[全部模块](../../docs/模块索引.md) · 本地候选版 v19.0.0-rc.1

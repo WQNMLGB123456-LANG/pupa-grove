@@ -398,7 +398,8 @@
     "related": [
       "chitin",
       "optics",
-      "species"
+      "species",
+      "patina"
     ]
   },
   {
@@ -417,7 +418,8 @@
       "horn",
       "proportion",
       "sensory",
-      "surface"
+      "surface",
+      "patina"
     ]
   },
   {
@@ -441,7 +443,8 @@
       "chitin",
       "contact",
       "track",
-      "wrestle"
+      "wrestle",
+      "patina"
     ]
   },
   {
@@ -453,7 +456,8 @@
     "related": [
       "grove",
       "terrain",
-      "limbs"
+      "limbs",
+      "patina"
     ]
   },
   {
@@ -490,7 +494,8 @@
       "orbit",
       "track",
       "optics",
-      "ecology"
+      "ecology",
+      "keepsake"
     ]
   },
   {
@@ -603,7 +608,8 @@
     "related": [
       "profile",
       "deck",
-      "saves"
+      "saves",
+      "keepsake"
     ],
     "group": "饲育室与观察"
   },
@@ -615,7 +621,8 @@
     "description": "负责个体卡正反面、战力显示、收藏排序和导出。",
     "related": [
       "rating",
-      "profile"
+      "profile",
+      "keepsake"
     ]
   },
   {
@@ -1154,5 +1161,30 @@
       "tests"
     ],
     "group": "平台与维护"
+  },
+  {
+    "id": "patina",
+    "title": "成虫期体色与磨损",
+    "group": "饲育室与观察",
+    "folder": "src/patina",
+    "description": "从成虫日龄、寿命、对局和擦痕计算体表、步速与四种图鉴演示状态。",
+    "related": [
+      "life",
+      "species"
+    ]
+  },
+  {
+    "id": "keepsake",
+    "title": "成长相册与手拍",
+    "group": "饲育室与观察",
+    "folder": "src/keepsake",
+    "description": "保留入住、羽化、硬化、初赛与暮年时的状态，提供模型重现及手拍存取。",
+    "related": [
+      "patina",
+      "deck",
+      "memories",
+      "chitin",
+      "vivarium"
+    ]
   }
 ]

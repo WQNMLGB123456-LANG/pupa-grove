@@ -28,7 +28,7 @@ const limbs14=(()=>{
   const rhinoceros=['rhino','atlas','herc','elephant','granti','trident','fork'].includes(sp);
   const stretch=extension(sp),{leg=1,bulk=1}=body?.proportion||{};
   const foreSocket=typeof coleoptera17==='undefined'?1:(coleoptera17.profiles?.(b)?.foreSocket||1);
-  const {wear=0,fresh=0}=body?.condition||{};
+  const {wear=0,fresh=0,old=0}=patina19.read(b);
   const rainbow=sp==='rain',flat=sp==='flat',herc=sp==='herc';
   const root=rainbow?0x173b32:flat?0x231e20:0x352417;
   const jewel=sp==='jewel',padded=frog||long||lady||jewel;
@@ -126,6 +126,13 @@ const limbs14=(()=>{
   const hub=batch(group,'Coxae and joints',82,12,[
    [0,0,.42],[.12,.73,.75],[.31,1,1.04],[.6,.9,.84],[.83,.74,.56],[.93,.57,.51],[1,0,.38]
   ]);
+  // Flexible ridges inside the knee and the tibia-to-tarsus socket.
+  const folds=batch(group,'Joint pleura',18,14,[
+   [-.03,.4,.56],[.03,.67,.78],[.15,.98,1.12],[.255,.78,.61],
+   [.395,1.04,1.15],[.486,.81,.59],[.591,1,1.12],[.71,.72,.57],
+   [.79,.91,1.13],[.91,.75,.79],[1,.54,.5]
+  ],chitin,.41);
+  const membrane=jointTint.clone().lerp(ivory,.075+.082*fresh);
   const thigh=batch(group,'Femora',6,24,[
    [-.038,0,.35],[.013,.47,.58],[.078,.69,.85,0,-.035],[.19,.91,1,0,-.14],
    [.382,1,1.08,0,-.166],[.61,.895,.95,0,-.12],[.78,.662,.85,0,-.06],
@@ -274,8 +281,16 @@ const limbs14=(()=>{
    // beetle's right. Floor is sampled in body space, including actor tilt.
    const brace=sat(fight?.brace??0),drive=sat(fight?.drive??0);
    const air=sat(fight?.air??0),dodge=max(-1,min(1,fight?.dodge??0));
-   const strength=step?sat(amount)*(1-tuck)*(1-air):0;
-   const fold=tuck+(1-tuck)*(fight ? .08*air : rest?.71:tight?.57:0);
+   const motion=!fight&&sense?.motion,act=motion?.action,progress=motion?.progress||0;
+   const intensity=motion?.intensity||0;
+   const startled=act==='startle'||act==='recover'?intensity:0;
+   const shelter=act==='shelter'?intensity:0;
+   const probe=act==='probe'?intensity:0,withdraw=act==='withdraw'?intensity:0;
+   const taste=act==='taste'?intensity:0,feed=act==='feed'?intensity:0;
+   const strength=step?sat(amount)*(1-tuck)*(1-air)*(1-.89*startled):0;
+   const baseFold=tuck+(1-tuck)*(fight ? .08*air : rest?.71:tight?.57:0);
+   const recoil=startled*(motion?.alert?.56:motion?.timidity?.94:.793);
+   const fold=baseFold+(1-baseFold)*max(recoil,.56*shelter);
    const f=phase-Math.floor(phase),m=tau*f,seed=(Number(b.id)||1)*.318;
    const floor=typeof ground==='function'?ground:()=>-.34;
    for(const mesh of batches)mesh.count=0;
@@ -284,6 +299,12 @@ const limbs14=(()=>{
     for(let n=0;n<3;n++){
      index=0;
      const front=n===0,rear=n===2,paddle=water&&rear,thick=frog&&rear;
+     // Only one foreleg probes beyond the log while five feet support it.
+     const beat=progress*2-(side===motion?.lead?0:1);
+     const feel=front?probe*sin(PI*sat(beat))**2:0;
+     const retract=front?withdraw+recoil*.76*(1-.19*n):0;
+     const grasp=front?feed*(.84+.16*sin(PI*progress*8+side)):0;
+     const curlIn=recoil*(front?1:n===1?.79:.65)+shelter*.15;
      // Solver samples are indexed left front/mid/hind, then right. A missing
      // array keeps gait animation, null releases just that leg into the air.
      const target=targets?.[side<0?n:3+n];
@@ -294,7 +315,10 @@ const limbs14=(()=>{
      const baseX=w*[.429*foreSocket,.474,.548][n],baseZ=[-.485,-.042,.285][n];
      const anchor=v(side*baseX,[-.112,-.153,-.143][n],baseZ);
      const hip=v(side*(baseX+.122*scale),anchor.y-.035,baseZ+(n-1)*.055);
-     const tremor=sin(t*3.65+side*2.36+n*1.65+seed);
+     const tremor=sin(t*(3.65-.78*old)+side*2.36+n*1.65+seed);
+     hip.x+=side*(.032*feel-.056*curlIn);
+     hip.y+=.056*feel-.018*grasp+.034*curlIn;
+     hip.z+=.079*curlIn*(1-n)-.067*feel-.018*grasp;
      // Replant alternating support tripods as weight shifts into a brace.
      // Sample the load itself so scrubbing a strike gives the same pose.
      const late=(side>0)!==(n===1);
@@ -310,7 +334,7 @@ const limbs14=(()=>{
      // During contact the foot moves backwards at exactly the rate of body
      // travel. The recovery blends in with matching velocity at both ends.
      const gait=local-support*.5-smooth(u);
-     const travel=targets?0:frame&&frame.stride!=null?min(step,frame.stride)*gait:step*gait*strength*(1-.5*planted);
+     const travel=(motion?.backward?-1:1)*(targets?0:frame&&frame.stride!=null?min(step,frame.stride)*gait:step*gait*strength*(1-.5*planted));
      const rake=dig?smooth(local/.42)*(1-smooth((local-.5)/.5))*strength:0;
      let x=w+([.235,.552,.322][n]+stretch)*leg;
      let z=([-1.138,.064,1.077][n]+(n-1)*stretch)*leg+travel;
@@ -339,13 +363,16 @@ const limbs14=(()=>{
      x=mix(x,w+(n===1?.18:.048)+.06*tremor*tuck,fold);
      z=mix(z,baseZ+(n-1)*.48+.058*tuck*tremor,fold)+travel*fold;
      x+=lift*(front?.07:-.046);
+     x-=feel*(.185+.083*sin(PI*beat*2))+.165*curlIn+.101*grasp;
+     z+=.184*retract-.337*feel-.026*grasp+.139*curlIn*(1-n);
+     angle+=.47*feel*sin(PI*beat*2)-.38*retract+.26*grasp+.48*curlIn*(n-1);
      const reach=leg*((front?.925:rear?.957:.873)+stretch+(w-.527)*.48+(rhinoceros?.038:0)+(thick?(b.sex==='M'?.293:.128):0));
      const length=leg*(lady?.17:quick?.315:rhinoceros?.289:stag?.259:.242)*(1-fold*.193);
      angle+=lift*.24+fold*(front?-.57:.61);
      // As a planted leg approaches full extension, let the tarsus swivel
      // towards the line of tension before straightening the knee.
      const hook=.0685*scale;
-     if(frame){
+     if(frame&&feel+withdraw+curlIn+grasp<.001){
       const pin=pins[side<0?n:3+n],turn=-frame.turn*gait;
       const centre=v(x*cos(turn)+side*z*sin(turn),0,z*cos(turn)-side*x*sin(turn));
       angle=plant(pin,frame,local,side,angle-side*turn,centre,hook,u,floor);
@@ -364,7 +391,10 @@ const limbs14=(()=>{
      function height(X,Z){
       const g=floor(X,Z);
       if(target)return target.y+g-floorY;
-      const y=swimming?-.19+.053*sin(tau*local)*strength:g+stepY;
+      const feelY=feel*(.144+.162*cos(PI*beat));
+      const hFloor=mix(g,-.332,feel);
+      const y=(swimming?-.19+.053*sin(tau*local)*strength:hFloor+stepY)
+        +feed*.042*(front?1:0)+feelY+.087*retract+.059*curlIn;
       return mix(mix(y,hanging,tuck),-.597+.306*escape-.063*reachOut,airborne)
      }
      let ax=side*x-tx*length,az=z-tz*length;
@@ -383,13 +413,15 @@ const limbs14=(()=>{
       const swing=sin(m+.13*side)*strength;
       knee.set(side*(w+.15-.084*power-.038*draw),-.092+.062*swing,.318+.2*power);
       ankle.set(side*(w+.442-.269*power-.167*draw),-.108+.052*swing+.136*draw-.27*tuck,.47+.448*power-.048*draw);
-      const azimuth=.86+1.012*power-.16*swing+.32*tuck;
+      ankle.x-=side*.274*recoil;ankle.z+=.083*recoil;knee.y+=.086*recoil;
+      const azimuth=.86+1.012*power-.16*swing+.32*tuck+.42*recoil;
       tx=side*cos(azimuth);tz=sin(azimuth)
      }else{
       // Two-sphere intersection for a hinged femur/tibia. Use an outward,
       // raised pole for front and hind knees and a forward pole for middle legs.
       const D=v(0,0,0).subVectors(ankle,hip),d=max(.0001,D.length());D.multiplyScalar(1/d);
-      const pole=edgeNormal(D,side*(n===1?.43:.98),n===1?.776:.668,front?-.102:rear?.129:-.701);
+      const flex=lift+.81*feel+.41*curlIn-.29*pressure;
+      const pole=edgeNormal(D,side*((n===1?.43:.98)-.09*flex),(n===1?.776:.668)+.172*flex,(front?-.102:rear?.129:-.701)+.086*flex*(n-1));
       const upper=reach*(thick?.531:.474),lower=reach-upper;
       // Keep the pole finite even if a recovery target passes the hip.
       const chord=max(abs(upper-lower)+.002,d);
@@ -430,6 +462,10 @@ const limbs14=(()=>{
       const d=at(knee,ankle,.068).addScaledVector(hinge,sign*.28*cap);
       bone(hub,a,d,.37*cap,condyle,.31*cap)
      }
+     const bend=.5-.5*axis.dot(fem),inside=v(0,0,0).subVectors(axis,fem).multiplyScalar(.19*cap);
+     const cushion=at(hip,knee,.873).add(inside),endFold=at(knee,ankle,.121).add(inside);
+     // Flexion shortens the exposed pleats and bulges their middle.
+     bone(folds,cushion,endFold,cap*(.494+.201*bend),membrane,cap*(.358+.202*bend));
      bone(shaft,knee,ankle,w2,blade,shinDepth,out);
      comb(shinBristles,axis,side,w2,shinDepth,scale);
      bone(hub,at(knee,ankle,.955),at(knee,ankle,1.053),w2*.598,sheen,w2*.437,out);
@@ -490,12 +526,13 @@ const limbs14=(()=>{
      let prevPoint=ankle;
      for(let j=1;j<=5;j++){
       const u1=pads[j-1];
-      const curl=side*(.018+.025*lift+.04*fold+.019*escape+.016*pressure)*sin(u1*PI);
+      const curl=side*(.018+.025*lift+.04*fold+.019*escape+.016*pressure+.046*retract+.039*feel)*sin(u1*PI);
       const xx=ax+tx*length*u1+tz*curl,zz=az+tz*length*u1-tx*curl;
       const rise=sin(PI*u1),endY=.028*scale;
-      const y=height(xx,zz)+mix(heel,endY,u1)-.015*rise+.014*lift*rise-.04*(tuck+escape)*rise;
+      const y=height(xx,zz)+mix(heel,endY,u1)-.015*rise+.014*lift*rise-.04*(tuck+escape+.72*curlIn+.51*feel)*rise;
       const p=v(xx,y,zz),pad=padded&&j<(lady?3:4);
       const size=scale*(.0265-j*.00153)*(pad?1.47:1);
+      if(j===1)bone(folds,at(knee,ankle,.968),at(prevPoint,p,.471),size*1.17,membrane,size*.952);
       bone(toes,prevPoint,p,size,j===5?shade:toeTint,size*(pad?.655:.855));
       // Flattened leaf beetle and longhorn pads cleave at their tips.
       // On a landing the ventral brush spreads against the surface.
@@ -560,9 +597,12 @@ const limbs14=(()=>{
     const indexSide=side<0?0:1,brush=sense?sense.touch[indexSide]:0;
     const foldBack=inspectEye?0:fold*.92+(dig?.45:swimming?.64:0)+.31*brace+.21*drive-.18*side*dodge+brush*(long?.246:.635);
     const holdAway=inspectEye?.06:.076*air*sin(t*15+side*.87)+brush*(lady?.04:.094);
-    const aim=inspectEye?(stag?.63:.34)+.063*flick:(long?.83:stag?1.26:thread?.62:1.09)+inspect*flick+.86*foldBack;
+    const tap=(taste+.67*feed)*(.5+.5*sin(progress*PI*(act==='taste'?4:9)+side*1.571));
+    const listen=.62*taste+.39*feed+.47*probe;
+    const scan=inspectEye?(stag?.63:.34)+.063*flick:(long?.83:stag?1.26:thread?.62:1.09)+inspect*flick+.86*foldBack;
+    const aim=mix(scan,(long?.59:stag?.73:.66)+.21*flick,listen)+.33*recoil;
     const L=(stag?.263:long?.254:lady?.077:rhinoceros?.204:.171)*(1-fold*.14);
-    const elbow=v(origin.x+side*L*sin(aim),origin.y+(.066+.045*cos(wave))*L*4+holdAway,origin.z-L*cos(aim));
+    const elbow=v(origin.x+side*L*sin(aim),origin.y+(.066+.045*cos(wave))*L*4+holdAway-.142*tap+.059*recoil,origin.z-L*cos(aim));
     bone(fan,at(origin,elbow,-.102),at(origin,elbow,.215),.029,dark,.021);
     bone(scape,origin,elbow,long?.033:.024,shade);
     bone(fan,at(origin,elbow,.846),at(origin,elbow,1.064),long?.027:.021,jointTint,.018);
@@ -571,11 +611,12 @@ const limbs14=(()=>{
     for(let i=0;i<count;i++){
      const k=(i+1)/count;
      const sweep=sin(wave-k*.89)*inspect;
-     const a=inspectEye?(long?.63+k*1.43:stag?.043:.306)+.147*sweep:long?1.796+1.418*k+.25*sweep+.49*foldBack:
+     const scanAngle=inspectEye?(long?.63+k*1.43:stag?.043:.306)+.147*sweep:long?1.796+1.418*k+.25*sweep+.49*foldBack:
       (stag?.01:thread?.52:.54)+sweep+sin(k*PI)*.16+1.57*foldBack;
+     const a=mix(scanAngle,(long?.83+1.21*k:.26)+.105*sweep,listen);
      const len=long?(.242-.063*k)*(b.sex==='M'?1.12:.82):water?.041:quick?.083:frog?.079:thread?.065:lady?.017:stag?.038:rhinoceros?.035:.03;
      const r=long?.021-.008*k:thread?.014-.006*k:.014+.004*k;
-     const tip2=v(tip.x+side*sin(a)*len,tip.y+len*((long?.36:.2)*cos(k*PI)+.14*sin(wave-k*1.7)),tip.z-cos(a)*len);
+     const tip2=v(tip.x+side*sin(a)*len,tip.y+len*((long?.36:.2)*cos(k*PI)+.14*sin(wave-k*1.7)-tap*(long?.142:.715)+.12*probe),tip.z-cos(a)*len);
      if(long){
       const band=at(tip,tip2,.68);
       bone(scape,tip,band,r,0x9ab2c8);

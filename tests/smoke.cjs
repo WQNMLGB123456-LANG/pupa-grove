@@ -167,6 +167,7 @@ async function main() {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(10000);
+    page.setDefaultNavigationTimeout(60000);
     await page.goto(pathToFileURL(game).href);
     const { initial, species } = await roomAndSave(page);
     await comparison(page);

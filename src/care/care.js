@@ -85,7 +85,7 @@ function emerge(){
  const b=cur();if(b?.stage!=='ready')return;
  b.stage='adult';pedigree13.ensure(b,S);(b.history7??={}).adult=S.time;b.sexed=true;b.mm=sizeOf(b);b.energy=clamp(Math.max(b.energy,66));b.age=0;b.food=72;
  hatch10.stage(b);
- heritage.start(b);const fresh=discover(b);if(b.gen){S.league.fledged++;if(b.line&&(hueKey(b)!=='N'||patternKey(b)!=='N'||elite.includes(b.talent)))S.league.exotic++}
+ heritage.start(b);keepsake19.register(b,'emerge');const fresh=discover(b);if(b.gen){S.league.fledged++;if(b.line&&(hueKey(b)!=='N'||patternKey(b)!=='N'||elite.includes(b.talent)))S.league.exotic++}
  log(b,`${rarity(b)} · 羽化成 ${b.mm} mm 的${spec(b).name} ${sex(b)}，${morph(b)}。`);effect('');render();
  modal('羽化记录',`<div class="revealbox center"><h3>${rank(b)>1?'✦　发现'+rarity(b)+'　✦':rarity(b)}</h3><div class="row" style="justify-content:center">${pic(b,218)}</div><h2>${esc(b.name)}　${sex(b)}　${b.mm} mm</h2></div>
  <h3 class="center">${spec(b).name}　·　${morph(b)}</h3>

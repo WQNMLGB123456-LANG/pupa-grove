@@ -1,6 +1,6 @@
 {
   "name": "pupa-grove",
-  "version": "18.0.0-rc.1",
+  "version": "19.0.0-rc.1",
   "private": true,
   "description": "蛹 · 林间杯 | 甲虫饲育、野采与相扑",
   "engines": {
@@ -11,7 +11,7 @@
     "mobile": "node tools/build.cjs && node platforms/mobile/build.cjs",
     "harmony": "node tools/build.cjs && node platforms/mobile/build.cjs && node tools/harmony.cjs",
     "pack": "node tools/pack.cjs",
-    "test": "node tests/smoke.cjs && node tests/life.cjs && node tests/ecology.cjs && node tests/bond.cjs && node tests/pedigree.cjs && node tests/terrain3d.cjs && node tests/viewer3d.cjs && node tests/morph15.cjs && node tests/sumo3d.cjs && node tests/contact16.cjs && node tests/home16.cjs && node tests/atlas17.cjs && node tests/macro18.cjs",
+    "test": "node tests/smoke.cjs && node tests/life.cjs && node tests/ecology.cjs && node tests/bond.cjs && node tests/pedigree.cjs && node tests/terrain3d.cjs && node tests/viewer3d.cjs && node tests/morph15.cjs && node tests/sumo3d.cjs && node tests/contact16.cjs && node tests/home16.cjs && node tests/atlas17.cjs && node tests/macro18.cjs && node tests/life19.cjs",
     "check": "node tools/check.cjs"
   }
 }

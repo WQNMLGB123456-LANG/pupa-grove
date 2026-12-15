@@ -117,6 +117,14 @@ function duelRingBuild(){
   const win=physics.margin===0?Math.random()<.5:physics.margin>0;
   const [w,y,wm,ym,ws,ys,direction]=win?[a,b,i,j,l,r,1]:[b,a,j,i,r,l,-1];
   const extra=[];
+  const grapple=physics.grapple;
+  if(grapple){
+   const who=grapple.side===1?'我方':'对手';
+   extra.push(who+grapple.name+'，维持 '+Math.round((grapple.end-grapple.start)*1000)+' 毫秒'+(physics.escape?'后脱扣':''))
+  }
+  physics.stats.forEach((v,i)=>{
+   if(v.lost!=null)extra.push((i?'对手':'我方')+'失足'+(v.planted!=null?'，'+Math.round((v.planted-v.lost)*1000)+' 毫秒后重新抓地':''))
+  });
   const support={horn:'头角',chest:'前胸',jaw:'大颚',shell:'甲壳',head:'头部'};
   physics.stats.forEach((v,i)=>{
    if(v.braced>.03)extra.push((i?'对手':'我方')+'前足借力于'+(i?'我方':'对手')+(support[v.restOn]||'甲壳'))
@@ -173,7 +181,8 @@ function duelRingBuild(){
   g.pos=clamp(g.prev+amount*direction,-100,100);
   const over=Math.abs(g.pos)===100||n>=g.limit;
   const won=g.pos===0?win:g.pos>0;
-  if(g.history[0]?.physics){delete g.history[0].physics.frames;delete g.history[0].landing}
+  if(g.history[0]?.physics){delete g.history[0].physics.frames;delete g.history[0].landing;
+   if(g.history[0].physics.grapple)delete g.history[0].physics.grapple.path}
   const landing=contact16.landing(physics,+win,Math.abs(g.pos)===100);
   const duration=landing&&!reduceMotion?Math.round(.7375*1280+landing.duration*1000):1280;
   if(landing?.overturn&&!landing.exit)extra.push((win?'对手':'我方')+'侧翻复位');
@@ -297,6 +306,8 @@ function duelRingBuild(){
     <button id="pause16" type="button">暂停</button>
     <input id="seek16" aria-label="拖动回看本回合" type="range" min="0" max="1280" step="1">
     <button id="touch16" type="button">停在接触</button>
+    <button id="moment19" type="button" title="暂停在发力或失去支撑的一刻">关键帧</button>
+    <div id="phase19"></div>
    </div>
    <div id="clinch17" hidden>
     <div><b id="contact17"></b><small>按 1 / 2 / 3 变招，超时沿用原招</small><i id="clock17"></i></div>

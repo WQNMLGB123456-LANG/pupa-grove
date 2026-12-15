@@ -4,7 +4,7 @@ $dest = Join-Path $root 'dist'
 $game = Join-Path $dest '蛹·林间杯.html'
 $guide = Join-Path $root 'docs/试玩说明.txt'
 $stage = Join-Path $dest '.build/windows'
-$fileName = '蛹·林间杯-v18-rc1-Windows安装.exe'
+$fileName = '蛹·林间杯-v19-rc1-Windows安装.exe'
 
 foreach ($asset in @($game, $guide)) {
     if (!(Test-Path -LiteralPath $asset -PathType Leaf) -or (Get-Item -LiteralPath $asset).Length -eq 0) {
@@ -54,7 +54,7 @@ try {
     # Read and verify the embedded files without launching the installer.
     $out = Join-Path $stage $fileName
     $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($out))
-    if ($assembly.GetName().Version.ToString() -ne '18.0.0.0') { throw 'Wrong installer version' }
+    if ($assembly.GetName().Version.ToString() -ne '19.0.0.0') { throw 'Wrong installer version' }
     foreach ($name in $hashes.Keys) {
         $raw = $assembly.GetManifestResourceStream($name)
         $zip = [IO.Compression.GZipStream]::new($raw,[IO.Compression.CompressionMode]::Decompress)

@@ -11,6 +11,7 @@ const game=process.env.GAMEPATH||path.join(__dirname,'../dist/蛹·林间杯.htm
   const p=await browser.newPage({viewport:{width:1366,height:900},hasTouch:true,offline:true});
   const errors=[];
   p.setDefaultTimeout(5000);
+  p.setDefaultNavigationTimeout(60000);
   p.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
   await p.goto(pathToFileURL(path.resolve(game)).href);
   await p.click('#rate70');

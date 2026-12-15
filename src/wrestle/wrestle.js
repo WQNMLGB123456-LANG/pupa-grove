@@ -31,6 +31,10 @@ const wrestle15=(()=>{
   const row=contact16.read(p,t),ringout=abs(g.pos)===100;
   const mid=mix(g.prev,g.pos,launch)*.0145;
   const site=p.site&&{x:p.site.x+g.prev*.0145,y:p.site.y,z:p.site.z};
+  const point=p.site&&contact16.trace(p,t);
+  const centre=point&&{x:point.x+g.prev*.0145,y:point.y,z:point.z};
+  const peak=contact16.moment(p);
+  const loom=centre&&!reduceMotion?ease(t,hit-.116,hit+.031)*(1-ease(t,max(peak,hit+.036),min(.84,max(peak,hit+.036)+.177))):0;
   const finish=ringout?ease(t,.695,1):0;
   let flight=0;
   for(let n=0;n<2;n++){
@@ -66,7 +70,7 @@ const wrestle15=(()=>{
    legs.update(z,'walk',phase,false,floor,.32+drive*.48,fall*.47,
     {brace:brace*(1-back),drive,air:max(flail,fall,lift,air*(1-back)),dodge:abs(sideways),targets})
   }
-  return {mid,z,t,dir,active,engage,flash,flight,launch,push,win,held:0,special,hit,site,finish,
+  return {mid,z,t,dir,centre,loom,active,engage,flash,flight,launch,push,win,held:0,special,hit,site,finish,
    airPower:sat(max(...p.stats.map(v=>v.peak))*1.4),jolt,smoke:special&&top.type==='mist',
    color:top.color,proc:h.notes?.[win]?.length&&active,still:reduced}
  }

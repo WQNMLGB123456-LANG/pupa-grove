@@ -9,7 +9,7 @@
 
 ## 关联功能
 
-[卡面战力评估](../../src/rating/) · [个体详情与血统](../../src/profile/)
+[卡面战力评估](../../src/rating/) · [个体详情与血统](../../src/profile/) · [成长相册与手拍](../../src/keepsake/)
 
 ## 更新与测试
 
@@ -22,4 +22,4 @@ node tools/pack.cjs deck
 
 生成的独立分包在 `dist/packages/deck.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · 本地候选版 v18.0.0-rc.1
+[全部模块](../../docs/模块索引.md) · 本地候选版 v19.0.0-rc.1

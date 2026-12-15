@@ -112,7 +112,7 @@ const contact16=(()=>{
   x-=a.x;y-=a.y;z-=a.z;
   a.tx+=y*fz-z*fy;a.ty+=z*fx-x*fz;a.tz+=x*fy-y*fx
  }
- function step(a,t,ground,hit){
+ function step(a,t,ground,hit,hold){
   const {r,s,b,i,k,mass,stance,score}=a,sp=b.sp;
   const lift=stance===1,twist=stance===2,def=k===1,atk=i===5;
   const wind=pulse(t,0,.105,.12,.21),dash=pulse(t,.105,.23,.42,.64),time=hit===null?0:t-hit;
@@ -170,6 +170,34 @@ const contact16=(()=>{
    a.bend-=.365*side*drive;wantYaw-=.62*side*drive;desiredZ+=.382*side*drive;
    a.gape+=.23*drive;push=8*kick-14*reload;sway-=.31*side*drive
   }
+  // Extra motor effort starts only once a real collision has latched.
+  // A released fulcrum cannot lift. Ramp down with the head rather
+  // than snapping the joint back to its open position on separation.
+  if(hold?.side===s){
+   const age=t-hold.start,stop=hold.end==null?1:1-ease(t,hold.end,hold.end+.091);
+   const clamp=ease(age,0,.052)*stop,lever=ease(age,.028,.128)*stop;
+   const turn=ease(age,.079,.203)*stop*hold.turn;
+   if(hold.kind==='stag'){
+    // A longer spread needs more time to close against a bulky rival.
+    const closure=ease(age,.012,.09)*stop;
+    a.gape=lerp(a.gape,.011,closure);
+    a.neck+=.206*lever;a.bend+=.148*turn;
+    lean+=.128*lever;wantYaw+=.31*turn;sway+=.184*turn;
+    desiredZ-=.071*turn;a.brace=clip(a.brace+.21*clamp);
+    liftFeet+=.056*lever
+   }else if(hold.kind==='pincer'){
+    // The upper tine is fixed to the thorax. Close the gap by tipping
+    // the lower tine, then carry the pair by lifting the thorax.
+    a.neck=lerp(a.neck,.089,clamp);
+    lean+=.132*lever;liftFeet+=.071*lever;
+    a.brace=clip(a.brace+.18*(clamp-lever));a.bend*=1-.72*clamp
+   }else if(hold.kind==='fork'){
+    const dip=pulse(age,0,.026,.038,.087)*stop;
+    lean+=.06*lever-.104*dip;liftFeet+=.036*lever;
+    a.neck-=.078*dip;a.brace=clip(a.brace+.23*dip);
+    wantYaw+=.08*turn
+   }
+  }
   const pull=atk&&sp==='saw'?pulse(time,.088,.163,.197,.254):0;
   const speed=a.vx*s,accel=clip((motor-speed)*(14*gate+4.4*(1-gate))+press*effort*25-36*pull+push,-29,41);
   const lateral=clip((desiredZ-s*a.z)*99-11*s*a.vz,-18,18);
@@ -182,13 +210,26 @@ const contact16=(()=>{
    f.weight=0;
    const foot=limbs14.stance(sp,a.m.width,f.side,f.n,a.brace,a.m.proportion.leg);
    const w=foot.x*r,u=-foot.z*r;
-   const x=a.x+a.U[0]*u+a.W[0]*w,z=a.z+a.U[2]*u+a.W[2]*w;
+   // Search in alternating tripods on lost support. The toe reaches
+   // ahead of the pitch, stays clear of the floor in swing and pins
+   // at the actual new landing site on touchdown.
+   const seek=ease(f.free||0,.014,.085);
+   const swing=(f.free||0)*39+(f.side>0?Math.PI:0)+f.n*2.29;
+   const reach=seek*r*((1-f.n)*.086+.13*sin(swing));
+   const spread=seek*r*f.side*(.067+.103*cos(swing));
+   const x=a.x+a.U[0]*(u+reach)+a.W[0]*(w+spread),z=a.z+a.U[2]*(u+reach)+a.W[2]*(w+spread);
    const leg=(.386-.078*a.brace+(lift?.126:.016)*thrust+liftFeet)*r;
    const y=a.y-leg+(a.U[1]-lean)*u*.72+(a.W[1]-sway)*w*.71;
    const vz=a.vy+a.wz*(x-a.x)-a.wx*(z-a.z);
    const floor=foothold18.height(ground,a.offset+x,z);
    const load=clip(G-480*(y-floor)/r-9.7*vz,0,3.7*G)*mass/6;
-   const targetY=max(floor,y-.048*r);
+   const targetY=max(floor,y-.048*r+seek*r*(.029+.076*sin(swing+.54)));
+   if(load===0)f.free=(f.free||0)+dt;
+   else{
+    // Grip builds as the claws fold back into the substrate.
+    if(f.free>.041)f.plant=t;
+    f.free=0
+   }
    const drift=f.contact?hypot(x-f.x,z-f.z):0;
    // A claw stays planted in world space through stance. Unload alternating
    // tripods when there is no reach left. Swinging feet exert no force.
@@ -209,9 +250,9 @@ const contact16=(()=>{
    if(!weight)continue;
    const dx=f.x-a.x,dz=f.z-a.z;
    let fx=(s*accel+dz*steer*.4)*mass/6,fz=(s*lateral-dx*steer*.4)*mass/6;
-   const friction=hypot(fx,fz),cap=weight*mu*(def?1.13:1);
+   const friction=hypot(fx,fz),cap=weight*mu*(def?1.13:1)*(f.plant==null?1:.58+.42*ease(t-f.plant,0,.036));
    if(friction>cap){
-    const q=weight*kinetic/friction;
+    const q=min(.96*cap,weight*kinetic)/friction;
     fx*=q;fz*=q;
     const walk=dt*(1-q)*min(2.5,friction*3/mass);
     slip+=walk/6;
@@ -224,6 +265,18 @@ const contact16=(()=>{
   }
   const planted=clip(normal/(mass*G));
   a.slide+=slip;a.air=fall/6;
+  if(hit!=null&&t>=hit){
+   if(fall>=3){
+    a.freeSince??=t;
+    if(t-a.freeSince>=.021)a.lost??=a.freeSince
+   }else a.freeSince=null;
+   if(a.lost!=null&&a.planted==null){
+    if(fall<=2&&planted>.48){
+     a.solidSince??=t;
+     if(t-a.solidSince>=.017)a.planted=a.solidSince
+    }else a.solidSince=null
+   }
+  }
   a.fx-=drag*a.vx*mass*planted;a.fz-=drag*a.vz*mass*planted;
   // Body clearance and passive angular damping remain active if feet fold.
   let lowest=0,point=null;
@@ -302,6 +355,9 @@ const contact16=(()=>{
      const under=!latch&&l.part==='horn'&&m.stance===1&&l.y<r.y+.032;
      if(!latch&&!under)continue;
      out.lock={p,q,t,side:m.s,under,dx:q.x-p.x,dy:q.y-p.y,dz:q.z-p.z};
+     const kind=m.fork?'fork':m.stag?'stag':m.pincer?'pincer':under?'scoop':'grip';
+     const name={fork:'潜角挑举',stag:'合颚侧拧',pincer:'双角夹举',scoop:'压角上挑',grip:'咬合牵引'}[kind];
+     out.grapple={kind,name,start:t,peak:t,load:0,side:m.s,turn:l.jaw||Math.sign(m.s*z)||1,path:[]};
      out.catch=t;out.captor=m.s;out.scoop=under;break
     }
    }
@@ -313,12 +369,19 @@ const contact16=(()=>{
    const {p,q,side,under}=grip,held=side===1?b:a,captor=side===1?a:b;
    const dx=p.x-q.x+grip.dx,dy=p.y-q.y+grip.dy,dz=p.z-q.z+grip.dz;
    const fx=min(0,305*dx+7*(p.vx-q.vx)),fy=337*dy+7*(p.vy-q.vy),fz=292*dz+6*(p.vz-q.vz);
+   const mark=out.grapple;
+   const px=(p.x+q.x)/2,py=(p.y+q.y)/2,pz=(p.z+q.z)/2;
+   mark.path.push([px,py,pz]);
    const load=hypot(fx,fy,fz),limit=(under?82:65)*clip(.6+captor.score*.007,.75,1.55);
    const shear=abs(held.yaw-captor.yaw)+abs(dz)*3;
    if(t-grip.t>.048&&(load>limit||shear>(held.follow===2&&t-out.hit>.036?.24:held.stance===2?.36:.82)||captor.follow===2&&t-out.hit>.096)||t-grip.t>.334||t>.69){
-    out.broken=t;out.escape=t-grip.t<.327&&t<.69;out.lock=null
+    mark.end=t;out.broken=t;out.escape=t-grip.t<.327&&t<.69;out.lock=null
    }else {
-    const f=min(1,limit/max(.01,load));apply((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2,f*fx,f*fy,f*fz)
+    const f=min(1,limit/max(.01,load));apply(px,py,pz,f*fx,f*fy,f*fz);
+    // Weight opposing load and actual lift of the point of contact.
+    // Replay centres the lens here instead of guessing from the winner.
+    const intensity=load*f+max(0,py-mark.path[0][1])*105;
+    if(intensity>=mark.load){mark.load=intensity;mark.peak=t}
    }
   }
  }
@@ -332,14 +395,14 @@ const contact16=(()=>{
   const out={frames:[],follow,hit:null,high:0,depth:0,impulse:0,vertical:0,stance,rival,venue,lock:null};
   for(let n=0;n<=192;n++){
    const t=n*dt;
-   step(A,t,venue,out.hit);step(B,t,venue,out.hit);
+   step(A,t,venue,out.hit,out.grapple);step(B,t,venue,out.hit,out.grapple);
    collide(A,B,t,out);
    foothold18.brace(A,B,out.hit,t,force,dt);
    foothold18.brace(B,A,out.hit,t,force,dt);
    if(n%3===0)out.frames.push([pose(A),pose(B)]);
    integrate(A);integrate(B)
   }
-  const stats=m=>({peak:m.peak,tilt:m.tilt,slip:m.slide,mass:m.mass,spin:m.spin,braced:m.braced,restOn:m.restOn});
+  const stats=m=>({lost:m.lost,planted:m.planted,peak:m.peak,tilt:m.tilt,slip:m.slide,mass:m.mass,spin:m.spin,braced:m.braced,restOn:m.restOn});
   out.stats=[stats(A),stats(B)];
   const travel=out.hit===null?0:(A.x+B.x-out.origin[0]-out.origin[1])*.5;
   const unseat=m=>min(1,m.peak*1.21+m.tilt*.51);
@@ -407,6 +470,18 @@ const contact16=(()=>{
   }
   return {overturn,exit,duration,rows}
  }
+ function moment(p){
+  if(p.grapple)return p.grapple.peak;
+  return p.stats.find(m=>m.lost!=null)?.lost??p.hit??.334
+ }
+ function trace(p,t){
+  const g=p.grapple;
+  if(!g?.path?.length)return p.site;
+  const k=clip((t-g.start)/dt,0,g.path.length-1),n=Math.floor(k),v=g.path[n],w=g.path[n+1]||v;
+  const a=ease(t,g.start,g.start+.034);
+  const [x,y,z]=v.map((c,j)=>lerp(c,w[j],k-n));
+  return {x:lerp(p.site.x,x,a),y:lerp(p.site.y,y,a),z:lerp(p.site.z,z,a)}
+ }
  function label(p){
   if(p.hit===null)return '错身避开';
   const tip=p.stats.some(a=>a.peak>.22||a.tilt>.57);
@@ -419,5 +494,5 @@ const contact16=(()=>{
   if(abs(p.site.z)>.155)return '偏心碰撞';
   return '正面相抵'
  }
- return {solve,landing,followups,scale,shape,auto,grounds,stances,read,targets,label}
+ return {solve,landing,moment,trace,followups,scale,shape,auto,grounds,stances,read,targets,label}
 })();

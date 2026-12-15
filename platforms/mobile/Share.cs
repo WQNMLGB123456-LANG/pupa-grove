@@ -48,7 +48,7 @@ sealed class Link {
 }
 
 sealed class Share : IDisposable {
- public const int Port=19118;
+ public const int Port=19119;
  public static readonly byte[] Html=Asset("Mobile");
  public static readonly byte[] Icon=Asset("Icon");
  static byte[] Asset(string id){
@@ -118,7 +118,7 @@ sealed class Share : IDisposable {
      if(target!=route&&!file&&!icon){Reject(io);return;}
      byte[] bytes=icon?Icon:Html;
      string header="HTTP/1.1 200 OK\r\nContent-Type: "+(icon?"image/png":file?"application/octet-stream":"text/html; charset=utf-8")+"\r\nContent-Length: "+bytes.Length+"\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\n"+
-      (file?"Content-Disposition: attachment; filename=\"Pupa-Mobile-v18-rc1.html\"\r\n":"")+"\r\n";
+      (file?"Content-Disposition: attachment; filename=\"Pupa-Mobile-v19-rc1.html\"\r\n":"")+"\r\n";
      Send(io,header);
      if(first[0]=="HEAD")return;
      for(int i=0;i<bytes.Length;i+=65536){if(stopped)return;io.Write(bytes,i,Math.Min(65536,bytes.Length-i));}

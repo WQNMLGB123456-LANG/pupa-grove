@@ -1,5 +1,5 @@
 // A specimen's identity follows its existing ID and genes. Images are rendered on demand,
-// so save files contain only the star flag, never bitmap data or a duplicate of the beetle.
+// only the separate, manually requested keepsake photos add image data to the save.
 const specimenDeck=(()=>{
  const W=700,H=1000,PAGE=8,PI=Math.PI,TAU=PI*2;
  const serif='"STZhongsong","Songti SC",SimSun,"Noto Serif SC",serif',sans='"Microsoft YaHei UI","PingFang SC",sans-serif';
@@ -379,6 +379,7 @@ const specimenDeck=(()=>{
       <div class="sdAge" id="sdAge" role="group" aria-label="回看成长卡面">${phases.map((s,n)=>`<button data-age="${n}" aria-pressed="${n===ticks(b)}" ${n>ticks(b)?'disabled':''}>${s}</button>`).join('')}</div>
       <div class="sdControls"><button id="sdTurn"></button><button id="sdSave">${downloadIcon} 保存此面</button></div>
       <div id="sdFeedback" role="status"></div>
+      ${keepsake19.link(b,'deck')}
       ${combat10.panel(b)}${hatch10.card(b)}<div class="sdNotes">
        ${grown?`<div><b>成虫期</b><span>${live?b.age+' / '+heritage.span(b)+' 天　·　余 '+heritage.left(b)+' 天':'归档时 '+b.age+' 天'}${b.burst8?'　·　已完成爆种繁育':live&&heritage.openNow(b)?'　·　可爆种':''}</span></div>`:''}
        ${sec.map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}

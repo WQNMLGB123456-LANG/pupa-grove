@@ -16,7 +16,7 @@ function make(sp,stage,over={}){
  if(adult(b)&&!b.mm)b.mm=sizeOf(b);
  return b
 }
-function keep(b,msg){heritage.start(b);b.star=!!b.star;b.manual7=false;b.pin7=null;b.history7={[b.stage]:S.time};S.list.push(b);habits12.ensure(b);memories12.ensure(b,S);observation12.ensure(b,S);bond13.ensure(b,S);pedigree13.ensure(b,S);ecology13.ensure(b,S);if(adult(b))discover(b);if(b.origin==='野采'&&S.league){S.league.caught++;S.league.best=Math.max(S.league.best,b.wildQuality||0)}log(b,msg||`${b.source} · 入住${spec(b).box}，${label(b)}。`);return b}
+function keep(b,msg){heritage.start(b);b.star=!!b.star;b.manual7=false;b.pin7=null;b.history7={[b.stage]:S.time};S.list.push(b);keepsake19.register(b,'entry');habits12.ensure(b);memories12.ensure(b,S);observation12.ensure(b,S);bond13.ensure(b,S);pedigree13.ensure(b,S);ecology13.ensure(b,S);if(adult(b))discover(b);if(b.origin==='野采'&&S.league){S.league.caught++;S.league.best=Math.max(S.league.best,b.wildQuality||0)}log(b,msg||`${b.source} · 入住${spec(b).box}，${label(b)}。`);return b}
 function first(){
  S={list:[],hatch10:{seed:rand(4294967296)},next:1,focus:1,cap:16,cash:920,time:0,events:[],walk:-1,archive:[],price:{rain:100,flat:100,rhino:100,bomb:100},audio:false};initializeRound(S);
  startMarket(S,true);

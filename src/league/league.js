@@ -23,6 +23,7 @@ function finishDuel(a,b,won,cup,history=[]){
  if(cup&&!won)txt='　保留晋级进度，可换一只再试。';
  S.cash+=prize;txt+=marketDuel(a.sp,b.sp,won,champion);
  const trace=chitin14.record(a,history);
+ if(a.wins+a.loss===1)keepsake19.register(a,'duel');
  const result=`${won?'获胜':'惜败'} · 活力 −10${prize?' · 奖金 +'+prize+' 虫币':''}${txt}${trace}`;
  log(a,`${cup?'林间杯':'自由相扑'}对阵${spec(b).name}「${b.name}」，${result}`);save();
  return result
