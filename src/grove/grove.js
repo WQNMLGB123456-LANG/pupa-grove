@@ -220,7 +220,9 @@ const grove14=(()=>{
    }
    return surface
   }
+  const mossTips=[];
   function tuft(p,scale=1){
+   mossTips.push({p,r:.315*scale});
    const hex=pick([0x718133,0x697d27,0x869437,0x566c29,0x485920]);
    lump(moss,p,.34*scale,.12*scale,.31*scale,C(hex),7);
    for(let i=0;i<19;i++){
@@ -334,6 +336,57 @@ const grove14=(()=>{
     blade(at(.95),a,.22*scale,.057*scale,-.07*scale,.02*scale,green,4)
    }
   }
+  // One draw call for loose leaves. Their origins are centred under the
+  // midrib, so a step near a tip spins the blade as well as translating it.
+  const loose=[],pose=new T.Object3D();
+  let leaves;
+  function litter(map){
+   const sites=[
+    [-.64,2.44],[.53,2.61],[-1.47,3.74],[-2.31,2.54],[-3.44,2.99],
+    [-3.12,1.28],[-4.12,.34],[-3.83,-.35],[-2.69,3.9],
+    [.81,3.82],[1.67,4.67],[2.33,3.63],[3.38,4.08],[3.04,3.06],
+    [3.87,2.71],[4.28,3.88],[5.21,2.28],[6.02,1.31],[5.15,.21],
+    [5.91,-.63],[4.7,1.16],[3.24,2.32],[2.17,1.91],[1.13,2.86]
+   ];
+   const pos=[],uv=[],idx=[],colors=[];
+   for(let j=0;j<=14;j++){
+    const t=j/14,d=sin(PI*t);
+    for(let i=-2;i<=2;i++){
+     const x=.5*i*d**.68*(1.21-.42*t)*(j%2?.88:1);
+     const curl=.047*d+.073*abs(x)+.039*x*sin(8*t)+.092*t**4;
+     pos.push(x+.13*d,curl+(i===0?.012*d:0),t-.5);
+     uv.push(.5+.23*i,.015+t*.97);
+     const shade=(1.04-.225*abs(i))*(.79+.14*t+.076*sin(2*j+i));
+     colors.push(shade,.98*shade,.91*shade);
+     const k=pos.length/3-1;
+     if(i>-2&&j)idx.push(k-6,k-1,k-5,k-5,k-1,k)
+    }
+   }
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+   geo.setIndex(idx);geo.computeVertexNormals();
+   leaves=new T.InstancedMesh(geo,new T.MeshStandardMaterial({map,vertexColors:true,side:T.DoubleSide,roughness:.95}),sites.length);
+   leaves.name='可拨动的落叶';leaves.receiveShadow=true;leaves.frustumCulled=false;
+   leaves.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   leaves.raycast=()=>{}; // A fluttering blade must never interfere with picking.
+   group.add(leaves);
+   for(const [x,z] of sites){
+    const i=loose.length,len=range(.46,.86),w=len*range(.19,.287);
+    const q={i,x,z,w,len,angle:rand()*TAU,vx:0,vz:0,vy:0,spin:0,y:0,blocked:0,moving:false};
+    loose.push(q);
+    leaves.setColorAt(i,C(pick([0xad6425,0x966128,0xc28535,0x953d1d,0x84702f]),range(.73,.97)));
+    place(q)
+   }
+  }
+  function place(q){
+   q.floor=height(q.x,q.z);
+   pose.position.set(q.x,q.floor+.025+q.y,q.z);
+   pose.scale.set(q.w,1,q.len);
+   pose.rotation.set(-.027+q.y*1.07,q.angle,q.spin*.064,'YXZ');
+   pose.updateMatrix();leaves.setMatrixAt(q.i,pose.matrix)
+  }
   let ripple=null,drift=null,origin=null;
   if(!water){
    const dry=[0xb4772b,0xb58139,0x866132,0x884221,0x786025,0xb5933d,0x6f4f25];
@@ -357,7 +410,8 @@ const grove14=(()=>{
    const greenMap=bitmap(256,'#a9c47a');
    grain(greenMap,[[28,.46],[250,.81]]);
    moss.bake('苔藓',texture(greenMap),.05);
-   fronds.bake('叶柄');foliage.bake('蕨叶与落叶',leafMap(),.043)
+   const map=leafMap();
+   fronds.bake('叶柄');foliage.bake('蕨叶与落叶',map,.043);litter(map)
   }else{
    // Individual ribbons have anchored roots and independently bending tips.
    // Keep a clear centre for swimming and for the ascent to the surface.
@@ -410,7 +464,110 @@ const grove14=(()=>{
    }
    att.needsUpdate=true
   }
-  return {group,update,height,branch,hollow}
+  // The rig gives us two points on each articulated antenna in head space
+  // and one claw per foot in body space. Keep them out of saved animal data.
+  const pair=()=>[V(),V()];
+  const sense={tips:pair(),shaft:pair(),touch:[0,0],feet:Array.from({length:6},()=>V()),landed:0};
+  let planted=0,clock=-1;
+  function reset(){
+   planted=0;clock=-1;sense.landed=0;sense.touch.fill(0);
+   // Switching terrestrial specimens preserves disturbed leaves but the new
+   // route starts its own clock. Don't carry a cooldown across that boundary.
+   for(const q of loose)q.blocked=0
+  }
+  function interact(p,head,low=false){
+   const dt=clock<0?0:min(.24,p.clock-clock);
+   sense.landed=0;
+   if(clock===p.clock)return;
+   clock=p.clock;
+   head.updateMatrix();
+   const world=q=>q.multiplyScalar(p.scale).applyQuaternion(p.rotation).add(p.position);
+   let active=0;
+   for(let n=0;n<6;n++){
+    const q=sense.feet[n];
+    if(q.y<p.ground(q.x,q.z)+.039)active|=1<<n;
+    world(q)
+   }
+   if(dt>0&&!p.buried&&p.amount>.23)sense.landed=active&~planted;
+   planted=active;
+   for(let i=0;i<2;i++){
+    const tip=world(sense.tips[i].applyMatrix4(head.matrix));
+    const shaft=world(sense.shaft[i].applyMatrix4(head.matrix));
+    let near=0;
+    if(!p.buried){
+     if(!water){
+      // Approach to the lip of the hollow. Both depth and radial distance
+      // matter, otherwise an animal passing beside the log would react.
+      if(tip.z<hollow.z+.22&&tip.z>hollow.endZ){
+       const radius=hypot(tip.x-hollow.x,tip.y-hollow.y);
+       near=max(near,1-abs(radius-hollow.radius)/.52)
+      }
+      if(p.earth)near=max(near,1-abs(tip.y-height(tip.x,tip.z))/.33);
+      for(const m of mossTips){
+       if(abs(m.p.x-tip.x)>2)continue;
+       const d=min(m.p.distanceToSquared(tip),m.p.distanceToSquared(shaft));
+       if(d<(m.r+.31)**2)near=max(near,1-(sqrt(d)-m.r)/.31)
+      }
+     }else{
+      // Sample the actual swaying water-plant geometry at blade height.
+      const a=drift.geometry.attributes.position.array;
+      for(let k=3*(9*3+1);k<a.length;k+=3*39*(low?4:2)){
+       const dx=a[k]-tip.x,dz=a[k+2]-tip.z;
+       if(abs(dx)>.47||abs(dz)>.47)continue;
+       near=max(near,1-(dx*dx+dz*dz+(a[k+1]-tip.y)**2)/.212)
+      }
+     }
+    }
+    sense.touch[i]=max(sense.touch[i]*Math.exp(-dt*5.6),smooth(near))
+   }
+   if(water)return;
+   let dirty=false;
+   for(const q of loose){
+    if(!p.buried&&!p.branch&&p.clock>=q.blocked&&abs(p.base.x-q.x)<3&&abs(p.base.z-q.z)<3){
+     const sa=sin(q.angle),ca=cos(q.angle);
+     let src=null,effort=0,twist=0;
+     for(let n=0;n<8;n++){
+      const tip=n>=6;
+      if(!tip&&(!(active&(1<<n))||p.amount<.23))continue;
+      const a=tip?sense.tips[n-6]:sense.feet[n];
+      const x=a.x-q.x,z=a.z-q.z;
+      if(abs(x)>.88||abs(z)>.88)continue;
+      const u=(x*ca-z*sa)/(q.w+(tip?.23:.127)),v=(x*sa+z*ca)/(q.len*.5+(tip?.18:.1));
+      const d=u*u+v*v,gap=abs(a.y-q.floor-.093-q.y);
+      if(d>=1||gap>(tip?.44:.14))continue;
+      if(tip){
+       const i=n-6;
+       sense.touch[i]=max(sense.touch[i],smooth(1.53-d*.65-gap*1.66));
+       if(gap>.145)continue
+      }
+      const kick=(tip?.12:.55+.45*p.amount)*(1-.43*d);
+      if(kick>effort){src=a;effort=kick;twist=v}
+     }
+     if(src&&dt>0){
+      const force=effort*p.scale;
+      q.vx=(.71*p.fwd.x+2.08*(q.x-src.x))*force;
+      q.vz=(.71*p.fwd.z+2.08*(q.z-src.z))*force;
+      q.vy=force*(.65+.71*abs(twist));
+      q.spin=(twist*4.7+(q.i%2?1:-1)*1.74)*force;
+      q.blocked=p.clock+.49;q.moving=true
+     }
+    }
+    if(!q.moving||dt<=0)continue;
+    // Substep instead of launching a leaf through the soil after a slow frame.
+    const steps=Math.ceil(dt/.037),step=dt/steps;
+    for(let i=0;i<steps;i++){
+     q.x+=q.vx*step;q.z+=q.vz*step;q.angle+=q.spin*step;
+     q.vy-=7.7*step;q.y+=step*q.vy;
+     if(q.y<0){q.y=0;q.vy=0}
+     const friction=Math.exp(-step*(q.y>0?2.8:10));
+     q.vx*=friction;q.vz*=friction;q.spin*=friction
+    }
+    q.moving=q.y>0||abs(q.vx)+abs(q.vz)+abs(q.spin)>.02;
+    place(q);dirty=true
+   }
+   if(dirty)leaves.instanceMatrix.needsUpdate=true
+  }
+  return {group,update,height,branch,hollow,sense,interact,reset}
  }
  return {create}
 })();

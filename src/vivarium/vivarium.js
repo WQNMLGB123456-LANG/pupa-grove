@@ -98,6 +98,7 @@ const vivarium14=(()=>{
   const body=v.body=chitin14.create(T,b);
   v.legs=limbs14.create(T,b,body.width,body);
   v.r.actor.add(body.group,v.legs.group);
+  v.land.reset();
   v.sim=track14.create(T,b,v.land);v.p=v.sim.step(0);
   v.select=choice;v.sig='';v.dirty=true;v.active='normal';v.reading=false;v.last=0;
   v.origin=V(0,0,-(body.length-2)*.5);v.o.specimen(b);
@@ -212,8 +213,11 @@ const vivarium14=(()=>{
   }
   const lifted=h>.35,pose=lifted?'rest':p.pose;
   v.body.update(age,pose,p.phase,lifted);
-  v.legs.update(age,p.pose,p.phase,lifted,p.ground,p.amount,h);
-  v.land.update(p.clock);v.particles(p);
+  const sense=!h&&!v.held?v.land.sense:null;
+  v.legs.update(age,p.pose,p.phase,lifted,p.ground,p.amount,h,undefined,sense);
+  v.land.update(p.clock);
+  if(sense)v.land.interact(p,v.body.head,v.r.low);
+  v.particles(p,sense,v.r.low);
   v.r.show(v.o.cam,p,h);sync(v);
   v.dirty=false;
  }

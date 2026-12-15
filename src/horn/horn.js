@@ -2,7 +2,7 @@
 // blend the roots and extract a single indexed surface with surface nets.
 const horn15=(()=>{
  const {max,min,sqrt,ceil,floor}=Math;
- function solid(T,lines,root,name,step,{wear=0,fresh=0}={}){
+ function solid(T,lines,root,name,step,{wear=0,fresh=0,d:variant=0}={}){
   const pad=.059;
   const lo=[Infinity,Infinity,Infinity],hi=lo.map(q=>-q);
   for(const line of lines)for(const a of line)for(let i=0;i<3;i++){
@@ -76,7 +76,7 @@ const horn15=(()=>{
    const dy=b[1]-a[1],dz=b[2]-a[2],k=Math.hypot(dy,dz);
    return [-dz/k,dy/k]
   });
-  const wine=new T.Color(0x251710),umber=new T.Color(0x573421),buff=new T.Color(0x92613d);
+  const wine=new T.Color(0x1d1413),umber=new T.Color(0x45291f),buff=new T.Color(0x92613d);
   const smooth=(x,a,b)=>{const u=max(0,min(1,(x-a)/(b-a)));return u*u*(3-2*u)};
   for(let i=0;i<p.length;i+=3){
    const x=p[i],y=p[i+1],z=p[i+2];
@@ -97,10 +97,21 @@ const horn15=(()=>{
    p[i]+=x*(lobe+.097*fade);
    const d=h*(lobe-.08*fade);
    p[i+1]+=ny*d;p[i+2]+=nz*d;
+   // Fit the silhouette after unifying the branches. Deforming the
+   // shared surface keeps all four tips connected at every gene value.
+   const bell=(x,a,d)=>Math.exp(-(((x-a)/d)**2));
+   if(fork){
+    const u=.87+(-p[i+2]+.66-.87)/(1+.104*variant);
+    p[i]*=1+.27*smooth(u,1.484,1.724);
+    p[i+1]+=(1+.061*variant)*(.125*bell(u,1.56,.287)-.061*bell(u,1.927,.112))
+   }else p[i+1]+=.051*bell(-p[i+2],.813,.135)-.037*bell(-p[i+2],1.031,.08);
    const high=smooth(along,.646,1);
+   // Fine lengthwise striae break up the specular stripe on the shaft.
+   const comb=Math.cos(27*Math.atan2(h,x)+1.65*Math.sin(along*6.2));
+   const glow=fade*(.4+.6*cos3)*.084*comb;
    const shade=wine.clone().lerp(umber,.153*(1+cos3)*fade+.192*high)
     .lerp(buff,.15*high*wear+.25*fresh);
-   colors.push(shade.r,shade.g,shade.b)
+   colors.push(shade.r*(1+glow),shade.g*(1+glow),shade.b*(1+glow))
   }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));
@@ -121,7 +132,7 @@ const horn15=(()=>{
    }
    g.normalizeNormals()
   }
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,metalness:.165,roughness:.261+.082*wear}));
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,metalness:.165,roughness:.312+.082*wear}));
   m.name=name;m.receiveShadow=m.castShadow=true;root.add(m)
  }
  return {solid}

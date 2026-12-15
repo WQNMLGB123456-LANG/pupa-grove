@@ -6,14 +6,16 @@ const orbit14=(()=>{
   const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),axis=(a,r)=>Q().setFromAxisAngle(a,r);
   const xAxis=v(1,0,0),yAxis=v(0,1,0),zAxis=v(0,0,1);
   const cam=new T.PerspectiveCamera(35,1,.025,110);
-  let insect=null,held=false,follow=false,distance=14.8,yaw=-.18,tilt=.60,zoom=1;
+  let insect=null,framing='normal',held=false,follow=false,distance=14.8,yaw=-.18,tilt=.60,zoom=1;
   const focus=v(0,1.0,1.03),target=focus.clone(),pos=focus.clone();
   const current=Q(),goal=Q(),centre=v(),centreNow=v();
   let scaleNow=1,offsetX=0,offsetY=0,dNow=distance,yNow=yaw,pNow=tilt,instant=true;
+  let fitNow=0,fitBlend=1;
   const pointers=new Map();
   let initial=null,gesture=false,didDrag=false;
   function frame(dt,point,h=0){
    const k=instant||reduceMotion?1:1-Math.exp(-dt*17);
+   fitBlend=k;
    if(!held){
     const dest=follow?point:focus;
     if(follow)target.lerp(dest,1-Math.exp(-dt*6));else target.copy(dest);
@@ -29,6 +31,7 @@ const orbit14=(()=>{
    cam.updateMatrixWorld()
   }
   function preset(which,snap=false){
+   framing=which;
    const views={normal:[2.14,.88,.0,1,0],back:[pi/2,0,0,1.05,0],belly:[-pi/2,pi,0,1.03,0],
     side:[.38,1.58,-.84,1.07,0],head:[2.43,.69,0,1.72,-.73]};
    let [pitch,roll,pan,k,c]=views[which]||views.normal;
@@ -46,7 +49,7 @@ const orbit14=(()=>{
     centre.set(0,close?(fork&&long?.317:.165):.066,close?(long?-.554:-.646):0);
     zoom=close?(long?1.61:1.68):1.028
    }
-   if(snap){current.copy(goal);centreNow.copy(centre);scaleNow=zoom}
+   if(snap){current.copy(goal);centreNow.copy(centre);scaleNow=zoom;fitNow=0}
   }
   function begin(flag){
    if(flag)preset('normal',true);
@@ -138,8 +141,24 @@ const orbit14=(()=>{
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=onEnd;canvas.onkeydown=key;
   function heldTransform(length,origin){
    const fov=cam.fov*pi/360;
-   const angle=2*Math.atan(Math.tan(fov)*Math.min(1.18,cam.aspect));
-   const dist=(length*.57+.16)/Math.sin(angle*.5),height=2*dist*Math.tan(fov);
+   // On wide canvases cap the vertical magnification of each full-body
+   // preset. Horn tips sit closer to the lens in dorsal view. Folded
+   // longhorn antennae and the diver's oars can also extend past the tail.
+   const sp=insect?.sp,antennae=sp==='rosalia'&&insect.sex==='M',oars=sp==='diver';
+   const short=length<2.22;
+   let cap=1.18,pad=1;
+   if(framing==='back')cap=antennae?.945:sp==='rhino'||sp==='trident'?1:1.1;
+   if(framing==='belly')cap=oars?.96:short?1.025:1.14;
+   if(framing==='side'&&(antennae||oars))pad=1.18;
+   if(framing==='normal'&&short){
+    cap=sp==='lady'?.995:1.04;
+    if(sp==='lady')pad=1.055
+   }
+   const angle=2*Math.atan(Math.tan(fov)*Math.min(cap,cam.aspect));
+   const fit=pad*(length*.57+.16)/Math.sin(angle*.5);
+   // Ease the distance with the trackball so switching views never jumps.
+   fitNow=fitNow?fitNow+(fit-fitNow)*fitBlend:fit;
+   const dist=fitNow,height=2*dist*Math.tan(fov);
    const orientation=cam.quaternion.clone().multiply(current);
    const pivot=origin.clone().add(centreNow).applyQuaternion(orientation);
    return {rotation:orientation,position:v(height*offsetX,height*offsetY,-dist).applyMatrix4(cam.matrixWorld).sub(pivot)}

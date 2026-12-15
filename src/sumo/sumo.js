@@ -193,11 +193,11 @@ const sumo15=(()=>{
      // replay from the live match clock or let a background tab skip it.
      if(!document.hidden&&!again.paused)again.cursor+=min(112,max(0,now-again.seen)*.5);
      again.seen=max(again.seen,now);
-     if(again.cursor>1280)again=null
+     if(again.cursor>(g.history[0].duration||1280))again=null
     }
     playback.hidden=!again;
     if(again){
-     seek.value=Math.round(again.cursor);
+     seek.max=g.history[0].duration||1280;seek.value=Math.round(again.cursor);
      const p=g.history[0].physics;
      if(again.paused!==again.wasPaused){
       pause.textContent=again.paused?'继续':'暂停';again.wasPaused=again.paused
@@ -206,7 +206,7 @@ const sumo15=(()=>{
     }
     review.textContent=again?'退出回看':'慢放回看'
    }
-   const d=again||g,time=again?again.launch+again.cursor:now;
+   const d=again||g.clash?.preview||g,time=again?again.launch+again.cursor:g.clash?.clock??now;
    if(!force&&again?.paused)return;
    if(!force&&view&&!d.lock&&shown>=0&&now-shown<(d.trial?.step?44:63))return;
    shown=now;
@@ -229,7 +229,8 @@ const sumo15=(()=>{
    const preview=()=>{
     const h=g.history[0];
     h.physics=contact16.solve({a:g.a.b,b:g.b.b,i:h.i,j:h.j,k:kind(g.a,h.i),l:kind(g.b,h.j),left:95,right:48,venue:g.venue});
-    h.win=h.physics.margin>0
+    h.win=h.physics.margin>0;
+    h.landing=contact16.landing(h.physics,+h.win,false)
    };
    venue.value=String(g.venue);preview();
    venue.onchange=()=>{g.venue=Number(venue.value);preview();paint(stamp,true);g.tag(stamp)}

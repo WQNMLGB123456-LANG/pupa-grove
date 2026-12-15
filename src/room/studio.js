@@ -194,8 +194,12 @@ const portrait16=(()=>{
    if(r.canvas.width!==w||r.canvas.height!==h){r.gl.setSize(w,h,false);r.cam.aspect=w/h;r.cam.updateProjectionMatrix()}
    const t=reduceMotion?0:ms/1000,water=bug.sp==='diver';
    const a=azimuth-.91,pitch=water?.65:bug.sp==='rhino'?.415:.53;
-   const d=Math.max(6,6.83/r.cam.aspect)*Math.max(1,r.body.length/2.88,bug.sp==='rosalia'?1.13:1);
-   const center=-(r.body.length-2)*.29;
+   // Leave room for the forward sweep of the feelers and centre long
+   // mandibles a little farther towards the head during a full orbit.
+   const feelers=['tiger','bomb','frog'].includes(bug.sp);
+   const long=bug.sex==='M'&&['rhino','giraffe','metal'].includes(bug.sp);
+   const d=Math.max(6,6.83/r.cam.aspect)*Math.max(feelers?1.04:1,r.body.length/2.88,bug.sp==='rosalia'&&bug.sex==='M'?1.09:1);
+   const center=-(r.body.length-2)*(long?.388:.29)-(feelers?.083:0);
    r.cam.position.set(Math.sin(a)*Math.cos(pitch)*d,d*Math.sin(pitch),-Math.cos(a)*Math.cos(pitch)*d+center);
    r.cam.lookAt(0,0,center);
    const posture=living12.current(bug).stance;

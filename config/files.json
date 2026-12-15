@@ -141,6 +141,18 @@
     "src/grove/README.md",
     "src/grove/grove.js"
   ],
+  "scarab": [
+    "src/scarab/README.md",
+    "src/scarab/scarab.js"
+  ],
+  "lucanid": [
+    "src/lucanid/README.md",
+    "src/lucanid/lucanid.js"
+  ],
+  "coleoptera": [
+    "src/coleoptera/README.md",
+    "src/coleoptera/coleoptera.js"
+  ],
   "chitin": [
     "src/chitin/README.md",
     "src/chitin/chitin.js"
@@ -460,6 +472,7 @@
   ],
   "tests": [
     "tests/README.md",
+    "tests/atlas17.cjs",
     "tests/bond.cjs",
     "tests/contact16.cjs",
     "tests/ecology.cjs",
@@ -505,14 +518,19 @@
     "docs/成虫寿命参考.md",
     "docs/手机扫码指南.txt",
     "docs/模块索引.md",
+    "docs/犀金龟与有角花金龟形态核对.md",
     "docs/独角仙与三维相扑.md",
     "docs/生态箱美术与习性.md",
+    "docs/花金龟与其他甲虫形态核对.md",
     "docs/角力本能.md",
     "docs/试玩说明.txt",
+    "docs/锹甲形态核对.md",
     "package.json",
+    "tools/atlas.cjs",
     "tools/build.cjs",
     "tools/catalog.cjs",
     "tools/check.cjs",
+    "tools/gallery.cjs",
     "tools/harmony.cjs",
     "tools/pack.cjs",
     "tools/zip.cjs"

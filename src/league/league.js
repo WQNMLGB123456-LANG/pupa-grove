@@ -3,7 +3,7 @@ function newLeague(no,start){
 }
 function rivalAt(r){return cup10.opponent(r)}
 function cupOpponent(){return rivalAt(S.league.rung)}
-function finishDuel(a,b,won,cup){
+function finishDuel(a,b,won,cup,history=[]){
  if(get(a.id)!==a)return '出场记录已变更';
  let l=S.league,prize=0,txt='',champion=false;
  const cp10=combat10.score(a),foe10=combat10.score(b);
@@ -22,7 +22,8 @@ function finishDuel(a,b,won,cup){
  }
  if(cup&&!won)txt='　保留晋级进度，可换一只再试。';
  S.cash+=prize;txt+=marketDuel(a.sp,b.sp,won,champion);
- const result=`${won?'获胜':'惜败'} · 活力 −10${prize?' · 奖金 +'+prize+' 虫币':''}${txt}`;
+ const trace=chitin14.record(a,history);
+ const result=`${won?'获胜':'惜败'} · 活力 −10${prize?' · 奖金 +'+prize+' 虫币':''}${txt}${trace}`;
  log(a,`${cup?'林间杯':'自由相扑'}对阵${spec(b).name}「${b.name}」，${result}`);save();
  return result
 }

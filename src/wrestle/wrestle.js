@@ -16,7 +16,11 @@ const wrestle15=(()=>{
  // (or a ring-out and victory pose) only after the scored contact has ended.
  function physical(pair,g,now){
   const h=g.history[0],p=h.physics,reduced=reduceMotion&&!g.demo;
-  const active=g.lock&&!reduced,t=active?sat((now-g.launch)/1280):1,z=1.28*t;
+  const active=g.lock&&!reduced,ticks=active?max(0,now-g.launch):h.duration||1280;
+  const u=sat((ticks-944)/((h.duration||1280)-944));
+  const t=ticks<944?ticks/1280:.7375+.2625*u,z=ticks/1000;
+  const landing=h.landing,trace=landing?.rows;
+  const landed=trace?.[Math.round(u*(trace.length-1))];
   const win=h.win?0:1,top=pair[win],dir=win?-1:1,hit=p.hit??2;
   const mode=win?h.j:h.i,special=mode===5;
   const release=ease(t,.732,1),launch=ease(t,hit*.86,.94);
@@ -35,29 +39,32 @@ const wrestle15=(()=>{
    const success=n===win,fall=success?0:finish;
    const exit=ringout&&!success,land=exit?dir*(5.24+.33*r):g.pos*.0145-s*(front*r+.363);
    const back=exit?finish:release;
-   const rot=fall*PI*(p.stats[n].peak>.22?1.41:.79);
+   const recover=!success&&landed&&ticks>=944;
+   const rot=recover?landed[0]:fall*PI*(p.stats[n].peak>.22?1.41:.79);
+   const flail=recover&&!exit?sat(abs(rot)*1.6+landed[1]*4+landed[2]):0;
+   const drain=recover?landed[1]+.074*abs(sin(rot)):.56*sin(PI*fall)-1.39*ease(fall,.68,1);
    const victory=g.over&&g.won===!n?ease(t,.748,1):0;
    node.position.set(mix(x+g.prev*.0145,land,back),
-    mix(y,.386*r,back)+.56*sin(PI*fall)-1.39*ease(fall,.68,1)+.07*victory,
-    sideways*(1-back)+.38*fall);
+    mix(y,.386*r,back)+drain+.07*victory,
+    sideways*(1-back)+.38*fall+.176*sin(rot)*flail);
    node.rotation.set(pitch*(1-back)+.33*sin(PI*fall)+.104*victory,
-    -s*PI/2+yaw*(1-back)+.41*fall,roll*(1-back)-s*rot,'YXZ');
+    -s*PI/2+yaw*(1-back)+.41*fall,roll*(1-back)+(recover?rot:-s*rot),'YXZ');
    node.updateMatrixWorld(true);
    const m=node.matrixWorld.elements;
    const floor=(x,z)=>max(-.76,min(-.145,-(m[13]+m[1]*x+m[9]*z)/max(.2,m[5])));
-   const phase=(t*4.1+.5*n)%1;
+   const phase=(t*4.1+.5*n+(recover?u*3:0))%1;
    body.update(z,'walk',phase,false);
    body.head.rotation.set(mix(neck,.17*victory,back),bend*(1-back),0);
    for(const [jaw,k] of body.jaws)jaw.rotation.y=-k*mix(gape,.085+.12*victory,back);
-   const targets=back<(exit?.15:1)?contact16.targets(row[n])(s,r):undefined;
+   const targets=flail<.12&&back<(exit?.15:1)?contact16.targets(row[n])(s,r):undefined;
    if(targets&&back)for(let j=0;j<6;j++){
     const f=limbs14.stance(pair[n].b.sp,body.width,j<3?-1:1,j%3),a=targets[j];
     a.x=mix(a.x,f.x,back);a.z=mix(a.z,f.z,back);a.y=mix(a.y,floor(a.x,a.z),back)
    }
    const lift=sat((y-.386*r)*1.35)*(1-back);
-   flight=max(flight,lift);
+   flight=max(flight,lift,.54*flail);
    legs.update(z,'walk',phase,false,floor,.32+drive*.48,fall*.47,
-    {brace:brace*(1-back),drive,air:max(fall,lift,air*(1-back)),dodge:abs(sideways),targets})
+    {brace:brace*(1-back),drive,air:max(flail,fall,lift,air*(1-back)),dodge:abs(sideways),targets})
   }
   return {mid,z,t,dir,active,engage,flash,flight,launch,push,win,held:0,special,hit,site,finish,
    airPower:sat(max(...p.stats.map(v=>v.peak))*1.4),jolt,smoke:special&&top.type==='mist',

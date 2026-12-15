@@ -329,6 +329,42 @@
     ]
   },
   {
+    "id": "scarab",
+    "title": "犀金龟与有角花金龟",
+    "group": "饲育室与观察",
+    "folder": "src/scarab",
+    "description": "头胸角分布、甲壳轮廓与色斑。",
+    "related": [
+      "chitin",
+      "species",
+      "limbs"
+    ]
+  },
+  {
+    "id": "lucanid",
+    "title": "锹甲体形与颚齿",
+    "group": "饲育室与观察",
+    "folder": "src/lucanid",
+    "description": "各物种的颚弧、齿位和前胸轮廓。",
+    "related": [
+      "chitin",
+      "species",
+      "limbs"
+    ]
+  },
+  {
+    "id": "coleoptera",
+    "title": "花金龟与其他甲虫",
+    "group": "饲育室与观察",
+    "folder": "src/coleoptera",
+    "description": "斑纹、特化体节、甲面与眼部差异。",
+    "related": [
+      "chitin",
+      "species",
+      "limbs"
+    ]
+  },
+  {
     "id": "chitin",
     "title": "三维鞘翅与头胸",
     "group": "饲育室与观察",
@@ -337,6 +373,9 @@
     "related": [
       "species",
       "pedigree",
+      "scarab",
+      "lucanid",
+      "coleoptera",
       "limbs",
       "horn"
     ]

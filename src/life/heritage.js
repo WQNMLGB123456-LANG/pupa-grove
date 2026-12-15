@@ -16,6 +16,7 @@ const heritage=(()=>{
  }
  function migrate(s){
   for(const b of s.list){
+   if(b.scars17!==undefined){const marks=chitin14.marks(b);if(adult(b)&&marks.length)b.scars17=marks;else delete b.scars17}
    if(!adult(b)){delete b.life8;delete b.burst8;delete b.alert8;continue}
    if(!stamp(b)||b.life8<=b.age||b.life8*2%1)delete b.life8;
    start(b,true);b.alert8=b.alert8===true;b.burst8=b.burst8===true

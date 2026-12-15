@@ -155,7 +155,55 @@ const optics14=(()=>{
     m.rotation.x=-PI/2;set.add(m);rings.push(m)
    }
   }
-  return p=>{
+  // Reuse the digging instancer for short, foot-driven bursts. Positions
+  // stay in the landscape when the animal turns or moves on to the next step.
+  const chips=[];
+  let cursor=0,last=-1,serial=0;
+  if(!water){
+   fx.name='脚边木屑与土粒';fx.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   for(let i=0;i<30;i++)chips.push({born:-1,origin:new T.Vector3()})
+  }
+  function footsteps(p,sense,low){
+   if(p.clock<last||!sense){
+    for(const a of chips)a.born=-1;
+    last=-1
+   }
+   const wood=p.branch||p.cave;
+   if(sense&&p.clock!==last&&sense.landed&&!p.buried){
+    for(let i=0;i<6;i++){
+     if(!(sense.landed&(1<<i)))continue;
+     const foot=sense.feet[i],dx=foot.x-p.position.x,dz=foot.z-p.position.z;
+     const count=wood&&!low?3:1;
+     for(let j=0;j<count;j++){
+      const a=chips[cursor++%chips.length],k=serial++;
+      a.origin.copy(foot);a.born=p.clock;a.size=(wood?.75:.47)*(.72+.81*rand(k+73))*p.scale;
+      const scatter=.34+.43*rand(k);
+      a.vx=dx*scatter-.38*p.fwd.x+.55*(rand(k+997)-.5);
+      a.vz=dz*scatter-.38*p.fwd.z+.55*(rand(k+651)-.5);
+      a.vy=(wood?1.27:.72)+.62*rand(k+244);
+      a.duration=a.vy/5.86+(p.branch?.28:0)
+     }
+    }
+   }
+   last=p.clock;
+   let n=0;
+   for(const a of chips){
+    const t=p.clock-a.born;
+    if(a.born<0||t<0||t>=a.duration)continue;
+    obj.position.copy(a.origin);
+    obj.position.x+=a.vx*t;obj.position.z+=a.vz*t;
+    obj.position.y+=.016+t*(a.vy-5.86*t);
+    const s=a.size*min(1,5*(1-t/a.duration));
+    obj.scale.set(s*1.36,s*.51,s*.82);
+    obj.rotation.set(a.vx*6+t*8,a.vz*4-t*12,t*17);
+    obj.updateMatrix();fx.setMatrixAt(n++,obj.matrix)
+   }
+   fx.visible=n>0;fx.count=n;
+   if(n)fx.instanceMatrix.needsUpdate=true
+  }
+  return (p,sense,low=false)=>{
+   if(!water&&!p.earth){footsteps(p,sense,low);return}
+   fx.count=count;
    fx.visible=!!(p.earth||water);if(!fx.visible)return;
    for(let i=0;i<count;i++){
     if(water){

@@ -12,8 +12,9 @@ const contact16=(()=>{
   ['菌毯 · 缓冲强',1.09,.77,3.75],['细沙 · 阻力大',.91,.62,4.3]
  ];
  const stances=[['直推','压低前胸，稳住中线'],['挑举','沉头切入，借后足上挑'],['侧拧','错开中线，扭身挣脱']];
+ const followups=[['续推','稳住中线，借后足再推'],['再挑','压低头部，再向上撬'],['脱扣','偏转身位，挣脱夹持']];
  const horns=new Set(['rhino','herc','granti','elephant','atlas','trident','goliath','fork']);
- const jaws={rain:.529,flat:.5,saw:.748,metal:1.014,giraffe:.96,miyama:.631,elk:.765,gold:.348};
+ const jaws=lucanid17.lengths;
  function scale(b){
   return clip(.95*(attack11.form(b)[1]/359)*(b.mm/spec(b).base[+(b.sex==='F')])**.31,.69,1.068)
  }
@@ -30,7 +31,7 @@ const contact16=(()=>{
    for(const side of [-1,1])add(u,y,side*max(.04,w-r),r,u>.7?'head':'shell');
    add(u,y,0,r,u>.7?'head':'shell')
   }
-  if(armed){
+  if(armed&&!lucanid17.contact?.(b,front,m,add)){
    const L=front-1+.057,arc=sp==='rain'?.091:['saw','elk'].includes(sp)?.145:stag?.063:.025;
    const tip=sp==='rain'?.147:sp==='metal'?.108:.044;
    for(const side of [-1,1]){
@@ -38,31 +39,33 @@ const contact16=(()=>{
      add(.947+L*k,h,side*(w>=0?arc*w+m.hw*.581:w===-1?m.hw*.28:.009),r,'jaw',side)
     }
    }
-  }else add(1.014,-.034,0,.072,'head');
+  }else if(!armed)add(1.014,-.034,0,.072,'head');
   if(fork){
-   function tine(u,h,w,r){add(.87+(u-.87)*(1+.104*D),.117+(h-.117)*(1+.061*D),w,r,'horn')}
+   function tine(u,h,w,r){
+    const bell=(x,a,d)=>Math.exp(-(((x-a)/d)**2));
+    h+=.125*bell(u,1.56,.287)-.061*bell(u,1.927,.112);w*=1.27;
+    add(.87+(u-.87)*(1+.104*D),.117+(h-.117)*(1+.061*D),w,r,'horn')}
    for(const [u,h,r] of [[.98,.34,.12],[1.14,.42,.1],[1.30,.47,.086],[1.46,.54,.083],[1.62,.64,.095]])tine(u,h,0,r);
    for(const s of [-1,1]){
     tine(1.72,.73,.11*s,.076);tine(1.82,.79,.14*s,.065);
     tine(1.90,.848,.08*s,.042);tine(1.86,.83,.24*s,.037);
-    add(.93,.68,s*.072,.064,'chest')
+    add(.93,.713,s*.072,.056,'chest')
    }
    front=.87+(1.911-.87)*(1+.104*D)
   }else if(horn){
-   const small=sp==='goliath'||sp==='fork',L=small?.461:pincer?.729:sp==='elephant'?.672:.604;
+   if(sp!=='herc'){
+    front=scarab17.contact(sp,D,add);
+    return {m,parts,front,horn,stag,armed,fork,pincer}
+   }
+   const L=.729;
    const u=k=>1+k*(1+.153*D);
-   front=u(pincer?.987:L);
+   front=u(.987);
    for(let n=0;n<7;n++){
     const v=n/6;
-    add(u(L*v),pincer?.081+.136*v**4:.084+(small?.203:.271)*v,0,.093-.049*v,'horn')
+    add(u(L*v),.081+.136*v**4,0,.093-.049*v,'horn')
    }
-   if(pincer){
-    for(const [k,y,r] of [[.08,.439,.098],[.24,.432,.086],[.41,.413,.078],[.57,.391,.069],[.71,.34,.061],[.83,.292,.055],[.94,.211,.042],[.98,.17,.029]])
+   for(const [k,y,r] of [[.08,.439,.098],[.24,.432,.086],[.41,.413,.078],[.57,.391,.069],[.71,.34,.061],[.83,.292,.055],[.94,.211,.042],[.98,.17,.029]])
      add(u(k),y,0,r,'chest')
-   }else if(!small)for(const s of [-1,1]){
-    const L=sp==='elephant'?.094:.502;
-    for(let n=0;n<=4;n++)add(u(L*n/4),.338-.016*n,s*(.3-.028*n),.076-.012*n,'chest')
-   }
   }
   return {m,parts,front,horn,stag,armed,fork,pincer}
  }
@@ -151,8 +154,24 @@ const contact16=(()=>{
    case 'sun':case 'diver':
     lean+=.125*(press-low);sway+=.13*sin(28*t)*dash;break
   }
+  // The command starts after the observed contact. The prefix of the
+  // replay is identical for every response, including the unassisted one.
+  const follow=a.follow,drive=pulse(time,.036,.128,.235,.378),reload=pulse(time,.036,.1,.116,.194);
+  const kick=pulse(time,.121,.201,.254,.38);
+  let push=0,liftFeet=0;
+  if(follow===0){
+   a.brace=clip(a.brace+.49*drive);a.neck-=.092*drive;lean-=.072*drive;
+   push=11*power*drive;wantYaw*=1-.67*drive
+  }else if(follow===1){
+   a.brace=clip(a.brace+.48*reload-.23*kick);
+   a.neck+=(a.horn?.32:.223)*(kick-reload);lean+=.28*kick-.17*reload;
+   liftFeet=.143*kick;push=(8*kick-10*reload)*power
+  }else if(follow===2){
+   a.bend-=.365*side*drive;wantYaw-=.62*side*drive;desiredZ+=.382*side*drive;
+   a.gape+=.23*drive;push=8*kick-14*reload;sway-=.31*side*drive
+  }
   const pull=atk&&sp==='saw'?pulse(time,.088,.163,.197,.254):0;
-  const speed=a.vx*s,accel=clip((motor-speed)*(14*gate+4.4*(1-gate))+press*effort*25-36*pull,-29,41);
+  const speed=a.vx*s,accel=clip((motor-speed)*(14*gate+4.4*(1-gate))+press*effort*25-36*pull+push,-29,41);
   const lateral=clip((desiredZ-s*a.z)*99-11*s*a.vz,-18,18);
   const steer=clip((wantYaw-a.yaw)*84-9*a.wy,-32,32);
   const [,mu,kinetic,drag]=grounds[ground];
@@ -163,7 +182,7 @@ const contact16=(()=>{
    const foot=limbs14.stance(sp,a.m.width,f.side,f.n,a.brace);
    const w=foot.x*r,u=-foot.z*r;
    const x=a.x+a.U[0]*u+a.W[0]*w,z=a.z+a.U[2]*u+a.W[2]*w;
-   const leg=(.386-.078*a.brace+(lift?.126:.016)*thrust)*r;
+   const leg=(.386-.078*a.brace+(lift?.126:.016)*thrust+liftFeet)*r;
    const y=a.y-leg+(a.U[1]-lean)*u*.72+(a.W[1]-sway)*w*.71;
    const vz=a.vy+a.wz*(x-a.x)-a.wx*(z-a.z);
    const load=clip(G-480*y/r-9.7*vz,0,3.7*G)*mass/6;
@@ -218,7 +237,26 @@ const contact16=(()=>{
   a.wx=v(a.wx,a.tx,a.ix,6);a.wy=v(a.wy,a.ty,a.iy,4);a.wz=v(a.wz,a.tz,a.iz,6);
   a.roll=clip(a.roll-a.s*a.wx*dt,-1.03,1.03);
   a.pitch=clip(a.pitch+a.s*a.wz*dt,-.79,1.12);a.yaw=clip(a.yaw+a.wy*dt,-.89,.89);
+  if(abs(a.roll)>.23||abs(a.pitch)>.34||a.y>.51*a.r){
+   const turn=abs(a.wx)+.62*abs(a.wz);
+   if(turn>(a.spin?.power||0))a.spin={power:turn,roll:-a.s*a.wx,pitch:a.s*a.wz}
+  }
   a.peak=max(a.peak,a.y-.386*a.r);a.tilt=max(a.tilt,abs(a.pitch),abs(a.roll))
+ }
+ // Reverse the head and jaw rotations so a scuff stays on the same
+ // surface after the beetle opens its mandibles or lifts its head.
+ function scuff(a,p,x,y,z){
+  let {x:w,y:h,z:v}=local(a,x,y,z);
+  if(p.part!=='shell'&&p.part!=='chest'){
+   const cn=cos(a.neck),sn=sin(a.neck),cb=cos(a.bend),sb=sin(a.bend);
+   const u=-v-.66,f=u*cn+(h-.012)*sn;
+   h=.012+(h-.012)*cn-u*sn;v=-.66-f*cb+w*sb;w=w*cb+f*sb;
+   if(p.jaw){
+    const cx=p.jaw*.581*a.m.hw,dx=w-cx,dz=-v-.947,c=cos(a.gape),s=p.jaw*sin(a.gape);
+    w=cx+dx*c-dz*s;v=-.947-dz*c-dx*s
+   }
+  }
+  return {x:w,y:h,z:v,part:p.part}
  }
  function collide(a,b,t,out){
   // Resolve the deepest overlap on each side of the contact manifold.
@@ -248,6 +286,7 @@ const contact16=(()=>{
    apply(x,y,z,fx,fy,fz);
    if(out.hit===null){out.hit=t;out.site={x,y,z};out.parts=[p.part,q.part];out.origin=[a.x,b.x]}
    out.depth=max(out.depth,overlap);out.impulse+=normal*dt;
+   if(normal>out.high)out.strike=[scuff(a,p,x,y,z),scuff(b,q,x,y,z)];
    out.high=max(out.high,normal);out.vertical+=fy*dt;
    if(!out.lock&&!out.broken&&t<.6){
     for(const [m,l,r] of [[a,p,q],[b,q,p]]){
@@ -268,7 +307,7 @@ const contact16=(()=>{
    const fx=min(0,305*dx+7*(p.vx-q.vx)),fy=337*dy+7*(p.vy-q.vy),fz=292*dz+6*(p.vz-q.vz);
    const load=hypot(fx,fy,fz),limit=(under?82:65)*clip(.6+captor.score*.007,.75,1.55);
    const shear=abs(held.yaw-captor.yaw)+abs(dz)*3;
-   if(t-grip.t>.048&&(load>limit||shear>(held.stance===2?.36:.82))||t-grip.t>.334||t>.69){
+   if(t-grip.t>.048&&(load>limit||shear>(held.follow===2&&t-out.hit>.036?.24:held.stance===2?.36:.82)||captor.follow===2&&t-out.hit>.096)||t-grip.t>.334||t>.69){
     out.broken=t;out.escape=t-grip.t<.327&&t<.69;out.lock=null
    }else {
     const f=min(1,limit/max(.01,load));apply((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2,f*fx,f*fy,f*fz)
@@ -278,9 +317,10 @@ const contact16=(()=>{
  function pose(a){
   return [a.x,a.y,a.z,a.pitch,a.yaw,a.roll,a.neck,a.bend,a.gape,a.brace,a.drive,a.air,...a.feet.flatMap(f=>[f.x,f.y,f.z])]
  }
- function solve({a,b,i,j,left,right,k=i,l=j,venue=0,stance=auto(a,i,k),rival=auto(b,j,l),aim=0}){
+ function solve({a,b,i,j,left,right,k=i,l=j,venue=0,stance=auto(a,i,k),rival=auto(b,j,l),aim=0,follow=-1}){
   const A=body(a,1,i,k,left,stance,aim),B=body(b,-1,j,l,right,rival,0);
-  const out={frames:[],hit:null,high:0,depth:0,impulse:0,vertical:0,stance,rival,venue,lock:null};
+  A.follow=follow;
+  const out={frames:[],follow,hit:null,high:0,depth:0,impulse:0,vertical:0,stance,rival,venue,lock:null};
   for(let n=0;n<=192;n++){
    const t=n*dt;
    step(A,t,venue,out.hit);step(B,t,venue,out.hit);
@@ -288,7 +328,7 @@ const contact16=(()=>{
    if(n%3===0)out.frames.push([pose(A),pose(B)]);
    integrate(A);integrate(B)
   }
-  const stats=m=>({peak:m.peak,tilt:m.tilt,slip:m.slide,mass:m.mass});
+  const stats=m=>({peak:m.peak,tilt:m.tilt,slip:m.slide,mass:m.mass,spin:m.spin});
   out.stats=[stats(A),stats(B)];
   const travel=out.hit===null?0:(A.x+B.x-out.origin[0]-out.origin[1])*.5;
   const unseat=m=>min(1,m.peak*1.21+m.tilt*.51);
@@ -297,7 +337,7 @@ const contact16=(()=>{
   out.travel=travel;
   // A perfectly mirrored bout cannot grant a side bonus. With equally deep
   // contacts at both jaw tips the manifold may pick either tip first.
-  const mirrored=left===right&&i===j&&k===l&&stance===rival&&!aim&&a.sp===b.sp&&a.sex===b.sex&&
+  const mirrored=follow===-1&&left===right&&i===j&&k===l&&stance===rival&&!aim&&a.sp===b.sp&&a.sex===b.sex&&
    A.r===B.r&&A.m.width===B.m.width&&A.front===B.front;
   out.edge=out.hit===null||mirrored?0:Math.round(clip(21*travel+16*(unseat(B)-unseat(A))+6*(B.slide-A.slide),-23,23));
   out.margin=left-right+out.edge;
@@ -316,6 +356,46 @@ const contact16=(()=>{
    return Array.from({length:6},(_,j)=>local(a,...row.slice(12+3*j,15+3*j)))
   }
  }
+ // After the scored contact, continue the loser's motion against the
+ // substrate. Cache a short landing trace, including the feet's righting
+ // torque. It is purely visual and cannot score another push.
+ function landing(p,loser,exit){
+  const start=p.frames[59][loser],prev=p.frames[58][loser];
+  const stat=p.stats[loser],spin=stat.spin||{power:0,roll:0,pitch:0};
+  const [,grip,slide,drag]=grounds[p.venue];
+  const sign=Math.sign(spin.roll||start[5]||spin.pitch||1);
+  const overturn=stat.tilt>.53&&stat.peak+.046*spin.power>.425;
+  if(!overturn&&!exit&&stat.peak<.16&&stat.tilt<.39)return null;
+  const duration=exit?.48:overturn?.86+.16/grip:.4+.035/grip;
+  const count=Math.ceil(duration/dt),rows=[];
+  const speed=clip(spin.power*.65+stat.peak*3,0,8);
+  let rotation=0,omega=sign*speed,dy=0,vy=clip((start[1]-prev[1])*80,-2,3.5);
+  let bounce=0;
+  for(let j=0;j<=count;j++){
+   const u=j/count,time=duration*u;
+   const end=ease(u,.81,1);
+   rows.push([rotation*(1-end),dy*(1-end),bounce*(1-end)]);
+   // At a rim exit there is no support reaction. In the ring the shell
+   // springs once on hard surfaces, sinking into loose substrate.
+   if(exit){
+    const lip=clip((time-.147)/.33);
+    rows[j]=[sign*(1.9+speed*.425)*(1-Math.exp(-1.91*u)),(.18+stat.peak*.31)*Math.sin(Math.PI*u)-1.51*lip*lip,0]
+   }else{
+    if(j===0)vy=max(vy,overturn?1.64+.16*speed:.79+.08*speed);
+    vy-=G*dt;dy+=vy*dt;
+    if(dy<0){
+     dy=0;
+     vy=vy<-.39?-vy*clip(.395-.065*drag,.06,.38):0;
+     bounce=max(bounce,vy)
+    }
+    bounce*=1-8*dt;
+    const inverted=overturn?sign*Math.PI*ease(u,0,.35)*(1-ease(u,.43,.84)):0;
+    const torque=clip((inverted-rotation)*204-omega*(14+2*slide),-92,92);
+    omega+=torque*dt;rotation+=omega*dt;
+   }
+  }
+  return {overturn,exit,duration,rows}
+ }
  function label(p){
   if(p.hit===null)return '错身避开';
   const tip=p.stats.some(a=>a.peak>.22||a.tilt>.57);
@@ -328,5 +408,5 @@ const contact16=(()=>{
   if(abs(p.site.z)>.155)return '偏心碰撞';
   return '正面相抵'
  }
- return {solve,scale,shape,auto,grounds,stances,read,targets,label}
+ return {solve,landing,followups,scale,shape,auto,grounds,stances,read,targets,label}
 })();

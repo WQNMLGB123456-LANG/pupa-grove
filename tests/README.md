@@ -25,6 +25,7 @@ node tests/morph15.cjs
 node tests/sumo3d.cjs
 node tests/contact16.cjs
 node tests/home16.cjs
+node tests/atlas17.cjs
 ```
 
 每组检查成功会输出 `PASS`。失败时脚本打印出错位置并以非零状态退出。测试不写入仓库文件。
@@ -33,6 +34,7 @@ node tests/home16.cjs
 
 | 可选环境变量 | 用途 |
 | --- | --- |
+| `V16_GAME` | 让 `life.cjs` 检查 v16 存档迁移，供 `tools/atlas.cjs old` 生成原版对照图。 |
 | `V15_GAME` | 让 `life.cjs` 从 v15 网页导出含观察和子代的进度，检查导入和重载。 |
 | `V14_GAME` | 给 `life.cjs` 提供 v14 网页，验证同一套旧档数据导出、导入及重载。 |
 | `V13_GAME` | 给 `life.cjs` 提供 v13 网页，检查观察、相伴日、培育目标与真实子代的导出、导入和重载。 |
@@ -56,6 +58,7 @@ node tests/morph15.cjs
 node tests/sumo3d.cjs
 node tests/contact16.cjs
 node tests/home16.cjs
+node tests/atlas17.cjs
 ```
 
 ## 检查内容
@@ -85,3 +88,17 @@ node tests/home16.cjs
 冒烟测试最后检查训练是否改变虫币、容量或甲虫状态，并检查页面未捕获的脚本异常。此测试覆盖桌面 Chromium 和窄屏布局，鸿蒙真机操作、画面质感、长期平衡和安装流程需要另外验证。
 
 调整开局配置、扩建价格、游戏按键或界面命名后，请同步检查对应函数里的预期值。训练使用真实时间，运行期间请勿挂起计算机。
+
+## 甲虫图鉴
+
+`node tests/atlas17.cjs` 检查三种接触变招的轨迹、翻身回正和跌出场地，核对个体擦痕是否落到模型表面、重开是否取消结算、触屏操作和重载是否只记录一次。`contact16.cjs` 另测 312 组不同物种、性别与场地的交锋。
+
+要重做离线图册，先构建当前页面，把环境变量 `V16_GAME` 指向 v16 的离线 HTML，在能运行 WebGL 的 Chromium 上依次执行以下命令。
+
+```sh
+node tools/atlas.cjs old
+node tools/atlas.cjs new
+node tools/gallery.cjs
+```
+
+两次采图使用相同的成年样本、光照和相机方向，并按轮廓调整距离。旧版取雄虫斜视，新版另取雄虫背、侧面和雌虫斜视，共 130 张。图册从三份形态核对文档读取逐种说明，输出到 dist。馆藏和论文图片不参与构建。

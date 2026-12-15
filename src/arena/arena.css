@@ -35,3 +35,16 @@
 #modalbody #stance16 button[aria-pressed=true]{background:linear-gradient(130deg,#f8df99,#d7b36c);border-color:#f4d890;color:#292511}
 #modalbody #stance16 button:hover{border-color:#d7b36c}
 @media(max-width:580px){.drive16{font-size:11px;gap:5px 8px}#modalbody #stance16 button{padding:4px 9px}}
+
+#clinch17:not([hidden]){display:grid;grid-template-columns:1.28fr repeat(3,1fr);gap:6px;padding:7px;background:linear-gradient(105deg,#30291d,#112322);border:1px solid #b99655;border-radius:9px;box-shadow:inset 0 1px #fff2}
+#clinch17 div{align-self:center;padding:0 7px;overflow:hidden}
+#clinch17 b{display:block;font-size:14px;color:#f6db96}
+#clinch17 small{display:block;color:#bccec7;font-size:11px;line-height:1.6}
+#clinch17 button{padding:7px 4px;min-height:46px;white-space:normal;background:#111d1d;border-color:#766444;touch-action:manipulation}
+#clinch17 button:hover,#clinch17 button:focus{background:#3c3b27;border-color:#f2d68d}
+#clock17{display:block;width:100%;height:3px;margin-top:4px;transform-origin:left;background:#f1c674}
+@media(max-width:720px){
+ #clinch17:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px}
+ #clinch17 div{grid-column:1/-1}#clinch17 div b,#clinch17 div small{display:inline;font-size:11px;margin-right:7px}
+ #clinch17 button b{font-size:13px}#clinch17 button small{font-size:10px;line-height:1.28;margin:3px auto 0;max-width:7em}
+}

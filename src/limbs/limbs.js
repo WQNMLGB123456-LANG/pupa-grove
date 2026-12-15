@@ -14,11 +14,11 @@ const limbs14=(()=>{
   return {x:side*(w+spread[n]+reach+braceWidth[n]*brace),z:fore[n]+(n-1)*(reach+.073*brace)}
  }
  const pigments={
-  rain:0x175754,rhino:0x503129,flat:0x302e37,bomb:0xce511a,herc:0x44372a,
-  goliath:0x462c26,saw:0x772d20,jewel:0x096450,atlas:0x403a2b,elephant:0x72421d,
-  granti:0x463c34,trident:0x7e441f,giraffe:0x382e34,elk:0x683521,metal:0x914422,
-  miyama:0x573a25,gold:0x917428,rose:0x19594c,sun:0x63371c,fork:0xa7511d,
-  bright:0x785227,lady:0x251c21,tiger:0x9a4e2b,rosalia:0x729bbb,diver:0x69351d,frog:0x076d97
+  rain:0x175754,rhino:0x503129,flat:0x302e37,bomb:0xb15b26,herc:0x44372a,
+  goliath:0x462c26,saw:0x772d20,jewel:0x096450,atlas:0x403a2b,elephant:0x32221b,
+  granti:0x463c34,trident:0x221917,giraffe:0x382e34,elk:0x683521,metal:0x914422,
+  miyama:0x573a25,gold:0x917428,rose:0x124337,sun:0x262123,fork:0x72371e,
+  bright:0x80522d,lady:0x1e1718,tiger:0x6a2a3a,rosalia:0x536681,diver:0x84491f,frog:0x13504f
  };
  function create(T,b,width,body){
   const w=width||.527,sp=b.sp,water=sp==='diver',frog=sp==='frog',lady=sp==='lady';
@@ -27,6 +27,7 @@ const limbs14=(()=>{
   const shovel=!stag&&!thread&&!lady&&sp!=='jewel';
   const rhinoceros=['rhino','atlas','herc','elephant','granti','trident','fork'].includes(sp);
   const stretch=extension(sp);
+  const foreSocket=typeof coleoptera17==='undefined'?1:(coleoptera17.profiles?.(b)?.foreSocket||1);
   const {wear=0,fresh=0}=body?.condition||{};
   const rainbow=sp==='rain',flat=sp==='flat',herc=sp==='herc';
   const root=rainbow?0x173b32:flat?0x231e20:0x352417;
@@ -43,7 +44,7 @@ const limbs14=(()=>{
   const blade=shell.clone().lerp(new T.Color(rainbow?0x449983:herc?0x1a1612:flat?0x1b1a21:0x20120e),.42);
   const sheen=shell.clone().lerp(new T.Color(rainbow?0x579b6d:flat?0x53535c:0x835336),.215);
   const toeTint=shell.clone().lerp(new T.Color(0x201a17),.32);
-  const scale=(thread?.79:lady?.83:shovel?1.12:1)*(.95+.095*w);
+  const scale=(quick?.68:thread?.79:lady?.72:shovel?1.12:1)*(.95+.095*w);
   const group=new T.Group(),feelers=new T.Group();
   group.name='limbs';feelers.name='antennae';
   const head=body&&body.head;
@@ -72,6 +73,7 @@ const limbs14=(()=>{
   // tibia widens towards the foot. Tarsi flare slightly at their distal joints.
   function batch(parent,name,count,n,rings,mat=chitin,keels=0){
    const v=[],colors=[],indices=[],uv=[];
+   const mottled=sp==='miyama'&&name==='Femora',ochre=mottled?new T.Color(0xd09242):null;
    for(let i=0;i<rings.length;i++){
     const [u,r,m,x=0,z=0]=rings[i];
     for(let j=0;j<n;j++){
@@ -84,7 +86,11 @@ const limbs14=(()=>{
      const c=m*(1+.22*raised+.47*keel);
      const bronze=rainbow?keel*.82:keel*.21;
      v.push(cos(a)*k+x,u,sin(a)*k+z);
-     colors.push(c*(1+bronze),c*(1+.15*bronze),c*(1-.39*bronze));
+     if(mottled){
+      // The ochre patch follows the cuticle, leaving both joints dark.
+      const f=smooth((u-.118)/.203)*(1-smooth((u-.603)/.196))*(.29+.71*sin(a)**2);
+      colors.push(c*mix(shell.r,ochre.r,f),c*mix(shell.g,ochre.g,f),c*mix(shell.b,ochre.b,f))
+     }else colors.push(c*(1+bronze),c*(1+.15*bronze),c*(1-.39*bronze));
      if(keels)uv.push((keels>.8?.658:.342)+.16*sin(a+.042),.194+.588*u);
      const p=i*n+j,q=i*n+(j+1)%n;
      if(i)indices.push(p-n,p,q-n,p,q,q-n)
@@ -138,7 +144,7 @@ const limbs14=(()=>{
   const frond=batch(group,'Pads and swimming blades',22,10,lens);
   const scape=batch(feelers,'Scape and flagellum',52,8,links);
   const fan=batch(feelers,'Antennal clubs',22,9,lens);
-  const hairs=batch(feelers,'Sensilla',48,4,chaff,fibers);
+  const hairs=batch(feelers,'Sensilla',long?120:48,4,chaff,fibers);
   // Construct the bone frame directly to avoid flipping the flat blades as
   // their tips pass behind the knee. Local Y is longitudinal, X is horizontal.
   const M=new T.Matrix4(),color=new T.Color();
@@ -200,7 +206,7 @@ const limbs14=(()=>{
    }
   }
   let tuck=0,prev;
-  function update(t=0,pose='rest',phase=0,held=false,ground,amount=1,carry,fight){
+  function update(t=0,pose='rest',phase=0,held=false,ground,amount=1,carry,fight,sense){
    const dt=prev===undefined?.5:min(.125,max(0,t-prev));prev=t;
    // The lift fraction stays responsive even with the habitat clock paused.
    tuck=carry??mix(tuck,+!!held,1-Math.exp(-dt*(held?13:10)));
@@ -227,7 +233,7 @@ const limbs14=(()=>{
      const floorY=target?floor(target.x,target.z):0;
      const contact=target?1-smooth((target.y-floorY)/.08):0;
      const pressure=contact*(.24+.49*brace+.27*drive);
-     const baseX=w*[.429,.474,.548][n],baseZ=[-.485,-.042,.285][n];
+     const baseX=w*[.429*foreSocket,.474,.548][n],baseZ=[-.485,-.042,.285][n];
      const anchor=v(side*baseX,[-.112,-.153,-.143][n],baseZ);
      const hip=v(side*(baseX+.122*scale),anchor.y-.035,baseZ+(n-1)*.055);
      const tremor=sin(t*3.65+side*2.36+n*1.65+seed);
@@ -272,7 +278,7 @@ const limbs14=(()=>{
      x=mix(x,w+(n===1?.18:.048)+.06*tremor*tuck,fold);
      z=mix(z,baseZ+(n-1)*.48+.058*tuck*tremor,fold)+travel*fold;
      x+=lift*(front?.07:-.046);
-     const reach=(front?.925:rear?.957:.873)+stretch+(w-.527)*.48+(rhinoceros?.038:0);
+     const reach=(front?.925:rear?.957:.873)+stretch+(w-.527)*.48+(rhinoceros?.038:0)+(thick?(b.sex==='M'?.293:.128):0);
      const length=(lady?.17:quick?.315:rhinoceros?.289:stag?.259:.242)*(1-fold*.28);
      angle+=lift*.24+fold*(front?-.57:.61);
      // As a planted leg approaches full extension, let the tarsus swivel
@@ -325,7 +331,7 @@ const limbs14=(()=>{
       // On curved bark a knee can come close to the substrate during a tuck.
       knee.y=max(knee.y,mix(floor(knee.x,knee.z),-.84,airborne)+.089)
      }
-     const r=(front&&shovel?.078:thick?.144:paddle?.083:rhinoceros?.071:.059)*scale;
+     const r=(front&&shovel?.078:thick?(b.sex==='M'?.204:.133):paddle?.083:rhinoceros?.071:.059)*scale;
      const w2=(front&&shovel?(herc?.101:.095):front&&stag?(flat?.072:.066):thick?.071:paddle?.077:rhinoceros?.065:.05)*scale;
      const axis=v(0,0,0).subVectors(ankle,knee).normalize();
      // Keep the toothed edge on the outside of the leg even when the knee
@@ -336,8 +342,15 @@ const limbs14=(()=>{
      // Slightly overlap the trochanter and socket instead of isolated balls.
      bone(hub,at(anchor,hip,-.14),at(anchor,hip,1.12),.083*scale,root,.076*scale);
      bone(hub,at(anchor,hip,.63),at(hip,knee,.175),r*.827,shade,r*.74);
-     bone(thigh,hip,knee,r,thick?0x077fc2:shell,femDepth);
+     bone(thigh,hip,knee,r,thick?0x165555:sp==='miyama'?0xffffff:shell,femDepth);
      comb(thighBristles,fem,side,r,femDepth,sp==='elephant'?1.56:.91);
+     if(thick){
+      // A recurved tooth sits under the femur, moving with the knee.
+      const edge=edgeNormal(fem,-side*.4,-1,.15);
+      const root=at(hip,knee,.715).addScaledVector(edge,.58*r);
+      const end=at(hip,knee,.91).addScaledVector(edge,1.29*r);
+      bone(spurs,root,end,.247*r,shade,.187*r)
+     }
      bone(hub,at(hip,knee,.923),at(knee,ankle,.073),min(r,w2)*.463,jointTint,r*.341);
      bone(shaft,knee,ankle,w2,blade,shinDepth,out);
      comb(shinBristles,axis,side,w2,shinDepth,scale);
@@ -423,6 +436,7 @@ const limbs14=(()=>{
       const reach=target?hook:(dir<0?.065:.072)*scale;
       const ex=prevPoint.x+tx*reach+tz*dir*width,ez=prevPoint.z+tz*reach-tx*dir*width;
       const tip=v(ex,target?target.y+dir*slope:height(ex,ez)+.001,ez);
+      if(sense&&dir===1)sense.feet[side<0?n:3+n].copy(tip);
       const axis=v(0,0,0).subVectors(tip,prevPoint).normalize();
       const crest=edgeNormal(axis,0,1,0);
       bone(claws,prevPoint,tip,.0188*scale,claw,.0118*scale,crest)
@@ -434,40 +448,46 @@ const limbs14=(()=>{
     const origin=v(side*hx,hy,hz),wave=t*(sniff?3.19:2.285)+side*1.26+seed;
     const flick=sin(wave)+.31*sin(wave*2.119+side);
     const inspect=fight ? .17+.22*air-.098*brace : sniff?.435:rest?.066:.18;
-    const foldBack=fold*.92+(dig?.45:swimming?.64:0)+.31*brace+.21*drive-.18*side*dodge;
-    const holdAway=.076*air*sin(t*15+side*.87);
+    // In the habitat each side folds at its own socket. Long flagella move
+    // through a smaller angle so they don't sweep through the abdomen.
+    const indexSide=side<0?0:1,brush=sense?sense.touch[indexSide]:0;
+    const foldBack=fold*.92+(dig?.45:swimming?.64:0)+.31*brace+.21*drive-.18*side*dodge+brush*(long?.246:.635);
+    const holdAway=.076*air*sin(t*15+side*.87)+brush*(lady?.04:.094);
     const aim=(long?.83:stag?1.26:thread?.62:1.09)+inspect*flick+.86*foldBack;
-    const L=(stag?.263:long?.254:lady?.106:rhinoceros?.204:.171)*(1-fold*.14);
+    const L=(stag?.263:long?.254:lady?.077:rhinoceros?.204:.171)*(1-fold*.14);
     const elbow=v(origin.x+side*L*sin(aim),origin.y+(.066+.045*cos(wave))*L*4+holdAway,origin.z-L*cos(aim));
     bone(fan,at(origin,elbow,-.102),at(origin,elbow,.215),.029,dark,.021);
     bone(scape,origin,elbow,long?.033:.024,shade);
     bone(fan,at(origin,elbow,.846),at(origin,elbow,1.064),long?.027:.021,jointTint,.018);
     let tip=elbow;
-    const count=long?10:thread?9:6;
+    const count=long||sp==='bomb'?10:thread?9:6;
     for(let i=0;i<count;i++){
      const k=(i+1)/count;
      const sweep=sin(wave-k*.89)*inspect;
-     const a=long?1.45+1.54*k+.25*sweep+.49*foldBack:
+     const a=long?1.796+1.418*k+.25*sweep+.49*foldBack:
       (stag?.01:thread?.52:.54)+sweep+sin(k*PI)*.16+1.57*foldBack;
-     const len=long?.207-.06*k:water?.041:quick?.077:thread?.065:lady?.021:stag?.038:rhinoceros?.035:.03;
+     const len=long?(.242-.063*k)*(b.sex==='M'?1.12:.82):water?.041:quick?.083:frog?.079:thread?.065:lady?.017:stag?.038:rhinoceros?.035:.03;
      const r=long?.021-.008*k:thread?.014-.006*k:.014+.004*k;
      const tip2=v(tip.x+side*sin(a)*len,tip.y+len*((long?.36:.2)*cos(k*PI)+.14*sin(wave-k*1.7)),tip.z-cos(a)*len);
      if(long){
       const band=at(tip,tip2,.68);
-      bone(scape,tip,band,r,0x93bbd4);
-      bone(scape,band,tip2,r*1.16,0x1d1c25);
+      bone(scape,tip,band,r,0x9ab2c8);
+      bone(scape,band,tip2,r*(i>=1&&i<=5?1.53:1.14),0x171621);
       // Dark tufts at the outer ends of the longhorn's proximal antennomeres.
-      if(i>=1&&i<=4)for(let j=0;j<6;j++){
-       const p=at(band,tip2,.21+j*.116),k=j*2.399+.63*i;
-       const tip=v(p.x+side*(.045*cos(a)*sin(k)+.029*sin(a)),p.y+.048*cos(k),p.z+.045*sin(a)*sin(k)-.029*cos(a));
-       bone(hairs,p,tip,.0068,0x2e2429)
+      if(i>=1&&i<=5)for(let j=0;j<12;j++){
+       const p=at(band,tip2,.075+j*.067),k=j*2.399+.63*i;
+       const w=(.064-.004*i)*(.76+.24*sin(j*.279));
+       const tip=v(p.x+side*(w*cos(a)*sin(k)+.035*sin(a)),p.y+w*cos(k),p.z+w*sin(a)*sin(k)-.035*cos(a));
+       bone(hairs,p,tip,.0076,0x211d27)
       }
-     }else bone(scape,tip,tip2,r,i%3===0?shade:shell);
+     }else bone(scape,tip,tip2,r,sp==='bomb'?(i===1||i===2?dark:shell):i%3===0?shade:shell);
+     if(sense&&i===2)sense.shaft[indexSide].copy(tip2);
      tip=tip2
     }
+    if(sense)sense.tips[indexSide].copy(tip);
     if(stag||shovel){
      const leaves=stag?4:3;
-     const fanOpen=(.21+.35*sniff+.095*sin(wave))*(1-fold*.86)*(1-.36*brace)*(1-.41*drive);
+     const fanOpen=(.21+.35*sniff+.095*sin(wave))*(1-fold*.86)*(1-.36*brace)*(1-.41*drive)*(1-.67*brush);
      for(let j=0;j<leaves;j++){
       const u=j/(leaves-1),length=(.112-.034*u)*(stag?1:rhinoceros?.956:.86);
       const a=v(tip.x+side*.019*j,tip.y+(u-.5)*.021,tip.z-.011*j);
@@ -480,8 +500,8 @@ const limbs14=(()=>{
        bone(hairs,h,v(h.x+side*.013,h.y+.011+.004*sin(i),h.z-.014),.0026,amber)
       }
      }
-    }else if(lady||sp==='jewel'){
-     bone(fan,tip,v(tip.x+side*.035,tip.y+.003,tip.z-.054),.027,shade)
+    }else if(lady){
+     bone(fan,tip,v(tip.x+side*.019,tip.y+.003,tip.z-.042),.019,shade)
     }
    }
    for(const mesh of batches){

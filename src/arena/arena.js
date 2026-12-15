@@ -105,14 +105,19 @@ function duelRingBuild(){
   let raw=stat(x.b)+bonus;
   return {k,entries,score:Math.round(Math.max(3,raw)*(.75+Math.random()*.5))};
  }
- function resolve(g,bonus){
+ function prepare(g,bonus){
   const {a,b,turn:n,choice:i,actual:j}=g;
   const l=evaluate(a,i,kind(b,j),bonus,-g.pos,n,g.venue,g.sky),r=evaluate(b,j,kind(a,i),rand(4)*4,g.pos,n,g.venue,g.sky);
-  const physics=contact16.solve({a:a.b,b:b.b,i,j,k:l.k,l:r.k,left:l.score,right:r.score,venue:g.venue,
-   stance:g.stance,aim:clamp((g.trial.flick?.report?.yaw||0)*Math.PI/180,-.6,.6)});
+  const params={a:a.b,b:b.b,i,j,k:l.k,l:r.k,left:l.score,right:r.score,venue:g.venue,
+   stance:g.stance,aim:clamp((g.trial.flick?.report?.yaw||0)*Math.PI/180,-.6,.6)};
+  return {params,l,r,physics:contact16.solve(params)}
+ }
+ function resolve(g,bonus,{l,r,physics}){
+  const {a,b,turn:n,choice:i,actual:j}=g;
   const win=physics.margin===0?Math.random()<.5:physics.margin>0;
   const [w,y,wm,ym,ws,ys,direction]=win?[a,b,i,j,l,r,1]:[b,a,j,i,r,l,-1];
   const extra=[];
+  if(physics.follow>=0)extra.push('接触后'+contact16.followups[physics.follow][0]);
   if(a.b.talent==='健壮'&&a.stam-bill(a,i)<100)l.entries.push('健壮回耐');
   if(b.b.talent==='健壮'&&b.stam-bill(b,j)<100)r.entries.push('健壮回耐');
   if(a.b.talent==='耐劳'&&bill(a,i)>0)l.entries.push('耐劳省力');
@@ -164,8 +169,11 @@ function duelRingBuild(){
   g.pos=clamp(g.prev+amount*direction,-100,100);
   const over=Math.abs(g.pos)===100||n>=g.limit;
   const won=g.pos===0?win:g.pos>0;
-  if(g.history[0]?.physics)delete g.history[0].physics.frames;
-  const last={physics,sky:g.sky,n,i,j,win,l,r,bonus,trial:g.trial.title,amount:Math.abs(g.pos-g.prev),extra};
+  if(g.history[0]?.physics){delete g.history[0].physics.frames;delete g.history[0].landing}
+  const landing=contact16.landing(physics,+win,Math.abs(g.pos)===100);
+  const duration=landing&&!reduceMotion?Math.round(.7375*1280+landing.duration*1000):1280;
+  if(landing?.overturn&&!landing.exit)extra.push((win?'对手':'我方')+'侧翻复位');
+  const last={physics,landing,duration,sky:g.sky,n,i,j,win,l,r,bonus,trial:g.trial.title,amount:Math.abs(g.pos-g.prev),extra};
   g.history.unshift(last);
   if(over){g.over=true;g.won=won}
   else g.turn++;
@@ -188,15 +196,47 @@ function duelRingBuild(){
  }
  function settle(t,tip){
   d.lastTrial=t;d.lock=true;
-  const h=resolve(d,t.points);
+  const plan=prepare(d,t.points),p=plan.physics;
+  if(reduceMotion||p.hit===null||p.hit>.64){commit(plan,tip);return}
+  const h={physics:p,i:d.choice,j:d.actual,win:true,l:plan.l,r:plan.r,notes:[[],[]],extra:[],amount:0};
+  const preview={...d,launch:0,prev:d.pos,history:[h]};
+  d.clash={plan,tip,preview,clock:0,stop:(p.hit+.02)*1280,stamp:performance.now()};
+  for(const el of $('duelControls').querySelectorAll('button'))el.disabled=true
+ }
+ function clinch(now){
+  const c=d.clash,p=c.plan.physics;
+  const delta=document.hidden?0:clamp(now-c.stamp,0,135);
+  c.stamp=now;
+  if(c.clock<c.stop){
+   c.clock=Math.min(c.stop,c.clock+delta);
+   if(c.clock<c.stop)return;
+   c.remaining=1750;
+   ringSound('impact',0);
+   const label={jaw:'大颚',horn:'头角',head:'头部',chest:'胸角',shell:'甲壳'};
+   $('clinch17').hidden=false;
+   $('contact17').textContent=label[p.parts[0]]+' 抵住对方'+label[p.parts[1]];
+   $('duelMsg').textContent='选择接触后的动作，或保持原招';
+  }else c.remaining-=delta;
+  $('clock17').style.transform='scaleX('+Math.max(0,c.remaining/1750)+')';
+  if(c.remaining<=0)follow(-1)
+ }
+ function follow(move){
+  const c=d?.clash;
+  if(!c||!live()||c.clock<c.stop||![-1,0,1,2].includes(move))return;
+  d.clash=null;$('clinch17').hidden=true;
+  if(move>=0)c.plan.physics=contact16.solve({...c.plan.params,follow:move});
+  commit(c.plan,c.tip,c.stop)
+ }
+ function commit(plan,tip,elapsed=0){
+  const h=resolve(d,d.lastTrial.points,plan);
   d.a.lastPush=d.pos-d.prev;d.b.lastPush=-d.a.lastPush;
   h.notes=[h.l,h.r].map((v,i)=>v.entries.filter(z=>z.startsWith((i?d.b:d.a).b.talent)));
   if(d.over){
     $('restartDuel').hidden=true;
     if(d.wild)d.result=d.wild.finish(d.won);
-    else {d.result=finishDuel(d.a.b,d.b.b,d.won,d.cup);render()}
+    else {d.result=finishDuel(d.a.b,d.b.b,d.won,d.cup,d.history);render()}
   }
-  d.launch=performance.now();d.impact=false;
+  d.launch=performance.now()-elapsed;d.impact=elapsed>0;
   $('duelEffects').innerHTML=[d.a,d.b].map((f,i)=>{
    const note=h.notes[i].join(' · '),v=i?h.r:h.l;
    return `<div class="burst ${note?'proc':''}" style="--rune:${runeTone(f.b.talent)[0]}"><b>${act(f,i?h.j:h.i)}　${v.score}</b>${note?`<strong>${ringRune(f.b.talent)}${esc(note)}</strong>`:v.entries.some(s=>s.startsWith('克制'))?'<span>克制 +15</span>':''}</div>`
@@ -252,6 +292,10 @@ function duelRingBuild(){
     <input id="seek16" aria-label="拖动回看本回合" type="range" min="0" max="1280" step="1">
     <button id="touch16" type="button">停在接触</button>
    </div>
+   <div id="clinch17" hidden>
+    <div><b id="contact17"></b><small>按 1 / 2 / 3 变招，超时沿用原招</small><i id="clock17"></i></div>
+    ${contact16.followups.map(([name,desc],i)=>`<button type="button" onclick="duelRing.follow(${i})"><b>${i+1}　${name}</b><small>${desc}</small></button>`).join('')}
+   </div>
    <div id="duelControls"></div>
    <div class="duelGuide"><details><summary>玩法与特性</summary><div id="duelRules"></div></details><details><summary>回合记录</summary><div id="duelLog"></div></details></div></div>`,'wide');
   $('dtitle').insertAdjacentHTML('afterend',`<div class="ringTools"><button id="restartDuel" onclick="duelRing.restart()" title="保留场地与对手，从第一回合重新开始">${icon('restart')}重开本场</button><button id="ringMute" onclick="duelRing.mute()">音效${S.audio?'开':'关'}</button></div>`);
@@ -259,8 +303,12 @@ function duelRingBuild(){
   const camera=sumo15.mount($('duelStage'),d,kind);
   function frame(now){
    if(!camera.connected||!live()){camera.stop();return}
+   if(d.clash){
+    clinch(now);camera.paint(now);d.painted=now;
+    frameId=requestAnimationFrame(frame);return
+   }
    if(d.lock&&now-d.launch>=1280*(d.history[0].physics.hit??2)&&!d.impact){d.impact=true;ringSound('impact',d.history[0].notes.flat().length)}
-   if(d.lock&&now-d.launch>1280){
+   if(d.lock&&now-d.launch>(d.history[0].duration||1280)){
      d.lock=false;if(!d.over)decide(d);else if(d.won)ringSound('victory');
      drawHud();$('duelEffects').innerHTML=''
    }
@@ -412,6 +460,9 @@ function duelRingBuild(){
  for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>dispatch('up',e));
  document.addEventListener('click',e=>{if(e.detail===0){if(e.target.closest('.palm11,#flickLaunch'))dispatch('down',e);else pressHit(e)}});
  document.addEventListener('keydown',e=>{
+   if(d?.clash&&!e.repeat&&!e.isComposing&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[123]$/.test(e.key)&&live()){
+    e.preventDefault();follow(Number(e.key)-1);return
+   }
    if(e.target.closest?.('#playback16')||!activeTrial()||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
    if(e.repeat&&/^(Arrow|Key[AWSD]|Space|Enter|NumpadEnter)/.test(e.code)){e.preventDefault();return}
    if(dispatch('down',e))return;
@@ -431,5 +482,5 @@ function duelRingBuild(){
    if(document.hidden){clearHeld();t.sleep=performance.now()}
    else if(t.sleep){const gap=performance.now()-t.sleep;t.start+=gap;if(t.until)t.until+=gap;t.sleep=0;t.shownAt=-Infinity}
  });
- return {open,hunt,pickAction,setStance,play,drill,mute,restart}
+ return {open,hunt,pickAction,setStance,follow,play,drill,mute,restart}
 }
