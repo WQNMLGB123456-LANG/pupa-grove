@@ -5,17 +5,17 @@ using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.Windows.Forms;
 using Microsoft.Win32;
-[assembly:AssemblyTitle("蛹 · 林间杯 v14 RC1")]
-[assembly:AssemblyDescription("v14-rc1 · 离线试玩版")]
+[assembly:AssemblyTitle("蛹 · 林间杯 v15 RC1")]
+[assembly:AssemblyDescription("v15-rc1 · 离线试玩版")]
 [assembly:AssemblyProduct("蛹 · 林间杯")]
-[assembly:AssemblyVersion("14.0.0.0")]
-[assembly:AssemblyFileVersion("14.0.0.0")]
-[assembly:AssemblyInformationalVersion("14.0.0-rc.1")]
+[assembly:AssemblyVersion("15.0.0.0")]
+[assembly:AssemblyFileVersion("15.0.0.0")]
+[assembly:AssemblyInformationalVersion("15.0.0-rc.1")]
 
 sealed class Home {
-    internal const string Title="蛹 · 林间杯 v14 RC1", Version="14.0.0-rc.1", LinkName="蛹·林间杯-v14-rc1.lnk";
-    internal const string Key=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\PupaGrove.ForestCup.RC14",
-        Marker="PupaGrove.ForestCup.RC14.9E40875919AA", App="PupaGrove.exe", Game="index.html", Readme="玩法说明.txt", Stamp="pupagrove.id";
+    internal const string Title="蛹 · 林间杯 v15 RC1", Version="15.0.0-rc.1", LinkName="蛹·林间杯-v15-rc1.lnk";
+    internal const string Key=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\PupaGrove.ForestCup.RC15",
+        Marker="PupaGrove.ForestCup.RC15.9E40875919AA", App="PupaGrove.exe", Game="index.html", Readme="玩法说明.txt", Stamp="pupagrove.id";
     internal static readonly string[] Files={Game,Readme,App,Stamp};
     internal readonly string Root,Start,Desktop;
     internal bool ProtectedRegistry;
@@ -24,7 +24,7 @@ sealed class Home {
         if(String.IsNullOrWhiteSpace(path)||!Path.IsPathRooted(path))throw new IOException("未找到当前用户的 Windows 文件夹。");
         return path;
     }
-    public Home():this(Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData),"Programs","PupaGrove-v14-rc1"), Folder(Environment.SpecialFolder.Programs),Folder(Environment.SpecialFolder.DesktopDirectory),true) {}
+    public Home():this(Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData),"Programs","PupaGrove-v15-rc1"), Folder(Environment.SpecialFolder.Programs),Folder(Environment.SpecialFolder.DesktopDirectory),true) {}
     internal Home(string root,string menu,string desktop,bool currentUser){
         Root=Path.GetFullPath(root);Start=Path.Combine(menu,LinkName);Desktop=Path.Combine(desktop,LinkName);ProtectedRegistry=currentUser;
     }

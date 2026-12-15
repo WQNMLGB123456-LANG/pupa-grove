@@ -11,9 +11,9 @@ const ecology13=(()=>{
   b.eco13=data
  }
  const plain={c:'BB',g:'GG',y:'YY',p:'NN',h:'NN',size:[1,1,1,1,1,1]};
- function specimen(sp,seed){
+ function specimen(sp){
   const i=Object.keys(SP).indexOf(sp),v=SP[sp];
-  return {id:30001+i,sp,stage:'adult',name:v.name,sex:'M',variant:i%7,jaw:6,genes:{...(seed?.genes||plain),veil13:'MMSS'},
+  return {id:30001+i,sp,stage:'adult',name:v.name,sex:'M',variant:i%7,jaw:6,genes:{...plain,size:[...plain.size],veil13:'MMSS'},
    parents:[],talent:'健壮',line:'',quirk:characters[i%characters.length],skill:0,mm:v.base[0],hum:Math.floor((v.wet[0]+v.wet[1])/2),food:73,energy:90,climate:0,age:8,born:0,notes:[]}
  }
  function open(id=0){

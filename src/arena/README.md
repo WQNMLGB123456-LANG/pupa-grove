@@ -9,7 +9,7 @@
 
 ## 关联功能
 
-[小游戏调度与训练](../../src/trials/) · [物种动作与招式观摩](../../src/attack/) · [战斗特性触发](../../src/abilities/) · [卡面战力评估](../../src/rating/)
+[小游戏调度与训练](../../src/trials/) · [物种动作与招式观摩](../../src/attack/) · [战斗特性触发](../../src/abilities/) · [卡面战力评估](../../src/rating/) · [三维相扑镜头](../../src/sumo/)
 
 ## 更新与测试
 
@@ -22,4 +22,4 @@ node tools/pack.cjs arena
 
 生成的独立分包在 `dist/packages/arena.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · 本地候选版 v14.0.0-rc.1
+[全部模块](../../docs/模块索引.md) · 本地候选版 v15.0.0-rc.1

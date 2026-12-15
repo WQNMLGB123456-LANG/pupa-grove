@@ -4,7 +4,7 @@ $dest = Join-Path $root 'dist'
 $game = Join-Path $dest '蛹·林间杯.html'
 $guide = Join-Path $root 'docs/试玩说明.txt'
 $stage = Join-Path $dest '.build/windows'
-$fileName = '蛹·林间杯-v14-rc1-Windows安装.exe'
+$fileName = '蛹·林间杯-v15-rc1-Windows安装.exe'
 
 foreach ($asset in @($game, $guide)) {
     if (!(Test-Path -LiteralPath $asset -PathType Leaf) -or (Get-Item -LiteralPath $asset).Length -eq 0) {
@@ -30,10 +30,12 @@ try {
 
     $payload = [ordered]@{ Game=$game; Guide=$guide; App=(Join-Path $stage 'PupaGrove.exe') }
     $digests = 'static class Digests {'
+    $installedBytes = 0L
     $embeds = @()
     $hashes = @{}
     foreach ($pair in $payload.GetEnumerator()) {
         $name = $pair.Key.ToLowerInvariant()
+        $installedBytes += (Get-Item -LiteralPath $pair.Value).Length
         $hashes[$name] = (Get-FileHash -LiteralPath $pair.Value -Algorithm SHA256).Hash
         $digests += 'internal const string '+$pair.Key+'="'+$hashes[$name]+'";'
         $f = [IO.File]::Create((Join-Path $stage "$name.gz"))
@@ -44,6 +46,7 @@ try {
         } finally { $zip.Dispose(); $f.Dispose() }
         $embeds += "/resource:$name.gz,$name"
     }
+    $digests += 'internal const int InstalledMB = '+[int][Math]::Ceiling($installedBytes/1000000.0)+';'
     [IO.File]::WriteAllText((Join-Path $stage 'Digests.cs'),$digests+'}')
     & $csc @flags @embeds "/out:$fileName" Shared.cs Setup.cs Beetle.cs Digests.cs
     if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
@@ -51,7 +54,7 @@ try {
     # Read and verify the embedded files without launching the installer.
     $out = Join-Path $stage $fileName
     $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($out))
-    if ($assembly.GetName().Version.ToString() -ne '14.0.0.0') { throw 'Wrong installer version' }
+    if ($assembly.GetName().Version.ToString() -ne '15.0.0.0') { throw 'Wrong installer version' }
     foreach ($name in $hashes.Keys) {
         $raw = $assembly.GetManifestResourceStream($name)
         $zip = [IO.Compression.GZipStream]::new($raw,[IO.Compression.CompressionMode]::Decompress)

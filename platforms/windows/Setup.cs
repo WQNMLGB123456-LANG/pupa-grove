@@ -80,7 +80,7 @@ class Banner : Panel {
         using(var title=new Font("Microsoft YaHei UI",33,FontStyle.Bold,GraphicsUnit.Pixel)){
             g.DrawString("九 站 巡 回 赛      /      WINDOWS",label,gold,27,21);
             g.DrawString("蛹 · 林间杯",title,ivory,24,47);
-            g.DrawString("离线试玩版     v14 RC1",label,ivory,27,105);
+            g.DrawString("离线试玩版     v15 RC1",label,ivory,27,105);
         }
         g.Restore(save);
     }
@@ -108,14 +108,14 @@ sealed class Setup : Form {
         top.Bounds=new Rectangle(26,164,522,28);top.Text=h.Valid?"更新或修复游戏":"为当前用户安装";
         top.Font=new Font(Font.FontFamily,12,FontStyle.Bold);
         hint.Bounds=new Rectangle(27,196,518,46);
-        hint.Text="使用本机 Edge 或 Chrome 运行，约需 23 MB 磁盘空间。\n全部游戏素材已内置，安装后可从开始菜单启动。";
+        hint.Text="使用本机 Edge 或 Chrome 运行，约需 "+Digests.InstalledMB+" MB 磁盘空间。\n全部游戏素材已内置，安装后可从开始菜单启动。";
         dest.Bounds=new Rectangle(29,245,511,30);dest.Text=h.Root;dest.ReadOnly=true;
         dest.BackColor=Color.FromArgb(242,242,223);dest.ForeColor=ForeColor;
         dest.BorderStyle=BorderStyle.FixedSingle;dest.Font=new Font("Segoe UI",10);
         dest.TabStop=false;
         desktop.Bounds=new Rectangle(28,279,509,29);desktop.Text="在桌面创建游戏快捷方式";desktop.Checked=!h.Valid||File.Exists(h.Desktop);
         info.Bounds=new Rectangle(26,318,517,48);info.ForeColor=Color.FromArgb(97,99,76);info.Font=new Font(Font.FontFamily,9);
-        info.Text="旧版进度可通过游戏右上角的齿轮菜单导出和导入。\n游戏会自动保存到本机浏览器，请在清理浏览器数据前导出存档。";
+        info.Text="本版独立安装。请在旧版设置中导出存档，再到新版导入。\n游戏会自动保存到本机浏览器，请在清理浏览器数据前导出存档。";
         progress.Bounds=new Rectangle(29,303,510,8);progress.Visible=false;progress.Style=ProgressBarStyle.Marquee;
         ok.Bounds=new Rectangle(376,375,164,41);cancel.Bounds=new Rectangle(267,375,98,41);
         ok.Text=h.Valid?"更新游戏":"安装游戏";cancel.Text="取消";

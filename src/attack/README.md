@@ -9,7 +9,7 @@
 
 ## 关联功能
 
-[战斗特效与音效](../../src/motion/) · [成虫结构与关节](../../src/adult/) · [甲壳与附肢材质](../../src/cuticle/) · [骰子与六个赛场](../../src/venues/)
+[战斗特效与音效](../../src/motion/) · [成虫结构与关节](../../src/adult/) · [甲壳与附肢材质](../../src/cuticle/) · [骰子与六个赛场](../../src/venues/) · [三维相扑镜头](../../src/sumo/) · [三维角力动作](../../src/wrestle/)
 
 ## 更新与测试
 
@@ -22,4 +22,4 @@ node tools/pack.cjs attack
 
 生成的独立分包在 `dist/packages/attack.zip`。改动交互后按[浏览器测试说明](../../tests/README.md)回归。
 
-[全部模块](../../docs/模块索引.md) · 本地候选版 v14.0.0-rc.1
+[全部模块](../../docs/模块索引.md) · 本地候选版 v15.0.0-rc.1

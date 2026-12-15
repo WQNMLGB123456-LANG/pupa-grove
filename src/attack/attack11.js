@@ -298,37 +298,37 @@ const attack11=(()=>{
   c.restore()
  }
  // Exhibition uses the fight renderer without mutating the roster or the season.
- function demo(sp='rhino',sex='M'){
+ function demo(sp='rhino',sex='M',venue=0){
   const pool=Object.keys(SP),index=pool.indexOf(sp);if(index<0)return;
   const beast=(key,gender,id)=>({...example(key,gender),id,mm:SP[key].base[Number(gender==='F')],energy:100,talent:'',jaw:7});
   const a=beast(sp,sex,1042),b=beast(sp==='rhino'?'flat':'rhino','M',1043);
-  const g={a:{b:a},b:{b},trial:{mode:0},demo:true,venue:index%6,pos:37,prev:0,history:[{i:5,j:0,win:true,bonus:14,notes:[[],[]]}],launch:0,lock:true};
+  const g={a:{b:a},b:{b},trial:{mode:0},demo:true,venue,pos:37,prev:0,history:[{i:5,j:0,win:true,bonus:14,notes:[[],[]]}],launch:0,lock:true};
 
   modal('相扑 · 招式观摩',`<section class="showMoves11">
    <div class="see11"><button aria-label="上一个品种" id="prevSp11">${icon('left')}</button>
     <select id="seeSp11" aria-label="切换品种">${pool.map((k,n)=>`<option value="${k}" ${sp===k?'selected':''}>${pad(n+1)}　${SP[k].name}</option>`).join('')}</select>
     <button aria-label="下一个品种" id="nextSp11">${icon('right')}</button>
-    <button id="sexSp11">${sex==='M'?'雄虫 ♂':'雌虫 ♀'}　⇄</button></div>
+    <button id="sexSp11">${sex==='M'?'雄虫 ♂':'雌虫 ♀'}　⇄</button>${sumo15.controls(true)}</div>
     <div class="seeStage11"><canvas width="1440" height="480" id="seeCanvas11"></canvas><span id="stageTag11"></span></div>
     <div class="seeInfo11"><b>${SP[sp].skill}</b><span>${desc(a)}</span></div>
     <div class="seeTime11"><button id="seePlay11"></button><input id="seeScrub11" type="range" min="0" max="1000" aria-label="拖动播放进度"><button id="seeSlow11" aria-pressed="true">慢放 ×0.5</button></div>
     <div class="seeBack11">${button('返回选手席','arena()')}${button('练习操作','duelRing.drill(0)','main')}</div>
     <small>左侧为示范个体。可拖动进度条逐帧查看，切换品种或雌雄。演示不消耗活力。</small>
    </section>`,'wide');
-  const board=$('seeCanvas11'),c=board.getContext('2d'),bar=$('seeScrub11'),toggle=$('seePlay11'),rate=$('seeSlow11');
-  const swap=dir=>demo(pool[(index+dir+pool.length)%pool.length],sex);
+  const camera=sumo15.mount($('seeCanvas11'),g,(f,i)=>i===5?({rain:2,flat:3,saw:3,bomb:2,herc:3,jewel:1}[shapeOf(f.b)]??0):i),bar=$('seeScrub11'),toggle=$('seePlay11'),rate=$('seeSlow11');
+  const swap=dir=>demo(pool[(index+dir+pool.length)%pool.length],sex,g.venue);
   $('prevSp11').onclick=()=>swap(-1);$('nextSp11').onclick=()=>swap(1);
-  $('sexSp11').onclick=()=>demo(sp,sex==='M'?'F':'M');
-  $('seeSp11').onchange=e=>demo(e.target.value,sex);
+  $('sexSp11').onclick=()=>demo(sp,sex==='M'?'F':'M',g.venue);
+  $('seeSp11').onchange=e=>demo(e.target.value,sex,g.venue);
   let playing=!reduceMotion,ms=reduceMotion?422:0,slow=true,stamp=0;
   function play(v){playing=v;stamp=performance.now();toggle.textContent=v?'暂停':'播放'}
   function paint(){
    const time=clamp(ms,0,1280);g.pos=37*(1-ramp(ms,1280,1580));
-   draw(c,time,g,(f,i)=>i===5?({rain:2,flat:3,saw:3,bomb:2,herc:3,jewel:1}[shapeOf(f.b)]??0):i);
+   camera.paint(time,true);
    bar.value=Math.round(time/1.28);$('stageTag11').textContent=time<200?'蓄势':time<389?'切入':time<560?'接触':time<966?'发力':'回稳'
   }
   function pump(now){
-   if(!board.isConnected||!$('modal').open)return;
+   if(!camera.connected||!$('modal').open){camera.stop();return}
    if(playing&&!document.hidden){
     ms+=max(0,min(80,now-stamp))*(slow?.5:1);
     if(ms>1580)ms=0;
@@ -342,5 +342,5 @@ const attack11=(()=>{
   rate.onclick=()=>{slow=!slow;rate.textContent=slow?'慢放 ×0.5':'原速 ×1';rate.setAttribute('aria-pressed',slow)};
   paint();play(playing);requestAnimationFrame(pump)
  }
- return {draw,demo,desc}
+ return {draw,demo,desc,form:by,short}
 })();

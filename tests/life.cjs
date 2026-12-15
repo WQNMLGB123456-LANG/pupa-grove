@@ -1,5 +1,5 @@
 'use strict';
-// Optional V11_GAME, V12_GAME and V13_GAME exercise each older page's own export path.
+// Optional V11_GAME, V12_GAME, V13_GAME and V14_GAME exercise each older page's own export path.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -161,14 +161,17 @@ async function fromV12(browser) {
 }
 // Generate a genuine v13 clutch and progress through the old controls. Use the
 // downloaded data as the reference because each egg's inheritance is random.
-async function fromV13(browser) {
-  const old = await enter(browser, process.env.V13_GAME);
-  assert.ok(await old.evaluate(() => typeof ecology13 !== 'undefined' && typeof vivarium14 === 'undefined'),
-    'V13_GAME 应指向 v13');
+async function familySave(browser, version) {
+  const old = await enter(browser, process.env['V'+version+'_GAME']);
+  const key = 'v'+version;
+  const oldVersion = await old.evaluate(() => typeof sumo15 !== 'undefined' ? 15 :
+    typeof vivarium14 !== 'undefined' ? 14 : typeof ecology13 !== 'undefined' ? 13 : 0);
+  assert.equal(oldVersion,version,'网页版本应为 '+key);
   await old.click('.hit7[data-no="1"]');
   // Select the route before animation advances, independent of the first random route.
   await old.evaluate(() => {
-    document.getElementById('ecology13Entry').click();
+    if(typeof vivarium14==='undefined')document.getElementById('ecology13Entry').click();
+    else ecology13.open(1);
     document.querySelector('[data-route="climb"]').click();
   });
   await old.click('#ecoRecord13:enabled');
@@ -195,19 +198,19 @@ async function fromV13(browser) {
     })),
   });
   const p = await enter(browser, game);
-  await importSave(p, buffer, 'v13.json');
+  await importSave(p, buffer, key+'.json');
   const read = async () => snapshot(await p.evaluate(() => ({ list: S.list, familyGoals13: S.familyGoals13 })));
-  assert.deepEqual(await read(), snapshot(data), 'v13 导入后资料发生变化');
+  assert.deepEqual(await read(), snapshot(data), key+' 导入后资料发生变化');
   await p.reload();
   await pause(p);
-  assert.deepEqual(await read(), snapshot(data), 'v13 存档重载后资料发生变化');
+  assert.deepEqual(await read(), snapshot(data), key+' 存档重载后资料发生变化');
   await p.close();
-  console.log('PASS  v13 生态观察、相处记忆、培育目标和子代家系导入与重载');
+  console.log('PASS  '+key+' 生态观察、相处记忆、培育目标和子代家系导入与重载');
 }
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
   try {
-    if (process.env.V13_GAME) await fromV13(browser);
+    for(const v of [14,13])if(process.env['V'+v+'_GAME'])await familySave(browser,v);
     if (process.env.V12_GAME) await fromV12(browser);
     const old = process.env.V11_GAME ? await oldSave(browser) : null;
     const p = await enter(browser, game);

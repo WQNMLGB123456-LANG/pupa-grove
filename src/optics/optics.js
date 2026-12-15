@@ -188,5 +188,5 @@ const optics14=(()=>{
    })
   }
  }
- return {make,debris,discard}
+ return {make,debris,discard,lightbox}
 })();

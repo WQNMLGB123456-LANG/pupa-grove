@@ -34,7 +34,7 @@ sealed class Window : Form {
   preview=sample;
   AutoScaleMode=AutoScaleMode.None;
   using(var g=CreateGraphics())scale=Math.Max(0.82f,Math.Min(g.DpiX/96f,Math.Min((Screen.PrimaryScreen.WorkingArea.Height-56)/478f,(Screen.PrimaryScreen.WorkingArea.Width-24)/686f)));
-  Text="蛹 · 林间杯 v14 RC1   |   手机扫码试玩";
+  Text="蛹 · 林间杯 v15 RC1   |   手机扫码试玩";
   StartPosition=FormStartPosition.CenterScreen; FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
   BackColor=pine;Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   ClientSize=new Size(Px(686),Px(478));
@@ -42,7 +42,7 @@ sealed class Window : Form {
   var mark=Place(new PictureBox{SizeMode=PictureBoxSizeMode.Zoom},23,20,50,50);
   using(var ms=new MemoryStream(Share.Icon))using(var src=Image.FromStream(ms))mark.Image=new Bitmap(src);
   TextAt("蛹 · 林间杯",gold,23,86,15,265,35,true);
-  TextAt("v14 RC1    /    鸿蒙手机浏览器版",pale,13,87,49,370,22);
+  TextAt("v15 RC1    /    鸿蒙手机浏览器版",pale,13,87,49,370,22);
   TextAt("同一局域网内试玩",gold,14,527,29,166,29,true);
   qr=Place(new PictureBox{BackColor=Color.White,SizeMode=PictureBoxSizeMode.CenterImage},24,91,262,262);
   TextAt("01    连接同一个 Wi-Fi",gold,17,311,85,350,34,true);
@@ -50,7 +50,7 @@ sealed class Window : Form {
   devices=Place(new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=cream,ForeColor=pine,IntegralHeight=true},312,150,346,34);
   devices.SelectedIndexChanged+=(s,e)=>{if(!duringLoad)Start();};
   TextAt("02    用手机扫一扫左侧二维码",gold,17,311,190,355,35,true);
-  TextAt("选择用华为浏览器打开，首次加载约 22 MB。\n进入游戏后可在浏览器菜单中添加至桌面。",pale,14,311,221,352,53);
+  TextAt("选择用华为浏览器打开，首次加载约 "+Math.Round(Share.Html.Length/1000000d)+" MB。\n进入游戏后可在浏览器菜单中添加至桌面。",pale,14,311,221,352,53);
   TextAt("03    重新打开时保留这个窗口",gold,17,311,280,348,30,true);
   TextAt("手机进度保存在浏览器里，和电脑版分开。\n换地址前，在游戏设置中先导出存档。",pale,14,311,308,354,48);
   status=TextAt("正在读取本机网络…",gold,13,24,357,650,31,true);

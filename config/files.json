@@ -145,6 +145,10 @@
     "src/chitin/README.md",
     "src/chitin/chitin.js"
   ],
+  "horn": [
+    "src/horn/README.md",
+    "src/horn/horn.js"
+  ],
   "limbs": [
     "src/limbs/README.md",
     "src/limbs/limbs.js"
@@ -274,6 +278,19 @@
     "src/attack/README.md",
     "src/attack/attack11.css",
     "src/attack/attack11.js"
+  ],
+  "ringart": [
+    "src/ringart/README.md",
+    "src/ringart/ringart.js"
+  ],
+  "wrestle": [
+    "src/wrestle/README.md",
+    "src/wrestle/wrestle.js"
+  ],
+  "sumo": [
+    "src/sumo/README.md",
+    "src/sumo/sumo.css",
+    "src/sumo/sumo.js"
   ],
   "motion": [
     "src/motion/README.md",
@@ -442,8 +459,10 @@
     "tests/bond.cjs",
     "tests/ecology.cjs",
     "tests/life.cjs",
+    "tests/morph15.cjs",
     "tests/pedigree.cjs",
     "tests/smoke.cjs",
+    "tests/sumo3d.cjs",
     "tests/terrain3d.cjs",
     "tests/viewer3d.cjs"
   ],
@@ -470,12 +489,15 @@
     "docs/images/v14-belly.png",
     "docs/images/v14-forest.png",
     "docs/images/v14-hand.png",
+    "docs/images/v15-profile.png",
+    "docs/images/v15-sumo.png",
     "docs/images/wings.png",
     "docs/三维饲育箱.md",
     "docs/开发指南.md",
     "docs/成虫寿命参考.md",
     "docs/手机扫码指南.txt",
     "docs/模块索引.md",
+    "docs/独角仙与三维相扑.md",
     "docs/生态箱美术与习性.md",
     "docs/试玩说明.txt",
     "package.json",

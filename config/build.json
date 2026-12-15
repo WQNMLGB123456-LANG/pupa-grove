@@ -106,12 +106,16 @@
     "src/bond/bond.js",
     "src/pedigree/pedigree.js",
     "src/grove/grove.js",
+    "src/horn/horn.js",
     "src/chitin/chitin.js",
     "src/limbs/limbs.js",
     "src/track/track.js",
     "src/orbit/orbit.js",
     "src/optics/optics.js",
-    "src/vivarium/vivarium.js"
+    "src/vivarium/vivarium.js",
+    "src/ringart/ringart.js",
+    "src/wrestle/wrestle.js",
+    "src/sumo/sumo.js"
   ],
   "css": [
     "src/shell/upgrade.css",
@@ -150,6 +154,7 @@
     "src/ecology/ecology.css",
     "src/bond/bond.css",
     "src/pedigree/pedigree.css",
-    "src/vivarium/vivarium.css"
+    "src/vivarium/vivarium.css",
+    "src/sumo/sumo.css"
   ]
 }

@@ -100,7 +100,7 @@ const vivarium14=(()=>{
   v.r.actor.add(body.group,v.legs.group);
   v.sim=track14.create(T,b,v.land);v.p=v.sim.step(0);
   v.select=choice;v.sig='';v.dirty=true;v.active='normal';v.reading=false;v.last=0;
-  v.origin=V(0,0,-(body.length-2)*.5);
+  v.origin=V(0,0,-(body.length-2)*.5);v.o.specimen(b);
   if(!v.held){v.o.reset();v.run=true}else v.o.preset('normal',true);
   $('select14').value=key;
   $('name14').textContent=demo?spec(b).name+' '+sex(b):b.name+' '+sex(b);

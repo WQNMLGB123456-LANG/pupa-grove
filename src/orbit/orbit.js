@@ -6,7 +6,7 @@ const orbit14=(()=>{
   const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),axis=(a,r)=>Q().setFromAxisAngle(a,r);
   const xAxis=v(1,0,0),yAxis=v(0,1,0),zAxis=v(0,0,1);
   const cam=new T.PerspectiveCamera(35,1,.025,110);
-  let held=false,follow=false,distance=14.8,yaw=-.18,tilt=.60,zoom=1;
+  let insect=null,held=false,follow=false,distance=14.8,yaw=-.18,tilt=.60,zoom=1;
   const focus=v(0,1.0,1.03),target=focus.clone(),pos=focus.clone();
   const current=Q(),goal=Q(),centre=v(),centreNow=v();
   let scaleNow=1,offsetX=0,offsetY=0,dNow=distance,yNow=yaw,pNow=tilt,instant=true;
@@ -33,7 +33,19 @@ const orbit14=(()=>{
     side:[.38,1.58,-.84,1.07,0],head:[2.43,.69,0,1.72,-.73]};
    let [pitch,roll,pan,k,c]=views[which]||views.normal;
    goal.copy(axis(zAxis,roll)).multiply(axis(yAxis,pan)).multiply(axis(xAxis,pitch));
+   if(which==='side')goal.copy(axis(xAxis,.104)).multiply(axis(yAxis,1.475));
    centre.set(0,0,c);zoom=k;offsetX=offsetY=0;
+   // Straight-on macro foreshortens the fork. Use a three-quarter view
+   // for long horns and centre the camera near the horn base, not the abdomen.
+   const fork=insect?.sp==='rhino',long=insect?.sex==='M'&&['rhino','herc','atlas','granti','elephant','trident'].includes(insect.sp);
+   if((fork||long)&&(which==='normal'||which==='head')){
+    const close=which==='head';
+    const eye=close?v(-1,.58,-.91):v(-1,.742,-.49);
+    goal.setFromRotationMatrix(new T.Matrix4().lookAt(eye,v(),yAxis)).invert();
+    goal.premultiply(axis(zAxis,close?-.132:-.355));
+    centre.set(0,close?(fork&&long?.317:.165):.066,close?(long?-.554:-.646):0);
+    zoom=close?(long?1.61:1.68):1.028
+   }
    if(snap){current.copy(goal);centreNow.copy(centre);scaleNow=zoom}
   }
   function begin(flag){
@@ -133,7 +145,7 @@ const orbit14=(()=>{
    return {rotation:orientation,position:v(height*offsetX,height*offsetY,-dist).applyMatrix4(cam.matrixWorld).sub(pivot)}
   }
   preset('normal',true);
-  return {cam,begin,frame,reset,preset,track,magnify,heldTransform,get follows(){return follow},get zoom(){return scaleNow},get distance(){return dNow}}
+  return {cam,begin,frame,reset,preset,specimen(b){insect=b},track,magnify,heldTransform,get follows(){return follow},get zoom(){return scaleNow},get distance(){return dNow}}
  }
  return {attach}
 })();

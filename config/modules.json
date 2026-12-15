@@ -333,7 +333,19 @@
     "related": [
       "species",
       "pedigree",
-      "limbs"
+      "limbs",
+      "horn"
+    ]
+  },
+  {
+    "id": "horn",
+    "title": "独角仙头角与胸角",
+    "group": "饲育室与观察",
+    "folder": "src/horn",
+    "description": "沿分叉骨架生成连续曲面，独立连接头胸。",
+    "related": [
+      "chitin",
+      "three"
     ]
   },
   {
@@ -344,7 +356,8 @@
     "description": "交替支撑、节间运动、跗爪与触角。",
     "related": [
       "chitin",
-      "track"
+      "track",
+      "wrestle"
     ]
   },
   {
@@ -649,7 +662,8 @@
       "trials",
       "attack",
       "abilities",
-      "rating"
+      "rating",
+      "sumo"
     ]
   },
   {
@@ -662,7 +676,46 @@
       "motion",
       "adult",
       "cuticle",
-      "venues"
+      "venues",
+      "sumo",
+      "wrestle"
+    ]
+  },
+  {
+    "id": "ringart",
+    "title": "三维擂台",
+    "group": "战斗与赛事",
+    "folder": "src/ringart",
+    "description": "六种地貌、地台、植被与空中微粒。",
+    "related": [
+      "venues",
+      "sumo"
+    ]
+  },
+  {
+    "id": "wrestle",
+    "title": "三维角力动作",
+    "group": "战斗与赛事",
+    "folder": "src/wrestle",
+    "description": "读取实际回合结果，驱动六足、角、颚与起落。",
+    "related": [
+      "attack",
+      "limbs",
+      "chitin",
+      "sumo"
+    ]
+  },
+  {
+    "id": "sumo",
+    "title": "三维相扑镜头",
+    "group": "战斗与赛事",
+    "folder": "src/sumo",
+    "description": "实战和观摩的光线、机位、特效、回看与兼容显示。",
+    "related": [
+      "arena",
+      "ringart",
+      "wrestle",
+      "optics"
     ]
   },
   {

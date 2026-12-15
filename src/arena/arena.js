@@ -172,7 +172,7 @@ function duelRingBuild(){
   d.choice=i;drawChoices();
  }
  function settle(t,tip){
-  d.lock=true;
+  d.lastTrial=t;d.lock=true;
   const h=resolve(d,t.points);
   d.a.lastPush=d.pos-d.prev;d.b.lastPush=-d.a.lastPush;
   h.notes=[h.l,h.r].map((v,i)=>v.entries.filter(z=>z.startsWith((i?d.b:d.a).b.talent)));
@@ -230,14 +230,14 @@ function duelRingBuild(){
    <div id="duelHeads"></div>
    <div class="duelArt"><canvas width="1440" height="480" id="duelStage" aria-label="我方在左侧，击退对手 100 格获胜"></canvas>
     <div class="vBuffs"><span>${v.plus}</span><span>${v.minus}</span></div>
-    <div id="duelScore"></div><div id="duelEffects" aria-live="polite"></div></div>
+    ${sumo15.controls()}<div id="duelScore"></div><div id="duelEffects" aria-live="polite"></div></div>
    <div id="duelControls"></div>
    <div class="duelGuide"><details><summary>玩法与特性</summary><div id="duelRules"></div></details><details><summary>回合记录</summary><div id="duelLog"></div></details></div></div>`,'wide');
   $('dtitle').insertAdjacentHTML('afterend',`<div class="ringTools"><button id="restartDuel" onclick="duelRing.restart()" title="保留场地与对手，从第一回合重新开始">${icon('restart')}重开本场</button><button id="ringMute" onclick="duelRing.mute()">音效${S.audio?'开':'关'}</button></div>`);
   drawHud();
-  const canvas=$('duelStage'),ctx=canvas.getContext('2d');
+  const camera=sumo15.mount($('duelStage'),d,kind);
   function frame(now){
-   if(!canvas.isConnected||!live())return;
+   if(!camera.connected||!live()){camera.stop();return}
    if(d.lock&&now-d.launch>=406&&!d.impact){d.impact=true;ringSound('impact',d.history[0].notes.flat().length)}
    if(d.lock&&now-d.launch>1280){
      d.lock=false;if(!d.over)decide(d);else if(d.won)ringSound('victory');
@@ -246,7 +246,7 @@ function duelRingBuild(){
    if(!d.lock&&!d.over){
      runTrial(d.trial,now)
    }
-   if(d.lock||!d.painted||now-d.painted>36){drawDuelScene(ctx,now,d,kind);d.painted=now}
+   if(d.lock||!d.painted||now-d.painted>36){camera.paint(now);d.painted=now}
    frameId=requestAnimationFrame(frame)
   }
   frameId=requestAnimationFrame(frame);

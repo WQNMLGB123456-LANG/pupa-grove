@@ -8,7 +8,7 @@ const chitin14=(()=>{
  // Half widths of the abdomen, male and female head, and pronotum; dorsal arch.
  const types={
   rain:[.524,.337,.279,.476,.305],flat:[.477,.428,.347,.476,.223],saw:[.459,.338,.277,.433,.244],
-  rhino:[.554,.286,.301,.513,.365],herc:[.525,.255,.286,.468,.358],goliath:[.593,.299,.293,.531,.326],
+  rhino:[.598,.315,.306,.559,.514],herc:[.525,.255,.286,.468,.358],goliath:[.593,.299,.293,.531,.326],
   bomb:[.384,.213,.21,.228,.22],jewel:[.404,.263,.253,.373,.246],
   atlas:[.534,.253,.288,.496,.333],elephant:[.59,.313,.298,.544,.383],granti:[.536,.273,.295,.489,.356],
   trident:[.531,.249,.287,.509,.363],giraffe:[.42,.36,.305,.391,.235],elk:[.478,.402,.304,.457,.264],
@@ -18,7 +18,7 @@ const chitin14=(()=>{
   rosalia:[.347,.221,.228,.27,.205],diver:[.547,.343,.333,.493,.285],frog:[.423,.25,.249,.321,.255]
  };
  const hue={
-  rain:'1e816d',flat:'23252c',saw:'8a3721',rhino:'69331f',herc:'b9b564',goliath:'963b23',bomb:'164c79',
+  rain:'1e816d',flat:'23252c',saw:'8a3721',rhino:'522719',herc:'b9b564',goliath:'963b23',bomb:'164c79',
   jewel:'228863',atlas:'494634',elephant:'b78342',granti:'bec2b3',trident:'e2a341',giraffe:'2b2429',
   elk:'812e22',metal:'a75030',miyama:'765238',gold:'ccac1f',rose:'188648',sun:'ffbb26',fork:'c9a445',
   bright:'f0ca40',lady:'da1c12',tiger:'528422',rosalia:'779fc1',diver:'293e35',frog:'0878a7',
@@ -28,7 +28,8 @@ const chitin14=(()=>{
  function measure(b){
   const [w,h1,h2,t,arch]=types[b.sp]||types.rain;
   const male=b.sex==='M',v=1+((b.variant??3)-3)*.011,hw=(male?h1:h2)*v,tw=t*v,hh=arch*(b.sp==='lady'?.318:.52);
-  return {width:w*v*(male?1:1.022),hw,tw,hh,arch,antenna:[hw*.82,hh*.22,-.242]}
+  const rhino=b.sp==='rhino',deep=horned.has(b.sp),height=arch*(rhino?male?1:1.025:deep?1.163:stag.has(b.sp)?1.055:1.088);
+  return {width:w*v*(male?1:1.022),hw,tw,hh:rhino?.228:hh,arch:height,antenna:[hw*.82,hh*.22,-.242]}
  }
  // Smoothly interpolate a sequence of transverse section measurements.
  function spline(a,t){
@@ -42,11 +43,12 @@ const chitin14=(()=>{
   const group=new T.Group(),head=new T.Group();
   group.name='chitin14';head.name='head14';head.position.set(0,.012,-.66);group.add(head);
   const sp=b.sp,male=b.sex==='M',isStag=stag.has(sp),horn=horned.has(sp)&&male,flat=sp==='flat';
+  const rhino=sp==='rhino',dynast=horned.has(sp);
   const g=b.genes||{},h=b.genes&&typeof hueKey==='function'?hueKey(b):'N',pat=b.genes&&typeof patternKey==='function'?patternKey(b):'N';
   const rainbow=sp==='rain'&&h==='N',velvet=sp==='elephant'||sp==='miyama';
   const luminous=rainbow||['bright','gold','rose','jewel','frog','tiger','metal'].includes(sp)||'UBIZ'.includes(h);
   const tint='#'+(hue[h]||(g.c==='rr'?'b83028':sp==='herc'&&!male?'453524':hue[sp]||hue.rain));
-  const crown=sp==='bomb'?'#e66a19':['herc','granti','goliath','lady','trident','elk'].includes(sp)?'#252024':sp==='fork'?'#187051':tint;
+  const crown=rhino&&h==='N'?(male?'#381c14':'#35231e'):sp==='bomb'?'#e66a19':['herc','granti','goliath','lady','trident','elk'].includes(sp)?'#252024':sp==='fork'?'#187051':tint;
   const belly=sp==='rain'?'#173b32':sp==='bomb'?'#633319':flat?'#25232a':'#352417';
   const d=(min(9,max(1,b.jaw||5))-5)/4,jaws=[],sides=[-1,1];
   const dark='#181617',bronze='#674331',cuticle=flat?'#27262b':sp==='rain'?'#232727':sp==='saw'||sp==='elk'?'#5a2417':'#332322';
@@ -166,6 +168,18 @@ const chitin14=(()=>{
     if(sp==='rosalia'||sp==='sun')oval(c,10,20,3,17,dark);
     if(sp==='diver')line(c,'M0 1H20M0 48H20','#e9c76d',2)
    }
+   if(rhino&&h==='N'){
+    // Darker rolled margins and fine lengthwise variation in the cuticle.
+    const grad=c.createLinearGradient(0,0,20,0);
+    const knots=wing?[[0,'#13090488'],[.07,'#3a171226'],[.31,'#a35d381d'],[.57,'#a64c1b21'],[.78,'#210c0761'],[1,'#100703ba']]:
+     [[0,'#150a07ae'],[.28,'#1008062a'],[.55,'#97512c1c'],[.78,'#32180340'],[1,'#0b0504ad']];
+    for(const [at,col] of knots)grad.addColorStop(at,col);
+    c.fillStyle=grad;c.fillRect(0,0,20,50);
+    if(wing)for(let j=0;j<600;j++){
+     const x=rnd()*18,y=rnd()*48;
+     line(c,'M'+x+' '+y+'q.05 1 -.03 '+(.4+rnd()*3.9),j%3?'#e9aa6720':'#190b0a40',.017)
+    }
+   }
    if(wing){
     const co='AWFIT'.includes(h)||sp==='herc'&&male?'#452527':h==='X'?'#fd8722':'#fff0c1';
     c.save();c.globalAlpha=.61;
@@ -198,18 +212,18 @@ const chitin14=(()=>{
      else path(a,mark,a===c?'#eecd88':'#eee');a.restore()
     }
    }
-   const count=wing?3050:1610;
+   const count=rhino?(wing?7150:4200):wing?3050:1610;
    for(let j=0;j<count;j++){
-    const x=20*rnd(),y=50*rnd(),w=.023+.079*rnd()**2,t=wing?w*1.25:w*4.7;
+    const x=20*rnd(),y=50*rnd(),w=(.023+.079*rnd()**2)*(rhino?.64:1),t=wing?w*1.25:w*4.7;
     oval(c,x,y+t*.33,w,t,'#ffeba523');oval(c,x,y,w,t,'#0b090d48');oval(r,x,y,w,t,'#505050')
    }
    const texture=(ctx,base)=>{
     const t=new T.CanvasTexture(ctx.canvas);t.flipY=false;t.anisotropy=4;
     if(base)t.colorSpace=T.SRGBColorSpace;return t
    };
-   const metal=velvet?.13:luminous?.57:.29;
-   const mat=material(metal,velvet?.67:g.g==='gg'?.201:g.g==='Gg'?.267:.326,{
-    map:texture(c,true),bumpMap:texture(r,false),bumpScale:wing?.00091:.00107
+   const metal=velvet?.13:luminous?.57:rhino?.17:.29;
+   const mat=material(metal,velvet?.67:rhino&&!male?.505:g.g==='gg'?.201:g.g==='Gg'?.267:rhino?(wing?.33:.267):.326,{
+    map:texture(c,true),bumpMap:texture(r,false),bumpScale:rhino?(male?.0021:.0031):wing?.0013:.00145
    });
    // Thin-film hue changes as the viewing angle varies. Keep the original
    // StandardMaterial lighting model and its shadow/environment support.
@@ -235,7 +249,7 @@ const chitin14=(()=>{
   // A single underlying membrane closes the neck, sternum and abdomen. Each
   // overlapping sternite rides on it, with lateral folds and recessed coxae.
   const slim=['jewel','frog','rosalia','tiger'].includes(sp);
-  const depth=flat?.198:sp==='lady'?.231:.247;
+  const depth=flat?.198:sp==='lady'?.231:dynast?.277:.247;
   // z, half width, ventral depth, bow of the joint toward the tail.
   const cuts=[
    [-.722,H*.891,.139,.008],[-.624,P*.835,.17,.026],[-.308,P*.922,.196,.039],
@@ -337,12 +351,19 @@ const chitin14=(()=>{
   // Two independent convex covers. They turn underneath the abdomen instead
   // of ending in a planar cap. The scutellum occupies the gap at the hinge.
   const tapered=['jewel','frog','rosalia','tiger'].includes(sp),round=sp==='lady';
-  const back=[[-.217,.665,.54],[-.181,.843,.813],[-.084,.942,.923],[.13,round?1:.993,.992],
+  const back=rhino?[[-.223,.694,.468],[-.195,.847,.702],[-.125,.948,.855],[.037,.993,.951],
+   [.245,1.017,1],[.434,.995,.976],[.624,.924,.865],[.8,.765,.663],[.918,.517,.417],[.981,.275,.185],[1,.016,.029]]:[[-.217,.665,.54],[-.181,.843,.813],[-.084,.942,.923],[.13,round?1:.993,.992],
    [.385,tapered?.94:1,1],[.602,tapered?.821:.933,.918],[.77,tapered?.614:.81,.731],
    [.902,tapered?.41:.602,.494],[.979,tapered?.215:.328,.251],[1,.026,.041]];
   function cover(s,u,v){
    const [z,r,h]=spline(back,v),a=u*2.08,d=sin(a),k=cos(a);
    const x=W*r*d,furrow=exp(-u*62),groove=bell(u,.069,.011),edge=bell(u,.722,.051);
+   if(rhino){
+    const crest=.014*bell(u,.19,.165)+.019*bell(u,.559,.099)*bell(v,.303,.144);
+    const arc=k>0?pow(k,.994):k*.63;
+    const flange=.012*bell(u,.75,.027)-.012*bell(u,.706,.014);
+    return [s*(.002*r+x),.004+.009*sin(PI*v)+h*(Y*arc+crest+flange-.014*furrow-.003*groove),z+.009*v*furrow*r]
+   }
    return [s*(.002*r+x),.006+.016*sin(PI*v)+Y*h*(k>0?pow(k,.82):.82*k)
     +h*(.019*bell(u,.251,.16)-.012*furrow-.003*groove+.009*edge),z+.02*v*furrow*r]
   }
@@ -350,7 +371,7 @@ const chitin14=(()=>{
    const [,y,z]=cover(1,0,i/26);return [0,y-.012,z,.011]
   }),shade(belly,.37),8,42);
   for(const s of sides){
-   plate.grid(44,45,(u,v)=>{
+   plate.grid(rhino?60:44,rhino?58:45,(u,v)=>{
     const p=cover(s,u,v),level=(.45+.55*min(1,u*45))*(.52+.48*min(1,v*21))*(1-.55*max(0,(u-.694)/.306));
     return [p,shade('#ffffff',level),u,(p[2]+.217)/1.217]
    },s<0);
@@ -364,28 +385,56 @@ const chitin14=(()=>{
     down.hair(p,[s*l*(.074+u*.61),(.35-u*.31)*l,l],velvet?'#e1ae68':'#a07a4a',velvet?.00188:.00126)
    }
   }
+  // Round the inside of the collar, wing roots and neck. The membrane
+  // bridges the gap between the upper plates and the segmented underside.
+  const lining=mix(crown,belly,.6);
+  const inner=[[-.775,.38,.036,.113],[-.68,.70,.057,.176],[-.57,.831,.081,.221],
+   [-.39,.913,.086,.243],[-.225,.87,.08,.247],[-.174,.823,.08,.252],[-.083,.917,.092,.274],[.195,.956,.094,.29],
+   [.41,.939,.07,.264],[.66,.845,.041,.204],[.82,.609,.015,.141],[.951,.28,.012,.051],[.99,.008,0,.012]];
+  rim.grid(36,48,(u,t)=>{
+   const [z,w,y,m]=spline(inner,t),a=u*TAU,k=cos(a);
+   const upper=(z<-.18?P:W);
+   return [[upper*w*sin(a),y*(Y/.43)+k*(k>0?m*Y/.43:min(m,.2)),z],shade(lining,.45+.32*(1+k))]
+  });
+  rim.oval([0,.015,-.698],[H*.909,min(.189,hh*.87),.145],shade(crown,.37),26,15);
   rim.grid(18,12,(u,v)=>{
    const x=(2*u-1)*.094*(1-v*.998);
-   return [[x,Y*(.818+.137*v)-.014*(2*u-1)**2*(1-v)+.019,-.186+.135*v],mix(dark,crown,.26+.62*sin(PI*u))]
+   return [[x,Y*(rhino?.764+.158*v:.818+.137*v)-.014*(2*u-1)**2*(1-v)+.019,-.186+.135*v],mix(dark,crown,.26+.62*sin(PI*u))]
   });
   // The pronotal collar and broad cheek flanges are profiled separately.
   // Their narrow rolled edges throw small shadows onto the exposed membrane.
-  const shield=[[-.715,.568,.53],[-.69,.76,.7],[-.605,.935,.893],[-.454,1,.975],[-.32,.974,.965],[-.228,.937,.904],[-.179,.86,.812],[-.157,.701,.487]];
+  const shield=rhino?[[-.784,.494,.383],[-.754,.713,.622],[-.717,.822,.73],[-.63,.927,.936],[-.523,.987,1.048],
+   [-.422,1.004,1.094],[-.307,.983,1.068],[-.222,.954,.989],[-.181,.901,.844],[-.146,.663,.411]]:[[-.715,.568,.53],[-.69,.76,.7],[-.605,.935,.893],[-.454,1,.975],[-.32,.974,.965],[-.228,.937,.904],[-.179,.86,.812],[-.157,.701,.487]];
   const skull=[[-.348,.371,.519],[-.329,.6,.71],[-.278,.826,.91],[-.218,.96,1],[-.146,.937,.983],[-.069,1,.923],[.014,.807,.76],[.079,.503,.514]];
   function carina(ceph,u,v){
    const [z,w,h]=spline(ceph?skull:shield,v),a=(u-.5)*PI*1.32,k=cos(a),l=sin(a);
    const x=(ceph?H:P)*w*l,r=abs(l),t=ceph?hh:Y;
    const lip=bell(r,.977,.033),dimple=bell(r,.58,.137)*bell(v,.431,.249);
+   if(rhino){
+    const fold=bell(r,.777,.11)*bell(v,.354,.211);
+    const arc=k<0?.63*k:pow(k,ceph?.66:.846);
+    const base=ceph?.012:.021;
+    const boss=ceph?.023*bell(v,.38,.23)*bell(r,.32,.21):
+     .036*bell(v,.29,.19)*bell(r,.35,.27)-.013*fold-.017*dimple;
+    const roll=.009*bell(r,.955,.027)-.012*bell(r,.92,.023);
+    return [x,base+t*h*arc+boss+roll,z-(ceph?.026:.06)*r*r*bell(v,.258,.19)+(ceph?.007:.031)*bell(v,.106,.123)*bell(r,0,.44)]
+   }
    const up=k<0?.79*k:pow(k,ceph?.55:.69);
    const y=t*h*(up+lip*.071-dimple*.093)-.005+(ceph?0:.023);
    return [x,y,z-(ceph?.029:.06)*r*r*bell(v,.21,.18)+(ceph?.012:-.005)*cos(4*PI*u)]
   }
   for(const ceph of [false,true]){
    const owner=ceph?hd:rim,material=ceph?face:thorax,dust=ceph?beard:down;
-   material.grid(48,28,(u,v)=>{
+   material.grid(rhino?72:48,rhino?48:28,(u,v)=>{
     const light=max(.32,min(1,1.4-3.2*abs(u-.5)**3*4))*(.54+.46*min(1,v*13,(1-v)*17));
     return [carina(ceph,u,v),shade('#fff',light)]
    });
+   // Rolled front and back edges descend to the inner liner. Without these
+   // returns the collar is an open visor when seen from the front.
+   for(const end of [0,1])owner.grid(48,8,(u,v)=>{
+    const [x,y,z]=carina(ceph,u,end),t=v*v*(3-2*v);
+    return [[x*(1-.24*t),y*(1-.9*t)-.071*t,z+(end?-1:1)*(.073*t-.008*sin(v*PI))],shade(crown,.66-.47*t)]
+   },end===0);
    for(const s of sides){
     const points=Array.from({length:12},(_,i)=>[...carina(ceph,.5+s*.329,i/11),.003+.009*sin(i*PI/11)]);
     owner.sweep(points,mix(belly,crown,.31),8,27,.73);
@@ -501,7 +550,7 @@ const chitin14=(()=>{
   // Cephalic horns follow the head. Thoracic horns stay fixed to the
   // pronotum, maintaining a changing pincer gap on Hercules beetles.
   if(horn){
-   const bodyHorn=batch(group,'thoracic.horns',material(.321,.245));
+   const bodyHorn=rhino?null:batch(group,'thoracic.horns',material(.321,.245));
    const K=1+d*.153,base=sp==='fork'?'#51341d':'#241d1c';
    function spine(part,points){
     const p=points.map(([x,y,z,r])=>{
@@ -511,14 +560,38 @@ const chitin14=(()=>{
     part.sweep(p,(u,v)=>mix(base,'#714a2f',.022+.124*pow(cos(u*PI*3),8)+.21*v**7),16,max(9,5*(p.length-1)),.866)
    }
    const a=sp==='rhino',fork=sp==='fork'||sp==='goliath',herc=sp==='granti'||sp==='herc';
-   if(a||fork){
-    const L=fork?.295:.474,h=fork?.23:.395;
-    spine(hd,[[0,.079,-.858,.118],[0,h*.59,-1.025,.091],[0,h*.87,-1-L*.635,.072],[0,h,-1-L,.052]]);
+   if(a){
+    // A thick upswept shaft, two broad diverging branches and four short
+    // terminal prongs. Only the cephalic horn rotates with the head.
+    const ker=[],chest=[];
+    const taper=1+.104*d,shaft=(part,stations)=>{
+     const line=stations.map(([x,y,z,r])=>{
+      if(part===ker){
+       z=-.87+(z+.87)*taper;
+       y=.117+(y-.117)*(1+.061*d);reach=max(reach,-1-z);
+       return [x,y-.012,z+.66,r*(1+.054*d)]
+      }
+      return [x,y,z,r]
+     });
+     const target=part===ker?ker:chest;
+     const samples=4*(line.length-1);
+     target.push(Array.from({length:samples+1},(_,i)=>spline(line,i/samples)))
+    };
+    shaft(ker,[[0,.094,-.834,.166],[0,.215,-.888,.165],[0,.339,-.983,.121],
+     [0,.411,-1.123,.098],[0,.472,-1.303,.085],[0,.543,-1.471,.083],[0,.637,-1.617,.102],[0,.688,-1.677,.083],[0,.707,-1.694,.018]],.875);
+    shaft(bodyHorn,[[0,.29,-.491,.196],[0,.441,-.581,.172],[0,.564,-.676,.128],[0,.655,-.817,.079],[0,.676,-.895,.064],[0,.684,-.929,.013]],.784);
     for(const s of sides){
-     spine(hd,[[0,h*.971,-1-L+.018,.057],[s*.099,h+.024,-1-L-.086,.041],[s*.147,h+.061,-1-L-.166,.0007]]);
-     if(a)spine(hd,[[s*.081,h+.018,-1-L-.069,.038],[s*.069,h+.047,-1-L-.143,.021],[s*.055,h+.068,-1-L-.183,.001]]);
-     if(a)spine(bodyHorn,[[0,.256,-.546,.132],[0,.39,-.765,.062],[s*.065,.402,-.857,.003]])
+     shaft(ker,[[s*.018,.613,-1.59,.087],[s*.092,.672,-1.657,.081],[s*.169,.721,-1.727,.066],
+      [s*.223,.781,-1.793,.049],[s*.264,.834,-1.867,.025],[s*.267,.844,-1.883,.0015]],.764);
+     shaft(ker,[[s*.137,.712,-1.697,.053],[s*.14,.769,-1.782,.047],[s*.106,.823,-1.861,.029],[s*.074,.853,-1.908,.008],[s*.071,.854,-1.911,.001]],.752);
+     shaft(bodyHorn,[[s*.015,.659,-.85,.066],[s*.057,.677,-.917,.047],[s*.093,.687,-.971,.031],[s*.103,.704,-1.029,.003]],.71);
     }
+    horn15.solid(T,ker,head,'cephalic.fork',.013086);
+    horn15.solid(T,chest,group,'thoracic.horns',.013);
+   }else if(fork){
+    const L=.295,h=.23;
+    spine(hd,[[0,.079,-.858,.118],[0,h*.59,-1.025,.091],[0,h*.87,-1-L*.635,.072],[0,h,-1-L,.052]]);
+    for(const s of sides)spine(hd,[[0,h*.971,-1-L+.018,.057],[s*.099,h+.024,-1-L-.086,.041],[s*.147,h+.061,-1-L-.166,.0007]]);
    }else{
     const L=herc?.729:sp==='elephant'?.646:.604,tip=herc?.217:.355;
     spine(hd,[[0,.044,-.87,.128],[0,.094,-1.08,.089],[0,.081,-1-L*.561,.063],[0,tip*.68,-1-L*.891,.041],[0,tip,-1-L,.001]]);
@@ -555,7 +628,7 @@ const chitin14=(()=>{
    }
   }
   update();
-  return {group,head,antenna,update,width:W,length:2+reach}
+  return {group,head,antenna,update,width:W,length:2+reach,jaws}
  }
  return {create,measure}
 })();

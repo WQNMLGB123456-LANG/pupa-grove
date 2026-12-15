@@ -2,7 +2,17 @@
 
 从一枚卵开始养甲虫。到林子里辨认花色，记录幼虫增重，在蛹室守候羽化，再带着亲手养大的成虫参加林间杯。
 
-## v14 RC1　掌中甲虫
+## v15 RC1　角力林场
+
+先打开「相扑 → 招式观摩」，拖动进度条，看独角仙的头角如何从对手身下扫过，再向上挑。换成侧面看两只甲虫的落脚与腾空，也能俯视它们的侧移。想看个体细节，可从「3D 生态箱」选择「演示 · 独角仙」，拿起来，切换雌雄。
+
+![同一造型与镜头下的独角仙对照](docs/images/v15-profile.png)
+
+![晨光橡桩上的三维相扑](docs/images/v15-sumo.png)
+
+六座三维擂台可在招式观摩中切换。自由切磋、林间杯与野采挑战沿用原有计分，交锋后可慢放回看。设备无法启用 WebGL 时自动切换至平面画面。[模型、战斗与参考资料](docs/独角仙与三维相扑.md)
+
+## v14 延续的功能　掌中甲虫
 
 [操作与三维模型说明](docs/三维饲育箱.md)　·　[构建说明](docs/开发指南.md)　·　[测试说明](tests/README.md)
 
@@ -64,7 +74,7 @@
 
 [26 种成虫图录](docs/images/atlas.png)　·　[绒毛、尖刺和跗爪微距](docs/images/detail.png)　·　[成长影像短片](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/growth.webm)
 
-## 在林间杯交锋
+## 公开版 v11 的林间杯交锋
 
 ![相扑招式观摩](docs/images/moves.png)
 
@@ -88,17 +98,17 @@
 
 ## 修改与分包
 
-本分支分为 88 个模块。见[中文模块地图](docs/模块索引.md)。运行下方第三个命令后，解压本地生成的 `dist/pupa-grove-modules.zip`，打开 `index.html` 即可搜索功能名、模块名和文件名。候选分包适用于当前版本源码。
+本分支分为 92 个模块。见[中文模块地图](docs/模块索引.md)。运行下方第三个命令后，解压本地生成的 `dist/pupa-grove-modules.zip`，打开 `index.html` 即可搜索功能名、模块名和文件名。候选分包适用于当前版本源码。
 
 使用 Node.js 22.16 或更高版本，在项目根目录执行下面的命令。网页构建与分包只使用内置模块。
 
 ```sh
 node tools/build.cjs
-node tools/pack.cjs three grove chitin limbs track optics orbit vivarium
+node tools/pack.cjs horn chitin limbs orbit optics vivarium ecology ringart wrestle sumo arena attack
 node tools/check.cjs
 ```
 
-第一个命令生成 `dist/蛹·林间杯.html`。第二个命令只打包 v14 新增的八个模块。第三个命令重建网页和全部分包，核对文件、路径与校验值。
+第一个命令生成 `dist/蛹·林间杯.html`。第二个命令选出与本轮建模、近观和战斗相关的十二个模块。第三个命令重建网页和全部分包，核对文件、路径与校验值。
 
 [公开版 v11 源码 ZIP](https://github.com/WQNMLGB123456-LANG/pupa-grove/releases/download/v11.0.0/pupa-grove-source.zip)　·　[开发和更新指南](docs/开发指南.md)　·　[浏览器测试](tests/README.md)
 
